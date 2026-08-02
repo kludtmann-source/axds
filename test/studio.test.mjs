@@ -410,7 +410,7 @@ await test("Marke: Wortmarke im Header, Favicon als data-URI, Punkt-x mit Kreuzu
   const svg = d.querySelector("header h1 svg");
   assert.ok(svg, "Wortmarke im Header");
   assert.equal(svg.getAttribute("aria-label"), "axds");
-  assert.match(svg.innerHTML, /stroke-dasharray="11.8 9.26"/, "Teal faellt als Quadratpunkte");
+  assert.match(svg.innerHTML, /stroke-dasharray="14.5 5.66"/, "Teal faellt als Quadratpunkte");
   assert.ok(d.querySelector('link[rel="icon"][href^="data:image/svg+xml"]'), "Favicon self-contained");
 });
 

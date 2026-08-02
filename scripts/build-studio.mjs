@@ -46,6 +46,7 @@ const tokenOverridesSource = noScriptEnd(readFileSync("src/tokens/overrides.mjs"
    (OFL, siehe GEIST-LICENSE) - nur fuer die Glyphen a, d, s der Marke. */
 const markSource = noScriptEnd(readFileSync("src/brand/mark.mjs", "utf8").replaceAll("export ", ""));
 const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
+const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
 const intentSource = noScriptEnd(readFileSync("src/intent/intent.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const specSchemaJson = readFileSync("dist/spec.schema.json", "utf8").replaceAll("</", "<\\/");
 /* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
@@ -71,13 +72,14 @@ const html = `<!doctype html>
 <link rel="icon" href="${faviconDataUri()}">
 <style>
 @font-face { font-family: "Geist Mono"; font-weight: 600; src: url(data:font/woff2;base64,${geistMono600}) format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 100 900; src: url(data:font/woff2;base64,${geistSans}) format("woff2"); }
 ${tokensCss}
 ${componentsCss}
 
 /* ---- Studio-Chrome (Dogfooding: nur semantische Tokens) ---- */
 * { box-sizing: border-box; }
 body {
-  margin: 0; font-family: system-ui, sans-serif;
+  margin: 0; font-family: "Geist", system-ui, sans-serif;
   font-size: var(--ax-font-size-body); line-height: 1.5;
   background: var(--ax-color-surface-page); color: var(--ax-color-text-default);
 }

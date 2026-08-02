@@ -2,6 +2,7 @@
  *  Build-Asset mit gerechneten Invarianten - nicht ein Bild, das man
  *  versehentlich anfasst. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { BRAND, MARK_GEOMETRY, crossingFallsInGap, wordmarkSvg, faviconSvg, faviconDataUri } from "../src/brand/mark.mjs";
 
 let passed = 0;
@@ -69,6 +70,16 @@ test("Favicon-data-URI: self-contained, kein Netz-Request", () => {
   const uri = faviconDataUri();
   assert.match(uri, /^data:image\/svg\+xml,/);
   assert.ok(decodeURIComponent(uri).includes(BRAND.coral));
+});
+
+test("Token-Triade: die Marke IST die Palette - byte-gleich, nicht aehnlich", () => {
+  const t = JSON.parse(readFileSync(new URL("../registry/tokens.json", import.meta.url), "utf8"));
+  const pc = t.primitive.color;
+  assert.equal(pc.coral["650"].$value, BRAND.coral, "Zeichen-Coral = primitive.coral.650");
+  assert.equal(pc.teal["600"].$value, BRAND.teal, "Zeichen-Teal = primitive.teal.600");
+  assert.equal(pc.neutral["900"].$value, BRAND.ink, "Ink-Achse = primitive.neutral.900");
+  assert.equal(pc.coral["300"].$value, BRAND.coralOnDark, "OnDark-Coral = primitive.coral.300");
+  assert.equal(pc.teal["300"].$value, BRAND.tealOnDark, "OnDark-Teal = primitive.teal.300");
 });
 
 test("Determinismus: gleiche Parameter, byte-gleiche Marke", () => {

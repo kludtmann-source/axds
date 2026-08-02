@@ -16,12 +16,15 @@
  * (Die Nuance, dass das Stochastische seinen einen erlaubten Schritt behaelt,
  * ist Architektur - sie steht in der Pipeline, nicht im Zeichen.)
  *
- * Geometrie ist gemessen, nicht gefuehlt: Zellenbreite 0.6 em, x-Hoehe 0.54 em,
- * Strichstaerke 11.8 = Stammstaerke von Geist Mono SemiBold (Pixel-Scan),
- * Punktkante = Strichstaerke, Luecke = (L - 4*Kante) / 3.
+ * Geometrie ist gemessen, nicht gefuehlt: Zellenbreite 0.6 em, x-Hoehe 0.54 em.
+ * Strichstaerke 14.5 - bewusst UEBER der Stammstaerke von Geist Mono SemiBold
+ * (11.8, Pixel-Scan): das x traegt die Marke und darf schwerer sein als die
+ * Glyphen (Entscheid B2). Punktkante = Strichstaerke, Luecke = (L - 4*Kante)/3;
+ * die Luecke (5.66) bleibt auch bei Header-Groesse 26px ueber einem Pixel.
  *
- * Farben sind vorerst Marken-Konstanten; die Token-Triade-Phase bindet sie an
- * die Registry. Keine Imports - laeuft in Node (Build/Tests) und inline.
+ * Farben: Marken-Konstanten, an die Registry GEBUNDEN - test/brand.test.mjs
+ * prueft byte-gleich gegen primitive.color (coral.650, teal.600, neutral.900,
+ * coral.300, teal.300). Keine Imports - laeuft in Node (Build/Tests) und inline.
  */
 
 export const BRAND = {
@@ -34,12 +37,12 @@ export const BRAND = {
 
 /* Geometrie bei Schriftgrad 100 (skaliert ueber viewBox verlustfrei). */
 export const MARK_GEOMETRY = {
-  strokeWidth: 11.8,
-  axisWidth: 9.1,
+  strokeWidth: 14.5,
+  axisWidth: 11.2,          // 14.5 * 9.1/11.8 - Achse skaliert mit
   cell: [64, 116],          // Ink-Box des x horizontal
   xTop: 46, xBottom: 100,   // Ink-Box vertikal (Baseline 100)
-  dot: 11.8,
-  gap: 9.26                 // (74.97 - 4 * 11.8) / 3
+  dot: 14.5,
+  gap: 5.66                 // (74.97 - 4 * 14.5) / 3
 };
 
 /** Invariante der Marke: Die Linienmitte (Kreuzung) liegt in einer Luecke. */

@@ -28,6 +28,7 @@ import { faviconDataUri } from "../src/brand/mark.mjs";
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
 const componentsCss = readFileSync("src/styles/components.css", "utf8");
+const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
 
 const TITLE = "AXDS — Sag, was du brauchst.";
 const DESCRIPTION =
@@ -96,7 +97,7 @@ const shellCss = `
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--ax-color-surface-page);
   color: var(--ax-color-text-default);
   font-size: var(--ax-font-size-body);
@@ -144,6 +145,7 @@ const html = `<!doctype html>
 <meta name="color-scheme" content="light">
 <link rel="icon" href="${faviconDataUri()}">
 <style>
+@font-face { font-family: "Geist"; font-weight: 100 900; src: url(data:font/woff2;base64,${geistSans}) format("woff2"); }
 ${tokensCss}
 ${componentsCss}
 ${shellCss}

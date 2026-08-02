@@ -24,7 +24,7 @@ const html = `<!doctype html>
 ${tokensCss}
 ${componentsCss}
 body {
-  margin: 0; font-family: system-ui, sans-serif;
+  margin: 0; font-family: "Geist", system-ui, sans-serif;
   background: var(--ax-color-surface-page); color: var(--ax-color-text-default);
   padding: var(--ax-space-inset-region);
 }

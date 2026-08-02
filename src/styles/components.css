@@ -558,8 +558,8 @@ ds-combobox [role="option"][aria-selected="true"] {
    ============================================================ */
 
 /* ---- Clay-Hooks für Illustrationen ---- */
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="clay"]   { fill: var(--ax-color-text-warm); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="clay"] { stroke: var(--ax-color-text-warm); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="coral"]   { fill: var(--ax-color-text-warm); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="coral"] { stroke: var(--ax-color-text-warm); }
 
 /* ---- Statement: XXL-Aussage, kein Heading ---- */
 [ds-statement] {
