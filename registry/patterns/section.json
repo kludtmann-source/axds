@@ -36,7 +36,8 @@
         "split",
         "stat-row",
         "actions",
-        "alert"
+        "alert",
+        "form"
       ]
     }
   },

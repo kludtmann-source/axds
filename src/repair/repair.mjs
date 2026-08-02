@@ -30,6 +30,20 @@ export function formatErrorsForLLM(spec, errors, registry) {
     return `### Vertrag "${p}"\n` + JSON.stringify({ spec: def.spec, a11y: def.a11y ?? null }, null, 2);
   });
 
+  // Globale Auswege statt lokaler Verbote: Bei children.notAllowed sagt die
+  // Meldung nur, was HIER nicht geht. Ohne den Umkehr-Index probiert ein
+  // Modell dieselben zwei verbotenen Positionen im Wechsel (beobachtet:
+  // form in section -> form in page -> zurueck). Deshalb steht hier
+  // zusaetzlich, wo das abgelehnte Pattern ueberhaupt stehen darf.
+  const rejected = [...new Set(errors.filter(e => e.code === "children.notAllowed" && e.child).map(e => e.child))];
+  const escapeHints = rejected.map(p => {
+    const parents = Object.values(registry.patterns)
+      .filter(d => Array.isArray(d.spec.children?.allowed) &&
+        (d.spec.children.allowed.includes(p) || d.spec.children.allowed.includes("*")))
+      .map(d => d.pattern).sort();
+    return `- "${p}" ist zulaessig in: ${parents.length ? parents.join(", ") : "(nirgends)"} – oder als Wurzel der Spec.`;
+  });
+
   return [
     "Die folgende AXDS-Spec ist ungueltig. Korrigiere sie minimal-invasiv.",
     "Antworte NUR mit der korrigierten Spec als JSON – kein Markup, kein Kommentar.",
@@ -39,6 +53,7 @@ export function formatErrorsForLLM(spec, errors, registry) {
     "",
     "## Fehler (code @ path)",
     ...errors.map(e => `- [${e.code}] ${e.path}: ${e.message}`),
+    ...(escapeHints.length ? ["", "## Wo abgelehnte Patterns stehen duerfen (Umkehr-Index der Governance)", ...escapeHints] : []),
     "",
     ...contracts
   ].join("\n");

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { expand, validate, ExpansionError, CONSTRAINT_RULES } from "../src/expander/expand.mjs";
 import { validatePattern } from "../scripts/validate-pattern.mjs";
+import { formatErrorsForLLM } from "../src/repair/repair.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 let passed = 0;
@@ -218,6 +219,49 @@ test("Vertrag: jedes pattern-constrainte Attribut liefert ein gueltiges sample m
     }
   }
   assert.ok(checked >= 8, `zu wenige geprueft (${checked})`);
+});
+
+/* ---- Formular in der Seiten-Welt + Umkehr-Index im Repair-Feedback ---- */
+
+test("Governance-Luecke geschlossen: form ist in section zulaessig (Screen mit Formular)", () => {
+  const spec = {
+    pattern: "page",
+    children: [{
+      pattern: "section", slots: { title: "Vertragsauswahl" },
+      children: [{
+        pattern: "form", attrs: { name: "vertragsauswahl" },
+        slots: { title: "Vertrag wählen", submitLabel: "Weiter" },
+        children: [{
+          pattern: "radio-group", attrs: { name: "vertrag", required: true },
+          slots: {
+            label: "Welcher Vertrag?",
+            options: [
+              { value: "top-premium", label: "Top Premium" },
+              { value: "premium", label: "Premium – 5 € teurer" },
+              { value: "classic", label: "Classic – 15 € teurer" }
+            ]
+          }
+        }]
+      }]
+    }]
+  };
+  assert.equal(validate(spec, registry).length, 0, "page > section > form muss validieren");
+  assert.match(expand(spec, registry), /<form ds-form name="vertragsauswahl"/);
+});
+
+test("children.notAllowed traegt das abgelehnte Pattern strukturiert mit", () => {
+  const errs = validate({ pattern: "page", children: [{ pattern: "form", attrs: { name: "x" }, slots: { title: "T", submitLabel: "S" }, children: [{ pattern: "text-field", attrs: { name: "f" }, slots: { label: "F" } }] }] }, registry);
+  const e = errs.find(x => x.code === "children.notAllowed");
+  assert.ok(e, "form direkt in page bleibt verboten");
+  assert.equal(e.child, "form");
+});
+
+test("Repair-Feedback: Umkehr-Index sagt, wo das abgelehnte Pattern stehen DARF", () => {
+  const bad = { pattern: "page", children: [{ pattern: "form", attrs: { name: "x" }, slots: { title: "T", submitLabel: "S" }, children: [{ pattern: "text-field", attrs: { name: "f" }, slots: { label: "F" } }] }] };
+  const fb = formatErrorsForLLM(bad, validate(bad, registry), registry);
+  assert.match(fb, /Umkehr-Index/);
+  assert.match(fb, /"form" ist zulaessig in: .*section/);
+  assert.match(fb, /oder als Wurzel/);
 });
 
 /* ---- Beispiel-Katalog: jede ausgelieferte Spec muss gueltig sein ---- */

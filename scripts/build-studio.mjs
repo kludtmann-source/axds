@@ -782,8 +782,9 @@ function renderRepairLog(history) {
   const details = $("repair-details");
   const log = $("repair-log");
   log.textContent = "";
-  if (!history || !history.length) { details.hidden = true; return; }
+  if (!history || !history.length) { details.hidden = true; details.open = false; return; }
   details.hidden = false;
+  details.open = false;
   for (const round of history) {
     for (const e of round.errors) {
       const li = document.createElement("li");
@@ -854,9 +855,22 @@ async function runIntent() {
   try {
     const result = await specFromIntent(text, registry, SPEC_SCHEMA, m => anthropicLLM(key, m), { maxRounds: 3 });
     if (!result.ok) {
-      $("intent-mode").textContent = "Modell: nicht konvergiert – Protokoll unten";
-      renderRepairLog(result.history);
+      /* Nicht konvergiert: KEIN leeres Readback vortaeuschen. Eine ehrliche
+         Zeile, leere Annahmen, Protokoll aufgeklappt, Vorschau friert auf dem
+         letzten gueltigen Stand – exakt die Fehlerkultur des Expanders. */
+      $("intent-mode").textContent = "Modell: nicht konvergiert nach " + result.rounds + " Reparaturrunden";
+      state.intent = null;
       $("verify-panel").hidden = false;
+      $("readback-list").textContent = "";
+      const li = document.createElement("li");
+      li.className = "rb-row";
+      li.setAttribute("data-assumed", "");
+      li.textContent = "Keine gültige Interpretation – der Expander hat jede Runde abgelehnt. Das Protokoll zeigt woran; die Vorschau zeigt den letzten gültigen Stand.";
+      $("readback-list").appendChild(li);
+      $("assumption-list").textContent = "";
+      setExportLock(0);
+      renderRepairLog(result.history);
+      $("repair-details").open = true;
       return;
     }
     $("intent-mode").textContent = "Modell: claude-sonnet-4-5 · " + result.rounds + " Reparaturrunde(n)";

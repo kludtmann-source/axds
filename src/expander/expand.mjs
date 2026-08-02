@@ -179,7 +179,11 @@ function validateNode(spec, registry, path, errors) {
     children.forEach((child, i) => {
       const childPath = `${path}.children[${i}]`;
       if (Array.isArray(childDef.allowed) && !childDef.allowed.includes("*") && !childDef.allowed.includes(child?.pattern)) {
-        errors.push({ code: "children.notAllowed", path: childPath, message: `"${child?.pattern}" ist in "${def.pattern}" nicht erlaubt. Erlaubt: ${childDef.allowed.join(", ")}.` });
+        // `child` traegt das abgelehnte Pattern strukturiert mit: Der Repair-Loop
+        // kann damit sagen, wo es STATTDESSEN stehen darf. Eine lokal korrekte,
+        // global nutzlose Meldung war der Ping-Pong-Klassiker (form: in section
+        // verboten -> in page verboten -> zurueck zu section -> ...).
+        errors.push({ code: "children.notAllowed", path: childPath, child: child?.pattern, message: `"${child?.pattern}" ist in "${def.pattern}" nicht erlaubt. Erlaubt: ${childDef.allowed.join(", ")}.` });
       }
       const validated = validateNode(child, registry, childPath, errors);
       if (validated) resolvedChildren.push(validated);
