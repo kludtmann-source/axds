@@ -185,8 +185,14 @@ h1.brand svg { display: block; }
   padding: var(--ax-space-inline-control) var(--ax-space-inset-control);
   border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control);
   background: var(--ax-color-surface-raised); color: var(--ax-color-text-default);
+  /* Textarea, die eingeklappt wie ein Einzeiler wirkt - und in place waechst */
+  display: block; resize: none; overflow: hidden;
+  block-size: 2.75rem; line-height: 1.5;
 }
 #intent-input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  #intent-input { transition: block-size 0.22s ease, font-size 0.22s ease; }
+}
 #key-details { font-size: var(--ax-font-size-label); color: var(--ax-color-text-muted); }
 #key-details summary { cursor: pointer; }
 #key-details input { font: inherit; font-size: var(--ax-font-size-label); padding: 0.25rem 0.4rem; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); }
@@ -305,35 +311,36 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
   from { background-color: var(--ax-color-feedback-success-bg); box-shadow: 0 0 0 4px var(--ax-color-feedback-success-bg); }
 }
 
-/* ---- Neu-Dialog: gross ins Gespraech einsteigen ---- */
-#new-dialog {
-  inline-size: min(760px, 94vw);
+/* ---- Intent-Expansion: die Leiste selbst morpht zum grossen Gespraechsfeld.
+        Dialog-Pattern in place - Backdrop dimmt den Rest, aber der Fokus
+        bleibt, wo er schon war: im selben Feld. Kein Modal, kein Teleport. ---- */
+#intent-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgb(14 26 21 / 0.55);
+}
+#intent-backdrop[hidden] { display: none; }
+#intent-panel { position: relative; }
+#intent-panel[data-expanded] {
+  z-index: 50;
+  background: var(--ax-color-surface-raised);
   border: 1px solid var(--ax-color-border-subtle);
   border-radius: var(--ax-radius-region);
+  margin: var(--ax-space-inline-control) var(--ax-space-inline-control) 0;
   padding: var(--ax-space-inset-region);
-  background: var(--ax-color-surface-raised);
-  color: var(--ax-color-text-default);
 }
-#new-dialog::backdrop { background: rgb(14 26 21 / 0.55); }
-#new-dialog h2 {
-  margin: 0 0 0.3rem;
-  font-size: var(--ax-font-size-headline); line-height: var(--ax-font-leading-tight);
+#intent-panel[data-expanded] #intent-input {
+  flex-basis: 100%;
+  block-size: clamp(10rem, 32vh, 18rem);
+  font-size: var(--ax-font-size-lede);
+  overflow: auto; resize: vertical;
 }
-#new-dialog .muted { color: var(--ax-color-text-muted); font-size: var(--ax-font-size-label); }
-#new-intent {
-  display: block; inline-size: 100%; min-block-size: 9rem; resize: vertical;
-  font: inherit; font-size: var(--ax-font-size-title); line-height: var(--ax-font-leading-normal);
-  margin-block: var(--ax-space-inline-control);
-  padding: var(--ax-space-inset-control);
-  border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control);
-  background: var(--ax-color-surface-page); color: var(--ax-color-text-default);
-}
-#new-intent:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
-#new-dialog .dlg-row {
+#intent-extras[hidden] { display: none; }
+#intent-extras { margin-block-start: var(--ax-space-inline-control); }
+#intent-extras > p { margin: 0 0 var(--ax-space-inline-control); max-inline-size: var(--ax-font-measure-prose); }
+.extras-row {
   display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
   margin-block-start: var(--ax-space-inline-control);
 }
-#new-dialog .dlg-row .muted { flex: 1; min-inline-size: 12rem; }
 
 /* ---- APG-Anker ---- */
 #apg-anchor { margin: 0 0 var(--ax-space-inline-control); }
@@ -363,10 +370,11 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
   <button ds-button="primary" type="button" id="btn-export-pen">Pen ↓</button>
 </header>
 
+<div id="intent-backdrop" hidden></div>
 <section id="intent-panel" aria-label="Intent">
   <div class="intent-row">
     <label for="intent-input" class="muted">Intent</label>
-    <input id="intent-input" type="text" placeholder="z. B. Kontaktformular mit Name, E-Mail und Nachricht">
+    <textarea id="intent-input" rows="1" placeholder="z. B. Kontaktformular mit Name, E-Mail und Nachricht"></textarea>
     <button ds-button="primary" type="button" id="btn-intent">Verstehen</button>
     <span id="intent-mode" class="muted" role="status">Demo-Parser · deterministisch, kein Modell</span>
     <details id="key-details">
@@ -374,6 +382,14 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
       <label>Anthropic-Key <input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
       <span class="muted">Bleibt nur im Speicher dieser Seite – kein Storage, kein Cookie.</span>
     </details>
+  </div>
+  <div id="intent-extras" hidden>
+    <p class="muted">Beschreib in deinen Worten, was entstehen soll – mehrzeilig, so ausführlich du magst. Das System liest zurück, was es verstanden hat; du bestätigst seine Annahmen direkt in der Vorschau. Strg/⌘+Enter versteht, Escape schließt.</p>
+    <div id="new-examples"></div>
+    <div class="extras-row">
+      <span style="flex:1"></span>
+      <button ds-button="ghost" type="button" id="btn-new-empty">Leer starten</button>
+    </div>
   </div>
   <div id="intent-help" hidden>
     <div ds-alert="info"><p ds-title>Nicht verstanden – und zwar ehrlich</p><p>Der Demo-Parser rät nicht. Beispiele zum Anklicken:</p></div>
@@ -397,19 +413,6 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
     </div>
   </div>
 </section>
-
-<dialog id="new-dialog" aria-labelledby="new-dialog-title">
-  <h2 id="new-dialog-title">Sag, was du brauchst.</h2>
-  <p class="muted">Beschreib in deinen Worten, was entstehen soll. Das System liest zurück, was es verstanden hat – und du bestätigst seine Annahmen direkt in der Vorschau.</p>
-  <textarea id="new-intent" rows="6" placeholder="z. B. Kontaktformular mit E-Mail, Betreff und Nachricht – Nachricht ist Pflicht. Dazu ein Hinweis, dass wir binnen 24 h antworten …"></textarea>
-  <div id="new-examples"></div>
-  <div class="dlg-row">
-    <span class="muted" id="new-mode"></span>
-    <button ds-button="ghost" type="button" id="btn-new-empty">Leer starten</button>
-    <button ds-button="secondary" type="button" id="btn-new-cancel">Abbrechen</button>
-    <button ds-button="primary" type="button" id="btn-new-go">Verstehen</button>
-  </div>
-</dialog>
 
 <div class="studio">
   <section class="panel" id="code-panel">
@@ -1132,6 +1135,7 @@ async function anthropicLLM(key, m) {
 async function runIntent() {
   const text = $("intent-input").value.trim();
   if (!text) return;
+  collapseIntent();
   $("intent-help").hidden = true;
   const key = $("api-key").value.trim();
 
@@ -1188,7 +1192,13 @@ async function runIntent() {
     host.appendChild(b);
   }
   $("btn-intent").addEventListener("click", runIntent);
-  $("intent-input").addEventListener("keydown", e => { if (e.key === "Enter") runIntent(); });
+  /* Eingeklappt verhaelt sich das Feld wie ein Einzeiler (Enter versteht);
+     expandiert ist Enter eine neue Zeile - Strg/Cmd+Enter versteht. */
+  $("intent-input").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const expanded = $("intent-panel").hasAttribute("data-expanded");
+    if (!expanded || e.metaKey || e.ctrlKey) { e.preventDefault(); runIntent(); }
+  });
 })();
 
 /* ---------- Token-Editor: sehen, editieren, lokal persistieren ----------
@@ -1384,49 +1394,42 @@ $("btn-token-export").addEventListener("click", () => {
 
 /* ---------- Toolbar + Exporte ---------- */
 $("btn-apply-spec").addEventListener("click", () => applySpecText(specTextFromEditor()));
-/* "Neu" ist kein Reset-Knopf mehr, sondern der Gespraechseinstieg: ein
-   grosser, mehrzeiliger Intent im Modal-Dialog. Dieselbe Pipeline wie die
-   Leiste (runIntent) - der Dialog ist nur die Buehne, keine zweite Logik.
-   Die Leiste bleibt die eine Wahrheit und traegt den Satz danach weiter. */
-const newDlg = $("new-dialog");
-function openNewDialog() {
-  $("new-mode").textContent = $("api-key").value.trim()
-    ? "Modell: claude-sonnet-4-5"
-    : "Demo-Parser · deterministisch. API-Key in der Intent-Leiste schaltet das echte Modell frei.";
-  try { newDlg.showModal(); } catch { newDlg.setAttribute("open", ""); }
-  $("new-intent").focus();
+/* "Neu" ist kein Reset-Knopf mehr, sondern der Gespraechseinstieg - und der
+   passiert IN PLACE: die Intent-Leiste selbst morpht zum grossen mehrzeiligen
+   Feld (Dialog-Pattern mit Backdrop, aber ohne Modal und ohne Fokus-Teleport;
+   der Fokus bleibt im selben Feld). Dieselbe Pipeline wie immer - runIntent. */
+const intentPanel = $("intent-panel");
+function expandIntent() {
+  if (intentPanel.hasAttribute("data-expanded")) return;
+  intentPanel.setAttribute("data-expanded", "");
+  $("intent-backdrop").hidden = false;
+  $("intent-extras").hidden = false;
 }
-function closeNewDialog() {
-  try { newDlg.close(); } catch { /* jsdom ohne Modal-Stack */ }
-  newDlg.removeAttribute("open");
+function collapseIntent() {
+  intentPanel.removeAttribute("data-expanded");
+  $("intent-backdrop").hidden = true;
+  $("intent-extras").hidden = true;
 }
-function goNewDialog() {
-  const text = $("new-intent").value.trim();
-  if (!text) { $("new-intent").focus(); return; }
-  $("intent-input").value = text;
-  closeNewDialog();
-  runIntent();
-}
-$("btn-new").addEventListener("click", openNewDialog);
-$("btn-new-cancel").addEventListener("click", closeNewDialog);
-$("btn-new-go").addEventListener("click", goNewDialog);
-$("new-intent").addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); goNewDialog(); }
+$("btn-new").addEventListener("click", () => { expandIntent(); $("intent-input").focus(); });
+$("intent-input").addEventListener("focus", expandIntent);
+$("intent-backdrop").addEventListener("click", collapseIntent);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && intentPanel.hasAttribute("data-expanded")) collapseIntent();
 });
 $("btn-new-empty").addEventListener("click", () => {
-  closeNewDialog();
+  collapseIntent();
   endIntentSession();
   state.spec = { pattern: "stack", attrs: { gap: "section" }, children: [ { pattern: "alert", slots: { content: "Leerer Stack – über die (+)-Punkte füllen." } } ] };
   render();
 });
 /* Gespraechsstarter: dieselben Beispiel-Intents wie die Nichtverstehen-Hilfe -
-   Klick fuellt die Textarea, gestartet wird bewusst erst nach dem Lesen. */
+   Klick fuellt das Feld, gestartet wird bewusst erst nach dem Lesen. */
 for (const ex of DEMO_EXAMPLES) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "ex-intent";
   b.textContent = ex;
-  b.addEventListener("click", () => { $("new-intent").value = ex; $("new-intent").focus(); });
+  b.addEventListener("click", () => { $("intent-input").value = ex; $("intent-input").focus(); });
   $("new-examples").appendChild(b);
 }
 /* Beispiel-Auswahl: dieselbe Kartenoptik wie die Palette. Jede Karte nennt die

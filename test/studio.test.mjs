@@ -414,28 +414,31 @@ await test("Marke: Wortmarke im Header, Favicon als data-URI, Punkt-x mit Kreuzu
   assert.ok(d.querySelector('link[rel="icon"][href^="data:image/svg+xml"]'), "Favicon self-contained");
 });
 
-await test("Neu oeffnet den Gespraechseinstieg: gross, mehrzeilig, EINE Pipeline", async () => {
+await test("Neu extendet die Leiste in place: XXL-Textarea + Backdrop, EINE Pipeline", async () => {
   const d = boot(); await tick();
   d.getElementById("btn-new").click();
-  const dlg = d.getElementById("new-dialog");
-  assert.ok(dlg.open || dlg.hasAttribute("open"), "Dialog offen");
-  assert.equal(d.getElementById("new-intent").tagName, "TEXTAREA", "mehrzeilig: textarea, kein Einzeiler");
+  const panel = d.getElementById("intent-panel");
+  assert.ok(panel.hasAttribute("data-expanded"), "Leiste expandiert in place - kein Modal");
+  assert.ok(!d.getElementById("intent-backdrop").hidden, "Backdrop dimmt den Rest");
+  assert.equal(d.getElementById("intent-input").tagName, "TEXTAREA", "dasselbe Feld, mehrzeilig - kein Fokus-Teleport");
   assert.ok(d.querySelectorAll("#new-examples .ex-intent").length >= 3, "Gespraechsstarter vorhanden");
-  d.getElementById("new-intent").value = "Login mit E-Mail und Passwort";
-  d.getElementById("btn-new-go").click();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
   await tick();
-  assert.ok(!dlg.open && !dlg.hasAttribute("open"), "Dialog geschlossen");
-  assert.equal(d.getElementById("intent-input").value, "Login mit E-Mail und Passwort",
-    "eine Wahrheit: die Intent-Leiste traegt den Satz weiter");
+  assert.ok(!panel.hasAttribute("data-expanded"), "Verstehen klappt die Leiste wieder ein");
+  assert.ok(d.getElementById("intent-backdrop").hidden, "Backdrop weg");
   assert.ok(!d.getElementById("verify-panel").hidden, "gleiche Pipeline: Readback + Annahmen laufen");
 });
 
-await test("Neu: Leer starten bleibt erreichbar und setzt sauber zurueck", async () => {
+await test("Intent-Expansion: Escape schliesst, Leer starten setzt zurueck", async () => {
   const d = boot(); await tick();
+  d.getElementById("btn-new").click();
+  d.dispatchEvent(new d.defaultView.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.ok(!d.getElementById("intent-panel").hasAttribute("data-expanded"), "Escape klappt ein");
   d.getElementById("btn-new").click();
   d.getElementById("btn-new-empty").click();
   await tick();
-  assert.ok(!d.getElementById("new-dialog").hasAttribute("open"), "Dialog zu");
+  assert.ok(!d.getElementById("intent-panel").hasAttribute("data-expanded"), "Leer starten klappt ein");
   assert.ok(d.querySelector("#canvas [ds-stack]"), "leerer Stack als Startpunkt");
   assert.ok(d.getElementById("verify-panel").hidden, "keine Intent-Session");
 });
