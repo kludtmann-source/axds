@@ -1,0 +1,39 @@
+{
+  "pattern": "form",
+  "attrs": { "name": "kontakt" },
+  "slots": { "title": "Kontakt aufnehmen", "submitLabel": "Nachricht senden" },
+  "children": [
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "name", "required": true },
+      "slots": { "label": "Name" }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "email", "inputType": "email", "required": true },
+      "slots": { "label": "E-Mail-Adresse", "description": "Für die Antwort – wird nicht weitergegeben." }
+    },
+    {
+      "pattern": "select",
+      "attrs": { "name": "anliegen", "required": true },
+      "slots": {
+        "label": "Anliegen",
+        "options": [
+          { "value": "frage", "label": "Allgemeine Frage" },
+          { "value": "angebot", "label": "Angebot anfordern" },
+          { "value": "support", "label": "Technisches Problem" }
+        ]
+      }
+    },
+    {
+      "pattern": "textarea",
+      "attrs": { "name": "nachricht", "required": true },
+      "slots": { "label": "Nachricht", "description": "Worum geht es? Stichpunkte genügen." }
+    },
+    {
+      "pattern": "checkbox",
+      "attrs": { "name": "datenschutz", "required": true },
+      "slots": { "label": "Ich bin mit der Verarbeitung meiner Angaben einverstanden." }
+    }
+  ]
+}

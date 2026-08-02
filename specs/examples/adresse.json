@@ -1,0 +1,53 @@
+{
+  "pattern": "form",
+  "attrs": { "name": "lieferadresse" },
+  "slots": { "title": "Lieferadresse", "submitLabel": "Weiter zur Zahlung" },
+  "children": [
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "empfaenger", "required": true },
+      "slots": { "label": "Empfänger" }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "strasse", "required": true },
+      "slots": { "label": "Straße und Hausnummer" }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "plz", "required": true },
+      "slots": { "label": "Postleitzahl", "error": "Bitte eine gültige Postleitzahl angeben." }
+    },
+    {
+      "pattern": "combobox",
+      "attrs": { "name": "ort", "required": true },
+      "slots": {
+        "label": "Ort",
+        "description": "Tippen oder aus der Liste wählen.",
+        "options": [
+          { "value": "berlin", "label": "Berlin" },
+          { "value": "hamburg", "label": "Hamburg" },
+          { "value": "koeln", "label": "Köln" },
+          { "value": "muenchen", "label": "München" }
+        ]
+      }
+    },
+    {
+      "pattern": "select",
+      "attrs": { "name": "land", "required": true },
+      "slots": {
+        "label": "Land",
+        "options": [
+          { "value": "de", "label": "Deutschland" },
+          { "value": "at", "label": "Österreich" },
+          { "value": "ch", "label": "Schweiz" }
+        ]
+      }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "telefon", "inputType": "tel" },
+      "slots": { "label": "Telefon für Rückfragen", "description": "Optional." }
+    }
+  ]
+}

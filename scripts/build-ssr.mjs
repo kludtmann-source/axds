@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand } from "../src/expander/expand.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
-const spec = JSON.parse(readFileSync("specs/schaden-melden.json", "utf8"));
+const spec = JSON.parse(readFileSync("specs/examples/kontakt.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
 const componentsCss = readFileSync("src/styles/components.css", "utf8");
 

@@ -30,7 +30,19 @@ const penSource = noScriptEnd(
     .replace(/^import .*$/m, "")
     .replaceAll("export ", "")
 );
-const exampleSpec = readFileSync("specs/schaden-melden.json", "utf8");
+/* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
+   (specs/examples/index.json), keine im Skript gepflegte Liste. Der erste
+   Eintrag ist die Startspec – bewusst ein generischer Alltagsfall statt einer
+   Fachdomäne, damit das Studio nicht nach Versicherung aussieht. */
+const exampleCatalog = JSON.parse(readFileSync("specs/examples/index.json", "utf8")).examples;
+const examples = exampleCatalog.map(e => ({
+  id: e.id,
+  title: e.title,
+  description: e.description,
+  patterns: e.patterns,
+  spec: JSON.parse(readFileSync(e.file, "utf8"))
+}));
+const examplesJson = JSON.stringify(examples).replaceAll("</", "<\\/");
 
 const html = `<!doctype html>
 <html lang="de">
@@ -116,20 +128,21 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
 #error-panel code { font-size: 0.85em; }
 
 /* Palette */
-#palette { max-inline-size: 34rem; inline-size: 92vw; border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-region); padding: var(--ax-space-inset-control); }
-#palette::backdrop { background: rgba(0,0,0,.35); }
+#palette, #examples { max-inline-size: 34rem; inline-size: 92vw; border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-region); padding: var(--ax-space-inset-control); }
+#palette::backdrop, #examples::backdrop { background: rgba(0,0,0,.35); }
 #palette input[type="search"] {
   font: inherit; inline-size: 100%; padding: 0.4rem 0.6rem; margin-block-end: var(--ax-space-inline-control);
   border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control);
 }
-.pal-card {
+.pal-card, .ex-card {
   inline-size: 100%; text-align: start; font: inherit; cursor: pointer;
   border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control);
   background: var(--ax-color-surface-page); padding: 0.55rem 0.7rem; margin-block-end: 0.4rem;
 }
-.pal-card:hover, .pal-card:focus-visible { border-color: var(--ax-color-action-secondary-border-idle); }
+.pal-card:hover, .pal-card:focus-visible, .ex-card:hover, .ex-card:focus-visible { border-color: var(--ax-color-action-secondary-border-idle); }
 .pal-card b { font-family: ui-monospace, Menlo, monospace; }
-.pal-card .muted { display: block; margin-block-start: 0.2rem; }
+.ex-card b { font-size: 1.02em; }
+.pal-card .muted, .ex-card .muted { display: block; margin-block-start: 0.2rem; }
 .muted { color: var(--ax-color-text-muted); font-size: var(--ax-font-size-label); }
 .badge {
   display: inline-block; font-size: 0.72em; font-weight: 700; letter-spacing: .04em;
@@ -145,7 +158,7 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
   <span id="status" role="status">bereit</span>
   <span style="flex:1"></span>
   <button ds-button="ghost" type="button" id="btn-new">Neu</button>
-  <button ds-button="ghost" type="button" id="btn-example">Beispiel</button>
+  <button ds-button="ghost" type="button" id="btn-example">Beispiele</button>
   <button ds-button="secondary" type="button" id="btn-export-spec">Spec ↓</button>
   <button ds-button="secondary" type="button" id="btn-export-markup">Markup ↓</button>
   <button ds-button="primary" type="button" id="btn-export-pen">Pen ↓</button>
@@ -184,8 +197,14 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
   <form method="dialog" style="margin-block-start:0.5rem"><button ds-button="ghost">Abbrechen</button></form>
 </dialog>
 
+<dialog id="examples" aria-label="Beispiel laden">
+  <h2 style="margin:0 0 0.5rem; font-size:1rem;">Beispiel laden <span class="muted">– ersetzt die aktuelle Spec</span></h2>
+  <div id="example-cards"></div>
+  <form method="dialog" style="margin-block-start:0.5rem"><button ds-button="ghost">Abbrechen</button></form>
+</dialog>
+
 <script type="application/json" id="registry-data">${registryJson}</script>
-<script type="application/json" id="spec-example">${exampleSpec}</script>
+<script type="application/json" id="examples-data">${examplesJson}</script>
 
 <script>
 /* ================= Expander (identischer Code wie Build-Time) ================= */
@@ -207,8 +226,12 @@ const COMPONENTS_CSS = ${JSON.stringify(componentsCss)};
 const RUNTIME_JS = ${JSON.stringify(runtime)};
 
 const $ = id => document.getElementById(id);
+const EXAMPLES = JSON.parse(document.getElementById("examples-data").textContent);
+/* Tiefe Kopie ohne structuredClone: das Studio laeuft auch in jsdom (Tests)
+   und in aelteren Browsern – JSON reicht, Specs sind reine Daten. */
+const cloneSpec = s => JSON.parse(JSON.stringify(s));
 const state = {
-  spec: JSON.parse(document.getElementById("spec-example").textContent),
+  spec: cloneSpec(EXAMPLES[0].spec),
   lastGoodHtml: ""
 };
 
@@ -578,9 +601,44 @@ $("btn-new").addEventListener("click", () => {
   state.spec = { pattern: "stack", attrs: { gap: "section" }, children: [ { pattern: "alert", slots: { content: "Leerer Stack – über die (+)-Punkte füllen." } } ] };
   render();
 });
+/* Beispiel-Auswahl: dieselbe Kartenoptik wie die Palette. Jede Karte nennt die
+   Patterns, die der Fall abdeckt – das Angebot ist damit auch ein Inhalts-
+   verzeichnis der Registry, nicht nur eine Liste von Demos. */
+function renderExampleCards() {
+  const host = $("example-cards");
+  host.textContent = "";
+  for (const ex of EXAMPLES) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "ex-card";
+    card.dataset.example = ex.id;
+    const b = document.createElement("b");
+    b.textContent = ex.title;
+    card.appendChild(b);
+    const desc = document.createElement("span");
+    desc.className = "muted";
+    desc.textContent = ex.description;
+    card.appendChild(desc);
+    const pat = document.createElement("span");
+    pat.className = "muted";
+    pat.textContent = "Patterns: " + ex.patterns;
+    card.appendChild(pat);
+    card.addEventListener("click", () => {
+      state.spec = cloneSpec(ex.spec);
+      const dlg = $("examples");
+      if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+      render();
+    });
+    host.appendChild(card);
+  }
+}
+renderExampleCards();
+
 $("btn-example").addEventListener("click", () => {
-  state.spec = JSON.parse(document.getElementById("spec-example").textContent);
-  render();
+  const dlg = $("examples");
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  const first = dlg.querySelector(".ex-card");
+  if (first) first.focus();
 });
 function download(filename, text, type) {
   const a = document.createElement("a");

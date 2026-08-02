@@ -7,7 +7,7 @@ const componentsCss = readFileSync("src/styles/components.css", "utf8");
 const registry = readFileSync("dist/registry.json", "utf8");
 const expander = readFileSync("src/expander/expand.mjs", "utf8").replaceAll("export ", "");
 const runtime = readFileSync("src/runtime/runtime.js", "utf8");
-const exampleSpec = readFileSync("specs/schaden-melden.json", "utf8");
+const exampleSpec = readFileSync("specs/examples/kontakt.json", "utf8");
 
 const invalidSpec = JSON.stringify({
   pattern: "form",

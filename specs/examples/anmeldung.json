@@ -1,0 +1,27 @@
+{
+  "pattern": "form",
+  "attrs": { "name": "anmeldung" },
+  "slots": { "title": "Anmelden", "submitLabel": "Anmelden" },
+  "children": [
+    {
+      "pattern": "alert",
+      "attrs": { "tone": "danger" },
+      "slots": { "content": "E-Mail oder Passwort stimmen nicht. Bitte erneut versuchen." }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "email", "inputType": "email", "required": true },
+      "slots": { "label": "E-Mail-Adresse", "error": "Bitte eine gültige Adresse angeben." }
+    },
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "passwort", "inputType": "password", "required": true },
+      "slots": { "label": "Passwort", "description": "Mindestens 12 Zeichen." }
+    },
+    {
+      "pattern": "checkbox",
+      "attrs": { "name": "angemeldet-bleiben" },
+      "slots": { "label": "Angemeldet bleiben" }
+    }
+  ]
+}

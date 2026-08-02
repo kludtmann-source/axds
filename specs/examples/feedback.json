@@ -1,0 +1,45 @@
+{
+  "pattern": "stack",
+  "attrs": { "gap": "section" },
+  "children": [
+    {
+      "pattern": "alert",
+      "attrs": { "tone": "info" },
+      "slots": {
+        "title": "Anonym",
+        "content": "Die Rückmeldung wird ohne Bezug zu deinem Konto gespeichert."
+      }
+    },
+    {
+      "pattern": "form",
+      "attrs": { "name": "feedback" },
+      "slots": { "title": "Wie war es?", "submitLabel": "Rückmeldung abschicken" },
+      "children": [
+        {
+          "pattern": "radio-group",
+          "attrs": { "name": "bewertung", "required": true },
+          "slots": {
+            "label": "Wie zufrieden bist du?",
+            "error": "Bitte eine Bewertung wählen.",
+            "options": [
+              { "value": "sehr-gut", "label": "Sehr zufrieden" },
+              { "value": "gut", "label": "Zufrieden" },
+              { "value": "neutral", "label": "Geht so" },
+              { "value": "schlecht", "label": "Unzufrieden" }
+            ]
+          }
+        },
+        {
+          "pattern": "textarea",
+          "attrs": { "name": "kommentar" },
+          "slots": { "label": "Was sollten wir wissen?", "description": "Optional, aber hilfreich." }
+        },
+        {
+          "pattern": "checkbox",
+          "attrs": { "name": "rueckmeldung-erwuenscht" },
+          "slots": { "label": "Ich möchte eine Antwort auf meine Rückmeldung." }
+        }
+      ]
+    }
+  ]
+}

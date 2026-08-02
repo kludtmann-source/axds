@@ -1,0 +1,47 @@
+{
+  "pattern": "form",
+  "attrs": { "name": "profil" },
+  "slots": { "title": "Profil bearbeiten", "submitLabel": "Änderungen speichern" },
+  "children": [
+    {
+      "pattern": "text-field",
+      "attrs": { "name": "anzeigename", "required": true },
+      "slots": { "label": "Anzeigename", "description": "So erscheinst du für andere." }
+    },
+    {
+      "pattern": "textarea",
+      "attrs": { "name": "ueber-mich" },
+      "slots": { "label": "Über mich", "description": "Optional, maximal ein paar Sätze." }
+    },
+    {
+      "pattern": "select",
+      "attrs": { "name": "sprache", "required": true },
+      "slots": {
+        "label": "Sprache der Oberfläche",
+        "options": [
+          { "value": "de", "label": "Deutsch" },
+          { "value": "en", "label": "English" },
+          { "value": "fr", "label": "Français" }
+        ]
+      }
+    },
+    {
+      "pattern": "radio-group",
+      "attrs": { "name": "darstellung", "required": true },
+      "slots": {
+        "label": "Darstellung",
+        "description": "Gilt für alle Geräte.",
+        "options": [
+          { "value": "hell", "label": "Hell" },
+          { "value": "dunkel", "label": "Dunkel" },
+          { "value": "system", "label": "Wie das System" }
+        ]
+      }
+    },
+    {
+      "pattern": "checkbox",
+      "attrs": { "name": "benachrichtigungen", "checked": true },
+      "slots": { "label": "Benachrichtigungen per E-Mail erhalten" }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "hero",
+      "attrs": { "tone": "accent" },
+      "slots": {
+        "eyebrow": "Beispielseite",
+        "title": "Inhalts-Patterns, dieselbe Maschinerie",
+        "lede": "Seiten entstehen aus derselben Registry wie Formulare: Spec rein, plain HTML raus. Das Layout kommt aus Attribut-Selektoren, nicht aus Wrapper-Elementen."
+      },
+      "children": [
+        {
+          "pattern": "actions",
+          "children": [
+            { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "primary" }, "slots": { "label": "Im Pen ansehen" } },
+            { "pattern": "link", "attrs": { "href": "./ssr.html", "variant": "quiet" }, "slots": { "label": "Ohne JavaScript ansehen" } }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "Bausteine",
+        "title": "Drei Punkte, ein Raster",
+        "lede": "Die Spaltenzahl ist ein enum, keine freie Zahl – ein siebenspaltiges Raster ist nicht emittierbar."
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "3" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Icons sind Daten",
+                "text": "Die Pfade stehen in der Registry, nicht in einem Font. Jedes Icon ist aria-hidden und nie alleiniger Bedeutungsträger."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "layers" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Abschnitte sind Regionen",
+                "text": "Jede section bekommt aria-labelledby auf die eigene Überschrift – automatisch, weil niemand es tippt."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Listen bleiben Listen",
+                "text": "Ein feature ist ein li und darf laut Vertrag nur unter feature-grid stehen. Die Registry kennt beide Richtungen."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "check" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": { "tone": "plain" },
+      "slots": { "eyebrow": "Ablauf", "title": "Reihenfolge als Aussage" },
+      "children": [
+        {
+          "pattern": "step-flow",
+          "children": [
+            {
+              "pattern": "step",
+              "slots": { "title": "Spec", "text": "Flache, validierbare Deklaration." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "spec" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Prüfung", "text": "Harter Fail vor jedem Rendering." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Markup", "text": "Native Elemente mit ds-Attributen." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "code" } }]
+            }
+          ]
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Die Nummern vor den Schritten stehen nicht im Markup – sie kommen aus einem CSS-Counter und können deshalb nicht von der tatsächlichen Reihenfolge abweichen."
+          }
+        }
+      ]
+    }
+  ]
+}

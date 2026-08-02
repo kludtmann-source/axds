@@ -220,4 +220,24 @@ test("Vertrag: jedes pattern-constrainte Attribut liefert ein gueltiges sample m
   assert.ok(checked >= 8, `zu wenige geprueft (${checked})`);
 });
 
+/* ---- Beispiel-Katalog: jede ausgelieferte Spec muss gueltig sein ---- */
+
+test("Beispiele: jede Spec im Katalog validiert und expandiert", () => {
+  const katalog = JSON.parse(readFileSync("specs/examples/index.json", "utf8")).examples;
+  assert.ok(katalog.length >= 5, "Katalog soll mehrere Faelle anbieten");
+  const ids = katalog.map(e => e.id);
+  assert.equal(new Set(ids).size, ids.length, "IDs muessen eindeutig sein");
+  for (const e of katalog) {
+    for (const feld of ["id", "file", "title", "description", "patterns"]) {
+      assert.ok(e[feld], `Katalogeintrag "${e.id}" ohne "${feld}"`);
+    }
+    const spec = JSON.parse(readFileSync(e.file, "utf8"));
+    const errs = validate(spec, registry);
+    assert.equal(errs.length, 0, `${e.id}: ${errs.map(x => `[${x.code}] ${x.path}`).join("; ")}`);
+    assert.ok(expand(spec, registry).length > 0);
+  }
+  // Der Startfall ist bewusst generisch, nicht die Fachdomaene.
+  assert.equal(katalog[0].id, "kontakt");
+});
+
 console.log(`\n${passed} Tests gruen.`);

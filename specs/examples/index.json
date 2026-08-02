@@ -1,0 +1,54 @@
+{
+  "$description": "Beispiel-Katalog fuer das Studio. Reihenfolge = Reihenfolge im Auswahldialog; der erste Eintrag ist die Startspec. Titel und Beschreibung sind Daten – build-studio.mjs liest diese Datei, statt eine Liste im Skript zu pflegen.",
+  "examples": [
+    {
+      "id": "kontakt",
+      "file": "specs/examples/kontakt.json",
+      "title": "Kontaktformular",
+      "description": "Der Alltagsfall: Name, E-Mail, Auswahl, Freitext, Einwilligung.",
+      "patterns": "form, text-field, select, textarea, checkbox"
+    },
+    {
+      "id": "anmeldung",
+      "file": "specs/examples/anmeldung.json",
+      "title": "Anmeldung mit Fehlerzweig",
+      "description": "Zeigt den Fehlerpfad: Alert mit role=alert plus aria-invalid am Feld.",
+      "patterns": "alert, text-field (password), checkbox"
+    },
+    {
+      "id": "profil",
+      "file": "specs/examples/profil.json",
+      "title": "Profil bearbeiten",
+      "description": "Einstellungen mit Auswahl, Radio-Gruppe und vorbelegter Checkbox.",
+      "patterns": "select, radio-group, textarea, checkbox"
+    },
+    {
+      "id": "adresse",
+      "file": "specs/examples/adresse.json",
+      "title": "Adresse mit Combobox",
+      "description": "Enthält den einzigen Carve-out: die Combobox als Custom Element.",
+      "patterns": "combobox, select, text-field (tel)"
+    },
+    {
+      "id": "feedback",
+      "file": "specs/examples/feedback.json",
+      "title": "Rückmeldung",
+      "description": "Stack aus Hinweis und Formular – Governance über erlaubte Kinder.",
+      "patterns": "stack, alert, radio-group, textarea"
+    },
+    {
+      "id": "inhaltsseite",
+      "file": "specs/examples/inhaltsseite.json",
+      "title": "Inhaltsseite",
+      "description": "Seiten-Patterns: Hero, Abschnitte, Raster, Ablauf, Icons, Links.",
+      "patterns": "page, hero, section, feature-grid, step-flow, icon, link"
+    },
+    {
+      "id": "schaden-melden",
+      "file": "specs/schaden-melden.json",
+      "title": "Schaden melden (Fachfall)",
+      "description": "Der ursprüngliche Domänenfall – dieselbe Registry, fachlicher Wortschatz.",
+      "patterns": "alle Formular-Patterns"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 /** Designer-Drop-in: Spec -> dist/pen.html (ein File, CodePen-tauglich).
  *    node scripts/build-pen.mjs [spec.json] [out.html] [Titel]
- *  Default: specs/schaden-melden.json -> dist/pen.html */
+ *  Default: specs/examples/kontakt.json (generischer Alltagsfall) -> dist/pen.html */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { buildPen } from "../src/pen/pen.mjs";
 
-const [specPath = "specs/schaden-melden.json", outPath = "dist/pen.html", title] = process.argv.slice(2);
+const [specPath = "specs/examples/kontakt.json", outPath = "dist/pen.html", title] = process.argv.slice(2);
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const spec = JSON.parse(readFileSync(specPath, "utf8"));
