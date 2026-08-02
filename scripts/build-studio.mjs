@@ -320,17 +320,23 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 }
 #intent-backdrop[hidden] { display: none; }
 #intent-panel { position: relative; }
-#intent-panel[data-expanded] {
-  z-index: 50;
+/* Expandiert liegt die Buehne UEBER der Seite (kein Layout-Shift): der
+   Surface-Wrapper wird absolut, ::before reserviert exakt die eingeklappte
+   Hoehe im Fluss - darunter bewegt sich nichts. */
+#intent-panel[data-expanded]::before {
+  content: ""; display: block; block-size: var(--intent-reserve, 3.4rem);
+}
+#intent-panel[data-expanded] #intent-surface {
+  position: absolute; inset-inline: 0; inset-block-start: 0; z-index: 50;
   background: var(--ax-color-surface-raised);
   border: 1px solid var(--ax-color-border-subtle);
   border-radius: var(--ax-radius-region);
-  margin: var(--ax-space-inline-control) var(--ax-space-inline-control) 0;
   padding: var(--ax-space-inset-region);
+  max-block-size: calc(100vh - 6rem); overflow: auto;
 }
 #intent-panel[data-expanded] #intent-input {
   flex-basis: 100%;
-  block-size: clamp(10rem, 32vh, 18rem);
+  block-size: clamp(9rem, 26vh, 15rem);
   font-size: var(--ax-font-size-lede);
   overflow: auto; resize: vertical;
 }
@@ -341,6 +347,30 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
   display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
   margin-block-start: var(--ax-space-inline-control);
 }
+/* Sinnstiftende Einstiegspunkte: Registry nach Zweck, gross und lesbar */
+#pattern-entry { margin-block-start: var(--ax-space-stack-control); }
+#pattern-entry > h3 { margin: 0 0 0.2rem; font-size: var(--ax-font-size-title); }
+#pattern-entry > p { margin: 0 0 var(--ax-space-inline-control); max-inline-size: 52rem; }
+.pat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: var(--ax-space-inline-control); align-items: start;
+}
+.pat-cat {
+  border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-region);
+  background: var(--ax-color-surface-page); padding: var(--ax-space-inset-control);
+}
+.pat-cat > h4 { margin: 0 0 0.15rem; font-size: var(--ax-font-size-body); }
+.pat-cat > p { margin: 0 0 0.5rem; }
+.pat-chip {
+  font: inherit; font-size: var(--ax-font-size-label); cursor: pointer;
+  border: 1px dashed var(--ax-color-border-subtle); border-radius: var(--ax-radius-control);
+  background: var(--ax-color-surface-raised); padding: 0.25rem 0.55rem; margin: 0 0.3rem 0.3rem 0;
+  display: inline-flex; align-items: baseline; gap: 0.4rem;
+}
+.pat-chip:hover, .pat-chip:focus-visible { border-color: var(--ax-color-action-secondary-border-idle); color: var(--ax-color-action-secondary-fg-idle); }
+.pat-chip:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+.pat-chip b { font-weight: 600; }
+.pat-chip .badge { font-size: 0.62rem; }
 
 /* ---- APG-Anker ---- */
 #apg-anchor { margin: 0 0 var(--ax-space-inline-control); }
@@ -372,6 +402,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 
 <div id="intent-backdrop" hidden></div>
 <section id="intent-panel" aria-label="Intent">
+  <div id="intent-surface">
   <div class="intent-row">
     <label for="intent-input" class="muted">Intent</label>
     <textarea id="intent-input" rows="1" placeholder="z. B. Kontaktformular mit Name, E-Mail und Nachricht"></textarea>
@@ -386,10 +417,16 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
   <div id="intent-extras" hidden>
     <p class="muted">Beschreib in deinen Worten, was entstehen soll – mehrzeilig, so ausführlich du magst. Das System liest zurück, was es verstanden hat; du bestätigst seine Annahmen direkt in der Vorschau. Strg/⌘+Enter versteht, Escape schließt.</p>
     <div id="new-examples"></div>
+    <div id="pattern-entry">
+      <h3>Oder gezielt zu einem Pattern</h3>
+      <p class="muted">Die ganze Registry, nach Zweck gruppiert. Jede Karte startet das Pattern in gültigem Kontext – die Governance-Kette (wer darf worin stehen) wird automatisch mitgebaut. Das Fundament steht an jedem Chip: natives HTML oder W3C-APG-Carve-out.</p>
+      <div class="pat-grid" id="pattern-categories"></div>
+    </div>
     <div class="extras-row">
       <span style="flex:1"></span>
       <button ds-button="ghost" type="button" id="btn-new-empty">Leer starten</button>
     </div>
+  </div>
   </div>
   <div id="intent-help" hidden>
     <div ds-alert="info"><p ds-title>Nicht verstanden – und zwar ehrlich</p><p>Der Demo-Parser rät nicht. Beispiele zum Anklicken:</p></div>
@@ -1401,6 +1438,10 @@ $("btn-apply-spec").addEventListener("click", () => applySpecText(specTextFromEd
 const intentPanel = $("intent-panel");
 function expandIntent() {
   if (intentPanel.hasAttribute("data-expanded")) return;
+  /* Exakte Platzreservierung: die eingeklappte Hoehe bleibt im Fluss stehen,
+     die Buehne legt sich als Overlay darueber - nichts darunter bewegt sich. */
+  const h = $("intent-surface").offsetHeight;
+  if (h) intentPanel.style.setProperty("--intent-reserve", h + "px");
   intentPanel.setAttribute("data-expanded", "");
   $("intent-backdrop").hidden = false;
   $("intent-extras").hidden = false;
@@ -1432,6 +1473,70 @@ for (const ex of DEMO_EXAMPLES) {
   b.addEventListener("click", () => { $("intent-input").value = ex; $("intent-input").focus(); });
   $("new-examples").appendChild(b);
 }
+
+/* ---------- Sinnstiftende Einstiegspunkte: Registry nach Zweck ----------
+   Der zweite Weg neben dem Satz: gezielt ein Pattern waehlen. Jede Karte
+   startet das Pattern in GUELTIGEM Kontext - wrapInContext laeuft die
+   Governance-Kette (spec.parent) hoch, bis ein wurzelfaehiges Pattern
+   erreicht ist. Reziprozitaet ist im Build-Gate bewiesen, deshalb darf
+   jeder Elternkandidat das Kind auch wirklich enthalten. */
+const PATTERN_CATEGORIES = [
+  { title: "Seite & Struktur", why: "Das Gerüst, bevor Inhalt kommt: Seiten, Abschnitte, Spalten, Rhythmus.", patterns: ["page", "section", "stack", "split"] },
+  { title: "Eingeben & Absenden", why: "Alles, was Daten entgegennimmt – Labels, Fehlerpfade und Submit erzwungen.", patterns: ["form", "text-field", "textarea", "select", "radio-group", "checkbox", "combobox", "actions", "button"] },
+  { title: "Erzählen & Überzeugen", why: "Landing-Bausteine: Aussagen, Belege, Kennzahlen, Bildwelt.", patterns: ["hero", "statement", "aside", "prose", "feature-grid", "feature", "step-flow", "step", "stat-row", "stat", "illustration", "illustration-spark"] },
+  { title: "Hinweisen & Verweisen", why: "Status, Code-Beispiele, Wege weiter.", patterns: ["alert", "code-sample", "link", "icon"] }
+];
+function wrapInContext(name) {
+  let spec = sampleSpecFor(name);
+  let cur = name;
+  let guard = 0;
+  while (guard++ < 6) {
+    const parents = (registry.patterns[cur].spec || {}).parent;
+    if (!parents || !parents.length) break;
+    const p = parents[0];
+    const wrapper = sampleSpecFor(p);
+    const min = ((registry.patterns[p].spec || {}).children || {}).min || 0;
+    const kids = [spec];
+    while (kids.length < min) kids.push(sampleSpecFor(cur));
+    wrapper.children = kids;
+    spec = wrapper;
+    cur = p;
+  }
+  return spec;
+}
+(function renderPatternEntry() {
+  const host = $("pattern-categories");
+  for (const cat of PATTERN_CATEGORIES) {
+    const card = document.createElement("div");
+    card.className = "pat-cat";
+    const h = document.createElement("h4"); h.textContent = cat.title;
+    const why = document.createElement("p"); why.className = "muted"; why.textContent = cat.why;
+    card.append(h, why);
+    for (const name of cat.patterns) {
+      const def = registry.patterns[name];
+      if (!def) continue;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "pat-chip";
+      chip.dataset.pattern = name;
+      chip.title = def.description;
+      const b = document.createElement("b"); b.textContent = name;
+      chip.append(b);
+      const badge = document.createElement("span");
+      if (def.a11y && def.a11y.carveOut) { badge.className = "badge carve"; badge.textContent = "W3C APG"; }
+      else { badge.className = "badge"; badge.textContent = "nativ: " + ((def.a11y && def.a11y.native) || "html"); }
+      chip.append(badge);
+      chip.addEventListener("click", () => {
+        endIntentSession();
+        state.spec = wrapInContext(name);
+        collapseIntent();
+        render();
+      });
+      card.append(chip);
+    }
+    host.append(card);
+  }
+})();
 /* Beispiel-Auswahl: dieselbe Kartenoptik wie die Palette. Jede Karte nennt die
    Patterns, die der Fall abdeckt – das Angebot ist damit auch ein Inhalts-
    verzeichnis der Registry, nicht nur eine Liste von Demos. */

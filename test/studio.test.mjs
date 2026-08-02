@@ -443,4 +443,26 @@ await test("Intent-Expansion: Escape schliesst, Leer starten setzt zurueck", asy
   assert.ok(d.getElementById("verify-panel").hidden, "keine Intent-Session");
 });
 
+await test("Pattern-Einstieg: alle Registry-Patterns kategorisiert, jedes genau einmal", async () => {
+  const d = boot(); await tick();
+  const chips = [...d.querySelectorAll("#pattern-categories .pat-chip")];
+  const names = chips.map(c => c.dataset.pattern);
+  assert.equal(new Set(names).size, names.length, "kein Pattern doppelt");
+  const statusText = d.getElementById("status").textContent;
+  const count = Number(statusText.match(/(\d+) Patterns/)[1]);
+  assert.equal(names.length, count, "Kategorien decken die GANZE Registry ab - " + count + " Patterns");
+  assert.ok(d.querySelectorAll("#pattern-categories .pat-cat").length >= 4, "sinnstiftende Gruppen");
+  assert.ok(chips.every(c => c.querySelector(".badge")), "jeder Chip nennt sein Fundament (nativ/APG)");
+});
+
+await test("Pattern-Einstieg: JEDER Chip startet eine gueltige Spec im Governance-Kontext", async () => {
+  const d = boot(); await tick();
+  for (const chip of [...d.querySelectorAll("#pattern-categories .pat-chip")]) {
+    chip.click(); await tick();
+    assert.ok(!d.getElementById("status").hasAttribute("data-invalid"),
+      "Chip '" + chip.dataset.pattern + "' liefert eine invalide Spec: " + d.getElementById("status").textContent);
+    assert.ok(!d.getElementById("intent-panel").hasAttribute("data-expanded"), "Buehne klappt ein");
+  }
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);
