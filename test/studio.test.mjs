@@ -292,6 +292,44 @@ await test("Verifikation sichtbar: unbestaetigte Elemente schweben, Quittung mac
     "Abhaken macht das betroffene Element fest");
 });
 
+await test("Verifikation AM Prototyp: erfundener Inhalt traegt den stimmt-so-Knopf", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  const offen = [...d.querySelectorAll(".as-row input")].filter(c => !c.checked).length;
+  assert.equal(d.querySelectorAll("#canvas .ax-assume-btn").length, offen,
+    "jede offene Annahme hat genau einen Knopf im Prototyp");
+  // Wurzel-Annahmen (Titel, Submit) sind nicht mehr unsichtbar: sie ankern am Inhalt.
+  const h2 = d.querySelector("#canvas form > h2");
+  assert.ok(h2.hasAttribute("data-ax-assume"), "der erfundene Titel selbst ist markiert");
+  assert.ok(h2.querySelector(".ax-assume-btn"), "und genau dort bestaetigbar");
+  assert.ok(d.querySelector("#canvas [ds-button] + .ax-assume-btn"),
+    "Submit-Label-Knopf haengt NEBEN dem Button - kein Knopf im Knopf");
+});
+
+await test("Verifikation AM Prototyp: stimmt-so bestaetigt einzeln, alle -> Exporte frei", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  const vorher = d.querySelectorAll("#canvas .ax-assume-btn").length;
+  assert.ok(vorher >= 3, "Titel, Submit und Pflicht-Annahmen sichtbar");
+  d.querySelector("#canvas .ax-assume-btn").click();
+  await tick();
+  assert.equal(d.querySelectorAll("#canvas .ax-assume-btn").length, vorher - 1,
+    "ein Knopf verschwindet - die Folge sitzt an der Stelle des Urteils");
+  assert.equal([...d.querySelectorAll(".as-row input")].filter(c => c.checked).length, 1,
+    "die Checkbox-Liste haelt Schritt - ein Zustand, zwei Sichten");
+  let guard = 0;
+  while (d.querySelector("#canvas .ax-assume-btn") && guard++ < 20) {
+    d.querySelector("#canvas .ax-assume-btn").click();
+    await tick();
+  }
+  assert.equal(d.getElementById("btn-export-spec").disabled, false, "alles am Prototyp bestaetigt -> Exporte frei");
+  assert.match(d.getElementById("gate-note").textContent, /Exporte frei/);
+});
+
 await test("APG-Anker: Carve-out zeigt W3C-Link, native Patterns ihr Fundament", async () => {
   const d = boot(); await tick();
   d.getElementById("btn-example").click();

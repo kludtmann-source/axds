@@ -259,16 +259,49 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 #token-contrast { margin-block-end: var(--ax-space-inline-control); }
 #token-contrast ul { margin: 0.3rem 0 0; padding-inline-start: 1.1rem; font-size: var(--ax-font-size-label); }
 
-/* ---- Verifikation sichtbar: unbestaetigte Annahmen schweben ---- */
+/* ---- Verifikation AM Prototyp: der erfundene Inhalt selbst ist markiert
+        und traegt den Bestaetigungs-Knopf - nicht nur eine Checkbox daneben. */
 #canvas [data-ax-unverified] {
-  opacity: 0.45;
   outline: 2px dashed var(--ax-color-feedback-warning-fg);
   outline-offset: 4px;
 }
+#canvas [data-ax-assume] {
+  background: var(--ax-color-feedback-warning-bg);
+  box-shadow: 0 0 0 4px var(--ax-color-feedback-warning-bg);
+  border-radius: 2px;
+}
+/* Interaktive Anker (Submit-Button, Select) nicht toenen - das frisst den
+   Kontrast des Controls. Kontur statt Flaeche. */
+#canvas [data-ax-assume-ctl] {
+  outline: 2px dashed var(--ax-color-feedback-warning-fg);
+  outline-offset: 3px;
+}
 #canvas [data-ax-hint] {
-  opacity: 1;
   outline: 3px solid var(--ax-color-feedback-warning-fg);
   outline-offset: 4px;
+}
+.ax-assume-btn {
+  margin-inline-start: 0.5rem;
+  padding: 0.16rem 0.55rem 0.2rem;
+  font-family: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1;
+  border: 1.5px dashed var(--ax-color-feedback-warning-fg);
+  border-radius: 999px;
+  background: var(--ax-color-surface-page);
+  color: var(--ax-color-feedback-warning-fg);
+  cursor: pointer;
+  vertical-align: middle;
+  inline-size: fit-content;
+  justify-self: start;
+  align-self: center;
+}
+.ax-assume-btn:hover, .ax-assume-btn:focus-visible {
+  background: var(--ax-color-feedback-warning-fg);
+  color: var(--ax-color-surface-page);
+  border-style: solid;
+}
+#canvas [data-ax-settled] { animation: ax-settle 0.9s ease-out; }
+@keyframes ax-settle {
+  from { background-color: var(--ax-color-feedback-success-bg); box-shadow: 0 0 0 4px var(--ax-color-feedback-success-bg); }
 }
 
 /* ---- APG-Anker ---- */
@@ -322,7 +355,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
         <ul id="readback-list"></ul>
       </div>
       <div>
-        <h2>Annahmen – bitte bestätigen</h2>
+        <h2>Annahmen – prüfe sie in der Vorschau</h2>
         <ul id="assumption-list"></ul>
         <p id="gate-note" role="status"></p>
         <details id="repair-details" hidden>
@@ -848,7 +881,7 @@ function setExportLock(open) {
   if (!state.intent) { note.textContent = ""; note.removeAttribute("data-locked"); return; }
   if (locked) {
     note.setAttribute("data-locked", "");
-    note.textContent = open + " Annahme(n) unbestätigt – Exporte gesperrt. Unbestätigte Elemente schweben in der Vorschau; Abhaken macht sie fest.";
+    note.textContent = open + " Annahme(n) unbestätigt – Exporte gesperrt. Jede ist in der Vorschau markiert: »stimmt so« direkt am Element bestätigt sie.";
   } else {
     note.removeAttribute("data-locked");
     note.textContent = "Alle Annahmen bestätigt – Exporte frei.";
@@ -871,23 +904,63 @@ function canvasElementFor(nodePath) {
   return $("canvas").querySelector("[data-ax-path='" + JSON.stringify(nodePath) + "']");
 }
 
+/* Wo genau sitzt eine Annahme im Prototyp? Nicht (nur) das Element - der
+   konkrete ERFUNDENE INHALT: der geratene Titel ist die h2, das geratene
+   Submit-Label der Button, die vermutete Pflicht das Label des Felds.
+   Damit haben auch Wurzel-Annahmen (Titel, Submit) einen sichtbaren Ort. */
+function assumptionAnchor(a) {
+  const host = canvasElementFor(nodePathFromSegs(a.segs));
+  if (!host) return null;
+  const tail = a.segs[a.segs.length - 1];
+  if (tail === "title") return host.querySelector(":scope > h2") || host;
+  if (tail === "submitLabel") return host.querySelector(":scope > [ds-button]") || host;
+  if (tail === "required") return host.querySelector("label") || host;
+  if (tail === "options") return host.querySelector("select, fieldset") || host;
+  return host;
+}
+
 /**
- * Die Quittung hat eine SICHTBARE Folge: Elemente mit unbestaetigten Annahmen
- * schweben in der Vorschau (gedimmt, gestrichelt); Abhaken macht sie fest.
- * Bewusst NICHT ausgeblendet - verifizieren kann man nur, was man sieht
- * (NN/g-Sichtbarkeit). Wurzel-Annahmen (Titel, Submit) dimmen nicht die ganze
- * Seite - sie haengen am Formular selbst, nicht an einem Kind.
+ * Die Quittung passiert AM Prototyp (NN/g: verify at the point of the
+ * element): Der erfundene Inhalt ist markiert und traegt einen
+ * "stimmt so"-Knopf. Bestaetigen veraendert sichtbar genau diese Stelle -
+ * Markierung weg, kurzes Aufleuchten, ein Schloss weniger am Export.
+ * Bewusst NICHT ausgeblendet - verifizieren kann man nur, was man sieht.
+ * Die Checkbox-Liste bleibt als Inventar; beide Wege teilen denselben Zustand.
  */
 function applyVerificationMarks() {
   const canvas = $("canvas");
   for (const el of canvas.querySelectorAll("[data-ax-unverified]")) el.removeAttribute("data-ax-unverified");
+  for (const el of canvas.querySelectorAll("[data-ax-assume]")) el.removeAttribute("data-ax-assume");
+  for (const el of canvas.querySelectorAll("[data-ax-assume-ctl]")) el.removeAttribute("data-ax-assume-ctl");
+  for (const b of canvas.querySelectorAll(".ax-assume-btn")) b.remove();
   if (!state.intent) return;
   for (const a of state.intent.assumptions) {
     if (a.verified) continue;
     const np = nodePathFromSegs(a.segs);
-    if (!np.length) continue;
-    const el = canvasElementFor(np);
-    if (el) el.setAttribute("data-ax-unverified", "");
+    if (np.length) {
+      const el = canvasElementFor(np);
+      if (el) el.setAttribute("data-ax-unverified", "");
+    }
+    const anchor = assumptionAnchor(a);
+    if (!anchor) continue;
+    const interactive = /^(BUTTON|SELECT|INPUT|TEXTAREA)$/.test(anchor.tagName);
+    anchor.setAttribute(interactive ? "data-ax-assume-ctl" : "data-ax-assume", "");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ax-assume-btn";
+    btn.textContent = "stimmt so";
+    btn.title = a.text + " – " + a.reason;
+    btn.setAttribute("aria-label", "Annahme bestätigen: " + a.text + " (" + a.reason + ")");
+    btn.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      a.verified = true;
+      anchor.setAttribute("data-ax-settled", "");
+      anchor.addEventListener("animationend", () => anchor.removeAttribute("data-ax-settled"), { once: true });
+      syncVerification(); applyVerificationMarks();
+    });
+    /* Kein Knopf IM Knopf: an interaktiven Ankern haengt der Chip daneben. */
+    if (interactive) anchor.insertAdjacentElement("afterend", btn);
+    else anchor.appendChild(btn);
   }
 }
 
@@ -931,12 +1004,11 @@ function syncVerification() {
     cb.checked = a.verified;
     cb.dataset.asPath = a.path;
     cb.addEventListener("click", () => { a.verified = cb.checked; syncVerification(); applyVerificationMarks(); });
-    /* Annahme <-> Vorschau verdrahtet: Hover/Fokus auf der Zeile markiert das
-       betroffene Element - man sieht, WORUEBER man gerade urteilt. */
-    const np = nodePathFromSegs(a.segs);
+    /* Annahme <-> Vorschau verdrahtet: Hover/Fokus auf der Zeile markiert den
+       ANKER des erfundenen Inhalts - man sieht, WORUEBER man gerade urteilt.
+       Das gilt auch fuer Wurzel-Annahmen (Titel, Submit). */
     const hint = on => {
-      if (!np.length) return;
-      const el = canvasElementFor(np);
+      const el = assumptionAnchor(a);
       if (el) el.toggleAttribute("data-ax-hint", on);
     };
     li.addEventListener("mouseenter", () => hint(true));

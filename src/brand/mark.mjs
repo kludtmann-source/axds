@@ -8,7 +8,13 @@
  *     deren Rhythmus so gerechnet ist, dass die KREUZUNG IN EINE LUECKE faellt
  *     - das Gestrichelte weicht, wo es durchkreuzt wird,
  *   - die Ink-ACHSE liegt unter dem x, alles kantig geschnitten (butt).
- *   Lesart: "Das Ungewisse faellt. Das Garantierte steigt - und durchkreuzt es."
+ *
+ * LESART (offiziell): Gestrichelt ist in jeder Diagrammsprache Prognose,
+ * solide ist Ist-Wert. Eine fallende, gepunktete Linie ist ein Trend aus
+ * Vermutungen - axds durchkreuzt ihn.
+ * "Das Ungewisse faellt. Das Garantierte steigt - und durchkreuzt es."
+ * (Die Nuance, dass das Stochastische seinen einen erlaubten Schritt behaelt,
+ * ist Architektur - sie steht in der Pipeline, nicht im Zeichen.)
  *
  * Geometrie ist gemessen, nicht gefuehlt: Zellenbreite 0.6 em, x-Hoehe 0.54 em,
  * Strichstaerke 11.8 = Stammstaerke von Geist Mono SemiBold (Pixel-Scan),
@@ -66,13 +72,21 @@ export function wordmarkSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAN
  * funktioniert ohne Font-Abhaengigkeit in jedem Kontext.
  */
 export function faviconSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAND.ink } = {}) {
-  const fsw = 7.9;                       // 36 * 11.8 / 54 - gleiche Proportion
-  const fl = Math.hypot(34, 36);
+  // Optischer Ausgleich: proportional skaliert (7.9) wird das x im 16px-Raster
+  // zu ~2px ausgeduennt. Kleine Groessen brauchen mehr Strich - wie optische
+  // Schriftgroessen. fsw 12 auf 44er-Box; der Rhythmus bleibt die Marke:
+  // 4 Quadratpunkte, die Kreuzung faellt in die mittlere Luecke.
+  const fsw = 12;
+  const fl = Math.hypot(44, 44);
   const fgap = Math.round(((fl - 4 * fsw) / 3) * 100) / 100;
+  // Dunkle Tab-Leisten: SVG-Favicons duerfen auf prefers-color-scheme
+  // reagieren - die Achse wird Paper, Coral/Teal wechseln auf die
+  // OnDark-Markenfarben. Browser ohne Support ignorieren den Style.
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
-  <line x1="15" y1="10" x2="49" y2="46" stroke="${teal}" stroke-width="${fsw}" stroke-linecap="butt" stroke-dasharray="${fsw} ${fgap}"/>
-  <line x1="15" y1="46" x2="49" y2="10" stroke="${coral}" stroke-width="${fsw}" stroke-linecap="butt"/>
-  <line x1="15" y1="58" x2="49" y2="58" stroke="${ink}" stroke-width="6.3" stroke-linecap="butt"/>
+  <style>@media (prefers-color-scheme: dark) { .t { stroke: ${BRAND.tealOnDark} } .c { stroke: ${BRAND.coralOnDark} } .a { stroke: #FAFBF9 } }</style>
+  <line class="t" x1="10" y1="4" x2="54" y2="48" stroke="${teal}" stroke-width="${fsw}" stroke-linecap="butt" stroke-dasharray="${fsw} ${fgap}"/>
+  <line class="c" x1="10" y1="48" x2="54" y2="4" stroke="${coral}" stroke-width="${fsw}" stroke-linecap="butt"/>
+  <line class="a" x1="10" y1="58" x2="54" y2="58" stroke="${ink}" stroke-width="9" stroke-linecap="butt"/>
 </svg>`;
 }
 

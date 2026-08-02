@@ -41,6 +41,30 @@ test("Favicon: freigestelltes x ohne Schriftabhaengigkeit", () => {
   assert.match(svg, /aria-label="axds"/);
 });
 
+test("Favicon: optisch ausgeglichen bold, Kreuzung faellt in die Luecke", () => {
+  const svg = faviconSvg();
+  const fsw = Number(svg.match(/stroke-width="([\d.]+)" stroke-linecap="butt" stroke-dasharray/)[1]);
+  const [dot, gap] = svg.match(/stroke-dasharray="([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+  // Bolder als die reine Proportion der Wortmarke (11.8/54 der x-Hoehe):
+  const box = 44; // Ink-Box des Favicon-x
+  assert.ok(fsw / box > MARK_GEOMETRY.strokeWidth / (MARK_GEOMETRY.xBottom - MARK_GEOMETRY.xTop),
+    "kleine Groessen brauchen mehr Strich als die Proportion hergibt");
+  // Gleiche Marken-Invariante wie die Wortmarke - gerechnet, nicht gehofft:
+  const L = Math.hypot(box, box);
+  assert.ok(Math.abs((4 * dot + 3 * gap) - L) < 0.05, "4 Punkte + 3 Luecken fuellen die Diagonale");
+  assert.ok((L / 2) % (dot + gap) > dot, "die Kreuzung liegt in der mittleren Luecke");
+  // Die Luecke muss das 16px-Raster ueberleben (>= 1 Geraetepixel):
+  assert.ok(gap * 16 / 64 >= 1, "Luecke bei 16px noch sichtbar");
+});
+
+test("Favicon: reagiert auf dunkle Tab-Leisten mit den OnDark-Markenfarben", () => {
+  const svg = faviconSvg();
+  assert.match(svg, /@media \(prefers-color-scheme: dark\)/);
+  assert.ok(svg.includes(BRAND.tealOnDark) && svg.includes(BRAND.coralOnDark),
+    "OnDark-Farben kommen aus der Marke, nicht aus dem Bauch");
+  assert.ok(svg.includes("#FAFBF9"), "die Achse wird Paper");
+});
+
 test("Favicon-data-URI: self-contained, kein Netz-Request", () => {
   const uri = faviconDataUri();
   assert.match(uri, /^data:image\/svg\+xml,/);

@@ -48,7 +48,7 @@ Daraus folgt die wichtigste Botschaft des UIs, ehrlich und prüfbar:
 | NN/g-Pattern | UI-Entscheidung im Studio |
 | --- | --- |
 | Sichtbarkeit des Systemstatus | **Readback**: Das Verstandene wird als Zeilen in Alltagssprache gezeigt („Eingabefeld „E-Mail-Adresse" — Pflicht"), deterministisch aus Spec + Registry-Verträgen gerendert. Nie JSON als Verifikationsmittel. |
-| Unsicherheit dort zeigen, wo sie sitzt | **Aussage ≠ Annahme**: Jede Readback-Zeile, deren Inhalt nicht im Intent belegt ist, wird als Annahme markiert („im Intent nicht genannt"). Annahmen sind einzeln quittierbar — keine Pauschal-Bestätigung. |
+| Unsicherheit dort zeigen, wo sie sitzt | **Aussage ≠ Annahme, verankert am Inhalt**: Jede Angabe ohne Beleg im Intent wird als Annahme markiert — und zwar **im Prototyp selbst**: der geratene Titel an der h2, das geratene Submit-Label am Button, die vermutete Pflicht am Feld-Label. Jeder Anker trägt einen „stimmt so"-Knopf; bestätigt wird an der Stelle des Urteils, nicht in einer Liste daneben. Die Checkbox-Liste bleibt als Inventar — ein Zustand, zwei Sichten, keine Pauschal-Bestätigung. |
 | Sofortiges Feedback | **Preview rendert live.** Die Vorschau ist selbst das stärkste Verifikationsmittel; sie wird nicht hinter eine Bestätigung gesperrt. |
 | Verbindlichkeit vor Übergabe | **Export-Gate**: Spec ↓, Markup ↓ und Pen ↓ bleiben gesperrt, solange unquittierte Annahmen existieren. Sichtbarkeit sofort, Unterschrift vor der Übergabe. |
 | Hybrid-UI (Nielsen) | **Korrektur ohne neue Prosa**: Wer eine Annahme ändern will, editiert die Spec (oder künftig direkte Steller im Readback). Nur *neue Absicht* geht wieder durchs Modell — Nachsteuern ist deterministisch. |
