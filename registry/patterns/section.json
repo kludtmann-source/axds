@@ -28,6 +28,7 @@
     },
     "children": {
       "allowed": [
+        "illustration",
         "prose",
         "feature-grid",
         "step-flow",

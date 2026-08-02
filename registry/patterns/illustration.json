@@ -1,0 +1,119 @@
+{
+  "pattern": "illustration",
+  "version": "1.0.0",
+  "description": "Dekorative Vektor-Illustration als Registry-Daten - dieselbe Idee wie beim icon-Pattern, eine Nummer groesser. Das Set ist per enum geschlossen, die Farben kommen ausschliesslich ueber ds-fill/ds-stroke-Hooks aus semantischen Tokens (components.css), und weil die Illustration immer aria-hidden ist, kann sie nie alleiniger Bedeutungstraeger werden. Nur unter hero/section zulaessig: Sie illustriert eine Ueberschrift, sie steht nie fuer sich.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "enum": [
+          "happy-duo"
+        ]
+      }
+    },
+    "parent": [
+      "hero",
+      "section"
+    ],
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "svg[aria-hidden] (dekorativ, nie alleiniger Bedeutungstraeger)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "svg",
+    "attrs": {
+      "ds-illustration": "{attrs.name}",
+      "viewBox": "0 0 320 210",
+      "fill": "none",
+      "aria-hidden": "true",
+      "focusable": "false"
+    },
+    "children": [
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "tint", "cx": "118", "cy": "112", "r": "86" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-stroke": "soft", "cx": "205", "cy": "108", "r": "84", "stroke-width": "2.5" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "warm", "d": "M34 128 C58 100 86 148 112 118", "stroke-width": "2.5", "stroke-linecap": "round" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "warm", "cx": "34", "cy": "128", "r": "3.2" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "warm", "cx": "112", "cy": "118", "r": "3.2" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-fill": "accent", "d": "M64 148 q32 -30 64 0 l0 16 l-64 0 z" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "raised", "ds-stroke": "ink", "cx": "96", "cy": "78", "r": "24", "stroke-width": "2.5" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "ink", "cx": "88", "cy": "74", "r": "2.6" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "ink", "cx": "104", "cy": "74", "r": "2.6" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "ink", "d": "M87 85 q9 8 18 0", "stroke-width": "2.5", "stroke-linecap": "round" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-fill": "info", "d": "M194 148 q32 -30 64 0 l0 16 l-64 0 z" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "raised", "ds-stroke": "ink", "cx": "226", "cy": "78", "r": "24", "stroke-width": "2.5" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "ink", "cx": "218", "cy": "74", "r": "2.6" }
+      },
+      {
+        "el": "circle",
+        "attrs": { "ds-fill": "ink", "cx": "234", "cy": "74", "r": "2.6" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "ink", "d": "M217 85 q9 8 18 0", "stroke-width": "2.5", "stroke-linecap": "round" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "info", "d": "M262 112 l-11 9 11 9 M284 112 l11 9 -11 9", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "info", "d": "M276 108 l-6 26", "stroke-width": "2.5", "stroke-linecap": "round" }
+      },
+      {
+        "el": "rect",
+        "attrs": { "ds-fill": "raised", "ds-stroke": "ink", "x": "140", "y": "96", "width": "42", "height": "54", "rx": "6", "stroke-width": "2" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "accent", "d": "M152 112 l-7 9 7 9 M170 112 l7 9 -7 9", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" }
+      },
+      {
+        "el": "path",
+        "attrs": { "ds-stroke": "soft", "d": "M150 140 l22 0", "stroke-width": "2.5", "stroke-linecap": "round" }
+      }
+    ]
+  }
+}

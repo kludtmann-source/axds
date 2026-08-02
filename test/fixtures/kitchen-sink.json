@@ -127,6 +127,7 @@
           "attrs": { "tone": "tint" },
           "slots": { "eyebrow": "Abschnitt", "title": "Alle Inhalts-Zweige", "lede": "Mit Eyebrow und Lede – beide optional." },
           "children": [
+            { "pattern": "illustration", "attrs": { "name": "happy-duo" } },
             { "pattern": "prose", "slots": { "text": "Fliesstext mit Sonderzeichen: <script> & \"Anführung\" bleiben Text." } },
             {
               "pattern": "feature-grid",

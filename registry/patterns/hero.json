@@ -26,6 +26,7 @@
     },
     "children": {
       "allowed": [
+        "illustration",
         "actions",
         "split",
         "code-sample",

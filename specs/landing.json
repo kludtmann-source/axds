@@ -39,6 +39,7 @@
         "lede": "Every layer speaks the language of its consumer. What they share is the markup — and because it is plain HTML, nobody needs a bridge to it."
       },
       "children": [
+        { "pattern": "illustration", "attrs": { "name": "happy-duo" } },
         {
           "pattern": "feature-grid",
           "attrs": { "columns": "2" },
