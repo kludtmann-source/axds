@@ -225,6 +225,38 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 .tok-row input[type="text"] { font: inherit; font-family: ui-monospace, Menlo, monospace; inline-size: 9rem; padding: 0.15rem 0.35rem; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); background: var(--ax-color-surface-raised); color: var(--ax-color-text-default); }
 .tok-row input[type="color"] { inline-size: 2.4rem; block-size: 1.6rem; padding: 0; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); background: var(--ax-color-surface-raised); cursor: pointer; }
 .tok-row input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+.tok-row[data-invalid] { background: var(--ax-color-feedback-danger-bg); }
+.tok-row input[aria-invalid="true"] { border-color: var(--ax-color-danger-text); }
+#token-contrast[hidden] { display: none; }
+#token-contrast { margin-block-end: var(--ax-space-inline-control); }
+#token-contrast ul { margin: 0.3rem 0 0; padding-inline-start: 1.1rem; font-size: var(--ax-font-size-label); }
+
+/* ---- Verifikation sichtbar: unbestaetigte Annahmen schweben ---- */
+#canvas [data-ax-unverified] {
+  opacity: 0.45;
+  outline: 2px dashed var(--ax-color-feedback-warning-fg);
+  outline-offset: 4px;
+}
+#canvas [data-ax-hint] {
+  opacity: 1;
+  outline: 3px solid var(--ax-color-feedback-warning-fg);
+  outline-offset: 4px;
+}
+
+/* ---- APG-Anker ---- */
+#apg-anchor { margin: 0 0 var(--ax-space-inline-control); }
+#apg-anchor a { color: var(--ax-color-text-accent); }
+#canvas ds-combobox::after {
+  content: "W3C APG";
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-end: 0;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.05em;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--ax-radius-control);
+  background: var(--ax-color-feedback-warning-bg);
+  color: var(--ax-color-feedback-warning-fg);
+}
 </style>
 </head>
 <body>
@@ -290,6 +322,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
         <button ds-button="ghost" type="button" id="btn-token-reset">Zurücksetzen</button>
         <span id="token-state" class="muted" role="status"></span>
       </div>
+      <div id="token-contrast" hidden aria-live="polite"></div>
       <div id="token-groups"></div>
     </div>
     <div style="margin-block-start:0.5rem; display:flex; gap:0.5rem; align-items:center;">
@@ -300,6 +333,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 
   <section class="panel">
     <h2>Liveview – klick springt zur Spec-Zeile, (+) fügt ein</h2>
+    <p id="apg-anchor" class="muted">Klick auf ein Element zeigt sein Fundament: natives HTML oder W3C-APG-Pattern (Carve-out). Weitere APG-Kandidaten – Tree, Grid, Tabs – folgen demselben Mechanismus.</p>
     <div id="stale-note"><div ds-alert="warning"><p>Spec aktuell ungültig – der Liveview zeigt den letzten gültigen Stand. Details unten.</p></div></div>
     <div id="canvas" aria-label="Vorschau"></div>
     <div class="panel" id="error-panel" aria-live="polite">
@@ -599,6 +633,7 @@ function render() {
   const canvas = $("canvas");
   canvas.innerHTML = html;
   decorate(canvas);
+  applyVerificationMarks();
 }
 
 /* Kanonische Elemente in DFS-Reihenfolge = Spec-DFS. Marker ist das
@@ -627,11 +662,13 @@ function decorate(canvas) {
   els.forEach((el, i) => {
     if (!flat[i]) return;
     el.dataset.axPath = JSON.stringify(flat[i].path);
+    el.dataset.axPattern = flat[i].node.pattern;
     el.addEventListener("click", e => {
       if (e.target.closest(".ax-plus")) return;
       e.stopPropagation(); e.preventDefault();
       for (const other of canvas.querySelectorAll("[data-ax-selected]")) other.removeAttribute("data-ax-selected");
       el.setAttribute("data-ax-selected", "");
+      showApgAnchor(el.dataset.axPattern);
       revealPath(JSON.parse(el.dataset.axPath));
     });
   });
@@ -741,6 +778,37 @@ function showErrors(errors) {
   panel.setAttribute("data-active", "");
 }
 
+/* ---------- APG-Anker: das Fundament jedes Elements, sichtbar ---------- */
+const APG_DEFAULT = "Klick auf ein Element zeigt sein Fundament: natives HTML oder W3C-APG-Pattern (Carve-out). Weitere APG-Kandidaten – Tree, Grid, Tabs – folgen demselben Mechanismus.";
+function showApgAnchor(pattern) {
+  const anchor = $("apg-anchor");
+  anchor.textContent = "";
+  const def = registry.patterns[pattern];
+  if (!def) { anchor.textContent = APG_DEFAULT; return; }
+  const strong = document.createElement("strong");
+  if (def.a11y && def.a11y.carveOut) {
+    strong.textContent = "„" + pattern + "“ · ARIA-CARVE-OUT nach ";
+    anchor.appendChild(strong);
+    const apg = def.a11y.carveOut.apg;
+    if (apg && apg.url) {
+      const a = document.createElement("a");
+      a.href = apg.url;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.textContent = "W3C APG: " + apg.name;
+      anchor.appendChild(a);
+    } else {
+      anchor.appendChild(document.createTextNode("W3C APG"));
+    }
+    const managed = (def.a11y.carveOut.runtimeManaged || []).slice(0, 4).join(", ");
+    anchor.appendChild(document.createTextNode(" – Runtime managt: " + managed + ". Ohne JS: " + (def.a11y.carveOut.noJsFallback || "")));
+  } else {
+    strong.textContent = "„" + pattern + "“ · natives Fundament: ";
+    anchor.appendChild(strong);
+    anchor.appendChild(document.createTextNode((def.a11y && def.a11y.native ? def.a11y.native : "?") + " – Semantik kommt vom Element, kein ARIA-Pattern nötig."));
+  }
+}
+
 /* ---------- Intent-Flow: Readback, Annahmen, Export-Gate ---------- */
 
 function setExportLock(open) {
@@ -750,7 +818,7 @@ function setExportLock(open) {
   if (!state.intent) { note.textContent = ""; note.removeAttribute("data-locked"); return; }
   if (locked) {
     note.setAttribute("data-locked", "");
-    note.textContent = open + " Annahme(n) unbestätigt – Exporte gesperrt, die Vorschau läuft trotzdem.";
+    note.textContent = open + " Annahme(n) unbestätigt – Exporte gesperrt. Unbestätigte Elemente schweben in der Vorschau; Abhaken macht sie fest.";
   } else {
     note.removeAttribute("data-locked");
     note.textContent = "Alle Annahmen bestätigt – Exporte frei.";
@@ -759,6 +827,38 @@ function setExportLock(open) {
 
 function exportsLocked() {
   return !!(state.intent && state.intent.assumptions.some(a => !a.verified));
+}
+
+/* Annahme-Segs -> Element-Pfad im Canvas (nur children-Indizes). */
+function nodePathFromSegs(segs) {
+  const out = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (segs[i] === "children" && typeof segs[i + 1] === "number") out.push(segs[++i]);
+  }
+  return out;
+}
+function canvasElementFor(nodePath) {
+  return $("canvas").querySelector("[data-ax-path='" + JSON.stringify(nodePath) + "']");
+}
+
+/**
+ * Die Quittung hat eine SICHTBARE Folge: Elemente mit unbestaetigten Annahmen
+ * schweben in der Vorschau (gedimmt, gestrichelt); Abhaken macht sie fest.
+ * Bewusst NICHT ausgeblendet - verifizieren kann man nur, was man sieht
+ * (NN/g-Sichtbarkeit). Wurzel-Annahmen (Titel, Submit) dimmen nicht die ganze
+ * Seite - sie haengen am Formular selbst, nicht an einem Kind.
+ */
+function applyVerificationMarks() {
+  const canvas = $("canvas");
+  for (const el of canvas.querySelectorAll("[data-ax-unverified]")) el.removeAttribute("data-ax-unverified");
+  if (!state.intent) return;
+  for (const a of state.intent.assumptions) {
+    if (a.verified) continue;
+    const np = nodePathFromSegs(a.segs);
+    if (!np.length) continue;
+    const el = canvasElementFor(np);
+    if (el) el.setAttribute("data-ax-unverified", "");
+  }
 }
 
 /** Nach jedem Render: touch = verify, dann Readback + Annahmen + Gate neu zeichnen. */
@@ -800,7 +900,19 @@ function syncVerification() {
     cb.type = "checkbox";
     cb.checked = a.verified;
     cb.dataset.asPath = a.path;
-    cb.addEventListener("click", () => { a.verified = cb.checked; syncVerification(); });
+    cb.addEventListener("click", () => { a.verified = cb.checked; syncVerification(); applyVerificationMarks(); });
+    /* Annahme <-> Vorschau verdrahtet: Hover/Fokus auf der Zeile markiert das
+       betroffene Element - man sieht, WORUEBER man gerade urteilt. */
+    const np = nodePathFromSegs(a.segs);
+    const hint = on => {
+      if (!np.length) return;
+      const el = canvasElementFor(np);
+      if (el) el.toggleAttribute("data-ax-hint", on);
+    };
+    li.addEventListener("mouseenter", () => hint(true));
+    li.addEventListener("mouseleave", () => hint(false));
+    cb.addEventListener("focus", () => hint(true));
+    cb.addEventListener("blur", () => hint(false));
     const span = document.createElement("span");
     span.appendChild(document.createTextNode(a.text + " "));
     const why = document.createElement("span");
@@ -1001,6 +1113,15 @@ function tokenRow(t) {
   input.value = String(current);
   input.setAttribute("aria-label", t.dtcg);
   input.addEventListener("input", () => {
+    /* Harter Fail vor Anwendung - dieselbe Fehlerkultur wie der Expander:
+       Ein ungueltiger Wert wird markiert und NICHT uebernommen. */
+    const err = validateTokenValue(t.type, input.value);
+    row.toggleAttribute("data-invalid", !!err);
+    input.setAttribute("aria-invalid", err ? "true" : "false");
+    if (err) {
+      $("token-state").textContent = "Ungültig, nicht übernommen: " + t.dtcg + " – " + err;
+      return;
+    }
     const base = String(resolveTokenValue(TOKEN_LIST, t));
     if (input.value === base) delete tokenOverrides[t.varName];
     else tokenOverrides[t.varName] = input.value;
@@ -1008,6 +1129,7 @@ function tokenRow(t) {
     applyTokenOverrides();
     row.toggleAttribute("data-modified", tokenOverrides[t.varName] !== undefined);
     updateTokenState();
+    updateContrastPanel();
   });
   row.appendChild(input);
   return row;
@@ -1032,11 +1154,38 @@ function renderTokenEditor() {
   updateTokenState();
 }
 
+/* Kontrast live: dieselben Paare, dieselbe Funktion wie das Build-Gate -
+   nur eben MIT den aktuellen Overrides. Warnt laut, blockiert das Erkunden
+   nicht; die harte Grenze bleibt das Gate im Build. */
+function updateContrastPanel() {
+  const pairs = registry.tokens.contrast || [];
+  const violations = checkContrast(TOKEN_LIST, pairs, tokenOverrides);
+  const host = $("token-contrast");
+  host.textContent = "";
+  host.hidden = violations.length === 0;
+  if (!violations.length) return;
+  const box = document.createElement("div");
+  box.setAttribute("ds-alert", "danger");
+  const title = document.createElement("p");
+  title.setAttribute("ds-title", "");
+  title.textContent = violations.length + " Kontrast-Verletzung(en) – das Build-Gate würde diesen Stand ablehnen";
+  box.appendChild(title);
+  const ul = document.createElement("ul");
+  for (const v of violations) {
+    const li = document.createElement("li");
+    li.textContent = v.fg.replace("semantic.color.", "") + " auf " + v.bg.replace("semantic.color.", "") + ": " + v.ratio + " < " + v.min + " (" + v.context + ")";
+    ul.appendChild(li);
+  }
+  box.appendChild(ul);
+  host.appendChild(box);
+}
+
 $("btn-token-reset").addEventListener("click", () => {
   tokenOverrides = {};
   tokenStoreSet(tokenOverrides);
   applyTokenOverrides();
   renderTokenEditor();
+  updateContrastPanel();
 });
 $("btn-token-export").addEventListener("click", () => {
   const diff = dtcgDiff(tokenOverrides, TOKEN_LIST);

@@ -36,6 +36,10 @@
     "native": null,
     "carveOut": {
       "reason": "Composite-Widget ohne natives HTML-Aequivalent. ARIA-Pattern: W3C APG Combobox (editierbar, Listbox-Popup).",
+      "apg": {
+        "name": "Combobox (editierbar, Listbox-Popup)",
+        "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+      },
       "runtimeManaged": [
         "aria-expanded",
         "aria-activedescendant",

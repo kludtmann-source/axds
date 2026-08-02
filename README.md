@@ -72,12 +72,16 @@ Die Behauptung „LLMs schreiben Specs, nie Markup" hat drei technische Einlösu
 
 **3 · Intent → UI mit echtem LLM.** `npm run intent -- "Kontaktformular mit Name, E-Mail und Nachricht"` (braucht `ANTHROPIC_API_KEY`): Prosa-Intent → Modell emittiert eine Spec gegen das Schema (nie Markup; die Expansions-Templates stehen nicht mal im Prompt) → `validate()` → ggf. Repair-Runden → Expander → `dist/pen.html` + `dist/intent-spec.json`.
 
+**Eval statt Anekdote:** `npm run eval:intent` fährt `specs/eval/intents.json` (18 realistische Intents, inkl. Governance-Fallen und Seiten-Fällen) gegen das echte Modell und misst Konvergenzrate, Reparaturrunden und Annahmen pro Intent → `dist/intent-eval.json`. `-- --demo` läuft offline gegen den deterministischen Demo-Parser (Baseline: 14/18 verstanden, Ø 4,4 Annahmen).
+
 ## Geprüfte Invarianten (statt Behauptungen)
 
 Drei Gates in `npm run build`, alle failen hart:
 
-- **A11y-Gate (`check:a11y`):** axe-core über dem expandierten Markup — pro Pattern eine deterministisch aus dem Registry-Vertrag generierte Sample-Spec (alle Slots belegt, inkl. Error-Zweig) plus die realen Fixtures. Ein neues Pattern ist automatisch im Gate, ohne Testpflege. Grenze: jsdom rendert nicht, Kontrast-Checks brauchen den Playwright-Ausbau.
+- **Kontrast-Gate (`check:contrast`):** WCAG-Kontrastverhältnisse als reine Mathematik über Token-Werten — die Prüfpaare stehen als Daten in `registry/tokens.json`. Kein Rendering nötig: Die frühere Grenze „Kontrast braucht Playwright“ galt nur für axes DOM-Prüfung. Dieselbe Funktion warnt live im Studio-Token-Editor, das Gate failt den Build.
+- **A11y-Gate (`check:a11y`):** axe-core über dem expandierten Markup — pro Pattern eine deterministisch aus dem Registry-Vertrag generierte Sample-Spec (alle Slots belegt, inkl. Error-Zweig) plus die realen Fixtures. Ein neues Pattern ist automatisch im Gate, ohne Testpflege. Grenze: jsdom rendert nicht — Kontrast ist deshalb ins eigene Gate gewandert (Token-Mathematik, s. u.), Fokus-Reihenfolge in den APG-Browsertest.
 - **Soundness-Gate (`check:schema`):** beweist „schema-valide ⇒ expandiert fehlerfrei" gegen ajv strict — gültige/kaputte Spec-Paare plus Mutations-Sweep (keine Mutation darf vom Schema akzeptiert, vom Expander abgelehnt werden).
+- **APG-Tastaturprotokoll (`test:apg`):** Der einzige Carve-out wird im echten Chromium geprüft (Playwright, guard-skip ohne Installation): tippen→filtern, Pfeiltasten→`aria-activedescendant`, Enter→Commit, Escape/Blur→zu, No-JS-Fallback. In CI verpflichtend.
 - **Golden-Files (`test/golden/`):** byte-exakte Markup-Referenzen, eingecheckt — Determinismus über Prozess-, Maschinen- und Node-Versionsgrenzen. Gewollte Markup-Änderungen laufen über `golden:update`, der Diff im Review ist die Änderungskontrolle.
 
 Die Gates brauchen die devDependencies (`axe-core`, `jsdom`, `ajv`): einmal `npm install`. Expander, Registry und Runtime selbst bleiben dependency-frei.
@@ -142,4 +146,4 @@ const html = expand(spec, registry); // wirft ExpansionError mit strukturierter 
 - **SSR/No-JS:** Das kanonische Markup ist auch ohne JS bedienbar (native Elemente). `build:ssr` führt den Expander serverseitig aus und schreibt `dist/ssr.html` – eine statische Seite **ohne Runtime-JS** als Beweis; die Runtime ist reines Enhancement obendrauf.
 - **Constraint-DSL:** `nonEmptyText`, `minLength`, `maxLength`, `pattern`, required, enum, allowedChildren, min – erweiterbar über die Regel-Dispatch-Tabelle `CONSTRAINT_RULES` im Expander (mit Pflicht-Gegenstück in `CONSTRAINT_COMPILERS` für den Schema-Export). Kontrast-Checks, Fokus-Reihenfolge etc. wären weitere Regeln im selben Mechanismus.
 - **Keine Registry-Migrationen:** Patterns sind versioniert, aber es gibt noch keinen Migrationspfad für Specs, wenn ein Vertrag sich bricht (2.0.0). Der Weg dahin: Codemods, die der Expander-Fehlerliste folgen.
-- **Keine Figma-Pipeline:** Im Zielbild ist Figma generiertes Output aus derselben Registry (Variables API), hier ausgeklammert.
+- **Figma-Pipeline, erste Ausbaustufe:** `build:figma` generiert `dist/figma-plugin/` (manifest + code.js) — in Figma per *Plugins → Development → Import plugin from manifest* laden und ausführen. Erzeugt alle 96 Tokens als Variable Collection (Semantics als **echte Figma-Aliasse** auf Primitives) und 9 Kernkomponenten mit variablen-gebundenen Farben. Noch nicht: Komponenten vollständig aus den Expansions-Templates abgeleitet — das ist die nächste Stufe.

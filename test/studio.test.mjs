@@ -275,4 +275,63 @@ await test("Tokens: Tab-Wechsel zurueck zur Spec laesst den Editor sauber versch
   assert.ok(!d.getElementById("spec-ta").readOnly);
 });
 
+/* ---- Quittung mit sichtbarer Folge + APG-Anker + harte Token-Validierung ---- */
+
+await test("Verifikation sichtbar: unbestaetigte Elemente schweben, Quittung macht fest", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  const schwebend = d.querySelectorAll("#canvas [data-ax-unverified]");
+  assert.ok(schwebend.length >= 2, "Felder mit unbestaetigten Annahmen schweben");
+  assert.ok(!d.querySelector("#canvas form[data-ax-unverified]"), "Wurzel-Annahmen dimmen nicht die ganze Seite");
+  const cb = [...d.querySelectorAll(".as-row input")].find(c => c.dataset.asPath.includes("[0].attrs.required"));
+  cb.click();
+  await tick();
+  assert.ok(!d.querySelector('#canvas [data-ax-path="[0]"]').hasAttribute("data-ax-unverified"),
+    "Abhaken macht das betroffene Element fest");
+});
+
+await test("APG-Anker: Carve-out zeigt W3C-Link, native Patterns ihr Fundament", async () => {
+  const d = boot(); await tick();
+  d.getElementById("btn-example").click();
+  [...d.querySelectorAll(".ex-card")].find(c => c.dataset.example === "adresse").click();
+  await tick();
+  d.querySelector("#canvas ds-combobox").click();
+  const anchor = d.getElementById("apg-anchor");
+  assert.match(anchor.textContent, /ARIA-CARVE-OUT/);
+  assert.match(d.querySelector("#apg-anchor a").href, /w3\.org\/WAI\/ARIA\/apg/);
+  d.querySelector("#canvas [ds-text-field]").click();
+  assert.match(anchor.textContent, /natives Fundament: input/);
+  assert.equal(anchor.querySelector("a"), null, "nativ braucht keinen APG-Link");
+});
+
+await test("Token-Validierung: harter Fail vor Anwendung – 'banana' wird nie CSS", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  const dim = [...d.querySelectorAll(".tok-row input")].find(i => i.getAttribute("aria-label") === "primitive.space.400");
+  dim.value = "banana";
+  dim.dispatchEvent(new d.defaultView.Event("input", { bubbles: true }));
+  const st = d.getElementById("token-overrides");
+  assert.ok(!st || !st.textContent.includes("banana"), "ungueltiger Wert wird nicht angewendet");
+  assert.equal(d.defaultView.localStorage.getItem("axds-token-overrides"), null, "und nicht gespeichert");
+  assert.ok(dim.closest(".tok-row").hasAttribute("data-invalid"));
+  assert.match(d.getElementById("token-state").textContent, /nicht übernommen/);
+});
+
+await test("Kontrast live: WCAG-Verletzung erscheint beim Editieren, Reset raeumt auf", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  const txt = [...d.querySelectorAll(".tok-row input")].find(i => i.getAttribute("aria-label") === "semantic.color.text.default");
+  txt.value = "#dddddd";
+  txt.dispatchEvent(new d.defaultView.Event("input", { bubbles: true }));
+  const tc = d.getElementById("token-contrast");
+  assert.ok(!tc.hidden, "Kontrast-Warnung sichtbar");
+  assert.match(tc.textContent, /Kontrast-Verletzung/);
+  assert.match(tc.textContent, /Build-Gate/);
+  d.getElementById("btn-token-reset").click();
+  await tick();
+  assert.ok(d.getElementById("token-contrast").hidden, "Reset entfernt die Warnungen");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

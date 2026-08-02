@@ -57,6 +57,14 @@ jobs:
           find dist -type f -exec sha256sum {} + | sort -k2 > /tmp/lauf2.sha
           diff /tmp/lauf1.sha /tmp/lauf2.sha && echo "Determinismus bestaetigt: dist/ ist byte-identisch."
 
+      # Der einzige Carve-out wird dort geprueft, wo es weh tut: echtes
+      # Chromium, Tastatur nach W3C APG. jsdom kann das nicht.
+      - name: APG-Tastaturprotokoll (Playwright, echter Browser)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          npm run test:apg
+
       - name: Golden-Files sind aktuell
         run: |
           git diff --exit-code -- test/golden \

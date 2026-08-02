@@ -3,7 +3,7 @@
  *  DTCG-Diff als Rueckweg in die Registry. */
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { collectTokenList, resolveTokenValue, overridesToCss, dtcgDiff } from "../src/tokens/overrides.mjs";
+import { collectTokenList, resolveTokenValue, overridesToCss, dtcgDiff, validateTokenValue, contrastRatio, checkContrast, resolveWithOverrides } from "../src/tokens/overrides.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
@@ -53,6 +53,42 @@ test("DTCG-Diff: nur echte Aenderungen, mit Registry-Pfaden, Unbekanntes ignorie
   }, list);
   assert.deepEqual(diff, { "primitive.color.teal.600": { "$value": "#ff0000" } },
     "identischer Wert und unbekannte Var fliegen raus");
+});
+
+/* ---------------- Validierung + Kontrast (A11y als Daten) ---------------- */
+
+test("Validierung: harter Fail je $type, gueltige Werte passieren", () => {
+  assert.equal(validateTokenValue("color", "#12705F"), null);
+  assert.match(validateTokenValue("color", "banana"), /RRGGBB/);
+  assert.match(validateTokenValue("color", "#12F"), /RRGGBB/);
+  assert.equal(validateTokenValue("dimension", "1.5rem"), null);
+  assert.equal(validateTokenValue("dimension", "12px"), null);
+  assert.match(validateTokenValue("dimension", "12"), /Einheit/);
+  assert.equal(validateTokenValue("number", "1.15"), null);
+  assert.match(validateTokenValue("number", "1.15em"), /Zahl/);
+  assert.match(validateTokenValue("color", "  "), /leer/);
+});
+
+test("Kontrast-Mathematik: Schwarz/Weiss = 21, Weiss/Weiss = 1", () => {
+  assert.equal(Math.round(contrastRatio("#000000", "#FFFFFF")), 21);
+  assert.equal(contrastRatio("#FFFFFF", "#FFFFFF"), 1);
+  assert.equal(contrastRatio("banana", "#FFFFFF"), null, "Nicht-Farben werden nie geraten");
+});
+
+test("Kontrast: Registry-Paare bestehen ohne Overrides, Verletzung wird erkannt", () => {
+  const pairs = registry.tokens.contrast;
+  assert.ok(pairs.length >= 15, "Pruefpaare deklariert");
+  assert.deepEqual(checkContrast(list, pairs, {}), [], "Build-Stand ist kontrastsauber");
+  const kaputt = checkContrast(list, pairs, { "--ax-color-text-default": "#dddddd" });
+  assert.ok(kaputt.length >= 2, "heller Text auf hellen Flaechen wird erkannt");
+  assert.ok(kaputt.every(v => v.ratio < v.min));
+});
+
+test("resolveWithOverrides: Override auf der Primitive schlaegt auf Semantics durch", () => {
+  const ring = list.find(t => t.dtcg === "semantic.color.focus.ring");
+  const o = { "--ax-p-color-teal-500": "#123456" };
+  assert.equal(resolveWithOverrides(list, ring, o), "#123456", "Alias-Kette respektiert Overrides");
+  assert.match(resolveWithOverrides(list, ring, {}), /^#[0-9A-Fa-f]{6}$/);
 });
 
 console.log(`\n${passed} Token-Tests gruen.`);

@@ -10,7 +10,7 @@
     "build:demo": "node scripts/build-demo.mjs",
     "build:ssr": "node scripts/build-ssr.mjs",
     "lint:tokens": "node scripts/lint-semantic-only.mjs",
-    "test": "node test/expand.test.mjs && node test/schema.test.mjs && node test/repair.test.mjs && node test/options.test.mjs && node test/golden.test.mjs && node test/pen.test.mjs && node test/intent.test.mjs && node test/intent-ui.test.mjs && node test/tokens-ui.test.mjs",
+    "test": "node test/expand.test.mjs && node test/schema.test.mjs && node test/repair.test.mjs && node test/options.test.mjs && node test/golden.test.mjs && node test/pen.test.mjs && node test/intent.test.mjs && node test/intent-ui.test.mjs && node test/tokens-ui.test.mjs && node test/figma.test.mjs",
     "build:pen": "node scripts/build-pen.mjs",
     "build:studio": "node scripts/build-studio.mjs",
     "intent": "node --env-file-if-exists=.env scripts/intent.mjs",
@@ -18,8 +18,12 @@
     "check:schema": "node scripts/check-schema-conformance.mjs",
     "golden:update": "node scripts/update-golden.mjs",
     "demo:repair": "node scripts/demo-repair.mjs",
-    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && node test/studio.test.mjs && node test/landing.test.mjs",
-    "build:landing": "node scripts/build-landing.mjs"
+    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run check:contrast && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && npm run build:figma && node test/studio.test.mjs && node test/landing.test.mjs",
+    "build:landing": "node scripts/build-landing.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "build:figma": "node scripts/build-figma.mjs",
+    "test:apg": "node test/apg.test.mjs",
+    "eval:intent": "node --env-file-if-exists=.env scripts/eval-intent.mjs"
   },
   "license": "MIT",
   "engines": {

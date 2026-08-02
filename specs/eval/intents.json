@@ -1,0 +1,23 @@
+{
+  "$description": "Eval-Set fuer die Intent-Pipeline: realistische, unterschiedlich schwere Prosa-Intents. Absichtlich gemischt: klare Formularfaelle, Seiten-Faelle (Content-Patterns), Governance-Fallen (Button-Wuensche, Formular im Screen) und Vage-Faelle. Kein Intent ist auf den Demo-Parser zugeschnitten.",
+  "intents": [
+    { "id": "kontakt-schlicht", "text": "Kontaktformular mit Name, E-Mail und Nachricht" },
+    { "id": "login-pflicht", "text": "Login mit E-Mail und Passwort, beides Pflichtfelder" },
+    { "id": "registrierung", "text": "Registrierung: Name, E-Mail, Passwort, AGB-Zustimmung" },
+    { "id": "newsletter-knapp", "text": "Newsletter-Anmeldung" },
+    { "id": "support-ticket", "text": "Support-Ticket: Betreff, Kategorie als Auswahl (Technik, Abrechnung, Sonstiges), Beschreibung als Freitext, Dringlichkeit als Entweder-oder (Niedrig, Mittel, Hoch)" },
+    { "id": "umfrage", "text": "Kurze Zufriedenheitsumfrage mit einer Bewertungsskala und einem optionalen Kommentarfeld" },
+    { "id": "adresse-lieferung", "text": "Lieferadresse erfassen: Empfänger, Straße, PLZ, Ort mit Vorschlagsliste, Land als Auswahl" },
+    { "id": "terminbuchung", "text": "Terminanfrage mit Name, Telefonnummer für Rückruf und Wunschtermin als Freitext" },
+    { "id": "bewerbung", "text": "Bewerbungsformular: Name, E-Mail, Anschreiben als längerer Text, Einwilligung zur Datenverarbeitung als Pflicht" },
+    { "id": "profil-einstellungen", "text": "Einstellungsseite: Anzeigename, Sprache der Oberfläche als Auswahl, Darstellung hell oder dunkel als Entweder-oder, Benachrichtigungen als Häkchen" },
+    { "id": "vertragsauswahl", "text": "Vertragsauswahl-Screen mit drei Verträgen: einer ist Top Premium, die anderen sind Premium (5 € teurer) und Classic (15 € teurer)" },
+    { "id": "governance-falle-button", "text": "Kontaktformular mit Name und E-Mail, darunter bitte drei Buttons: Senden, Zurücksetzen, Abbrechen" },
+    { "id": "landing-schnipsel", "text": "Ein Seitenabschnitt mit Überschrift 'Warum wir', drei gleichrangigen Vorteilen mit Icons und einem Link zur Dokumentation" },
+    { "id": "pricing-seite", "text": "Preisseite mit Hero, drei Kennzahlen und einem Abschnitt mit den wichtigsten Fragen als Fließtext" },
+    { "id": "fehlermeldung", "text": "Anmeldeformular, das oben eine Fehlermeldung zeigt: Zugangsdaten unbekannt" },
+    { "id": "vage-feedback", "text": "Ich will wissen, was die Leute über unser neues Feature denken" },
+    { "id": "mehrsprachig-en", "text": "A sign-up form with email, a strong password and a marketing opt-in checkbox" },
+    { "id": "gemein-alles", "text": "Onboarding-Seite: Begrüßungs-Hero, dann Schritt-für-Schritt-Ablauf in vier Schritten, dann ein Formular für die Kontoerstellung mit Name, E-Mail, Passwort und Einwilligung" }
+  ]
+}
