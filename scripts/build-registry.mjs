@@ -16,6 +16,26 @@ for (const f of readdirSync("registry/patterns").sort()) {
   if (patterns[def.pattern]) throw new Error(`Doppeltes Pattern: ${def.pattern}`);
   patterns[def.pattern] = def;
 }
+// Beide Governance-Richtungen muessen sich decken: Wenn ein Pattern erklaert,
+// nur unter X stehen zu duerfen, muss X dieses Pattern auch als Kind zulassen.
+// Sonst waere die Deklaration ein frommer Wunsch statt einer Regel.
+for (const def of Object.values(patterns)) {
+  for (const parent of def.spec?.parent ?? []) {
+    const pDef = patterns[parent];
+    if (!pDef) {
+      schemaErrors.push(`${def.pattern}.spec.parent: unbekanntes Eltern-Pattern "${parent}".`);
+      continue;
+    }
+    const allowed = pDef.spec?.children?.allowed;
+    if (!Array.isArray(allowed) || (!allowed.includes(def.pattern) && !allowed.includes("*"))) {
+      schemaErrors.push(
+        `${def.pattern}.spec.parent: "${parent}" laesst "${def.pattern}" nicht als Kind zu ` +
+        `– parent und children.allowed muessen sich decken.`
+      );
+    }
+  }
+}
+
 if (schemaErrors.length) {
   console.error("Pattern-Schema-Validierung fehlgeschlagen:\n" + schemaErrors.map(e => `- ${e}`).join("\n"));
   process.exit(1);
@@ -24,9 +44,13 @@ const tokens = JSON.parse(readFileSync("registry/tokens.json", "utf8"));
 
 const body = { patterns, tokens };
 const hash = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
+// Version aus package.json statt doppelt gepflegter Konstante – zwei Wahrheiten
+// ueber dieselbe Zahl sind eine Wahrheit zu viel.
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+
 const registry = {
   $schema: "axds-registry/1",
-  version: "0.3.0",
+  version,
   contentHash: hash,
   ...body
 };

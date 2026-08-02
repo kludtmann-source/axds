@@ -189,3 +189,297 @@ ds-combobox [role="option"][aria-selected="true"] {
   background: var(--ax-color-action-primary-bg-idle);
   color: var(--ax-color-text-onaction);
 }
+
+/* ============================================================
+   INHALTS-PATTERNS (Landingpage & Dokumentation)
+   Dieselbe Regel wie oben: selektiert wird über ds-*-Attribute und
+   native Struktur, nie über Klassen; konsumiert werden ausschließlich
+   semantische Tokens. Das Layout entsteht damit ohne ein einziges
+   Wrapper-Element im kanonischen Markup.
+   ============================================================ */
+
+/* ---- Seite: Vollbreite Farbflächen, mittig gehaltener Inhalt.
+       Das Full-Bleed-Raster ersetzt den sonst üblichen .container-Wrapper –
+       der Inhalt sitzt in der mittleren Spur, die Fläche geht randlos durch. ---- */
+[ds-page] { display: block; }
+
+[ds-hero],
+[ds-section] {
+  display: grid;
+  grid-template-columns:
+    [full-start] 1fr
+    [content-start] min(var(--ax-font-measure-page), calc(100% - 2 * var(--ax-space-inset-region)))
+    [content-end] 1fr
+    [full-end];
+  padding-block: var(--ax-space-stack-band);
+}
+[ds-hero] > *,
+[ds-section] > * { grid-column: content; }
+
+[ds-hero] > * + *,
+[ds-section] > * + * { margin-block-start: var(--ax-space-stack-control); }
+[ds-hero] > [ds-actions],
+[ds-hero] > ul,
+[ds-hero] > [ds-split],
+[ds-hero] > figure,
+[ds-section] > ul,
+[ds-section] > ol,
+[ds-section] > [ds-split],
+[ds-section] > figure { margin-block-start: var(--ax-space-gap-flow); }
+
+/* ---- Flächige Farben statt Verläufe und Schatten ---- */
+[ds-section="tint"]   { background: var(--ax-color-surface-tint); }
+[ds-section="sunken"] { background: var(--ax-color-surface-sunken); }
+[ds-hero="accent"],
+[ds-section="accent"] {
+  background: var(--ax-color-surface-accent);
+  color: var(--ax-color-text-onaccent);
+}
+
+/* ---- Typografie: eine Stimme, drei Größen ---- */
+[ds-hero] > h1 {
+  margin: 0;
+  font-size: clamp(var(--ax-font-size-headline), 6vw, var(--ax-font-size-display));
+  line-height: var(--ax-font-leading-tight);
+  letter-spacing: -0.02em;
+  max-inline-size: 18ch;
+}
+[ds-section] > h2 {
+  margin: 0;
+  font-size: clamp(var(--ax-font-size-title), 4vw, var(--ax-font-size-headline));
+  line-height: var(--ax-font-leading-tight);
+  letter-spacing: -0.01em;
+  max-inline-size: 24ch;
+}
+[ds-eyebrow] {
+  margin: 0;
+  font-size: var(--ax-font-size-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-color-text-accent);
+}
+[ds-lede] {
+  margin: 0;
+  font-size: var(--ax-font-size-lede);
+  line-height: var(--ax-font-leading-normal);
+  color: var(--ax-color-text-muted);
+  max-inline-size: var(--ax-font-measure-prose);
+}
+[ds-prose] {
+  margin: 0;
+  font-size: var(--ax-font-size-body);
+  line-height: var(--ax-font-leading-normal);
+  max-inline-size: var(--ax-font-measure-prose);
+}
+[ds-hero="accent"] [ds-eyebrow],
+[ds-section="accent"] [ds-eyebrow] { color: var(--ax-color-border-accent); }
+[ds-hero="accent"] [ds-lede],
+[ds-section="accent"] [ds-lede],
+[ds-section="accent"] [ds-prose] { color: var(--ax-color-border-accent); }
+
+/* ---- Icons: dekorativ, in Textnähe, farblich an den Akzent gebunden ---- */
+[ds-icon] {
+  inline-size: 1.75em;
+  block-size: 1.75em;
+  flex: none;
+  color: var(--ax-color-text-accent);
+}
+[ds-section="accent"] [ds-icon],
+[ds-hero="accent"] [ds-icon] { color: var(--ax-color-border-accent); }
+
+/* ---- Raster gleichrangiger Punkte ---- */
+[ds-feature-grid],
+[ds-stat-row] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ax-space-gap-grid);
+}
+/* Die Spaltenzahl ist eine Zusage, kein Vorschlag: auto-fit wuerde aus
+   columns="2" auf breiten Viewports klammheimlich drei Spalten machen. */
+[ds-feature-grid="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[ds-feature-grid="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[ds-feature-grid="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 60rem) {
+  [ds-feature-grid="3"],
+  [ds-feature-grid="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 38rem) {
+  [ds-feature-grid] { grid-template-columns: minmax(0, 1fr); }
+}
+
+[ds-feature] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--ax-space-inline-icon);
+  row-gap: var(--ax-space-inline-control);
+  align-items: start;
+}
+[ds-feature] > [ds-icon] { grid-column: 1; grid-row: 1 / span 2; }
+[ds-feature] > p { grid-column: 2; margin: 0; }
+[ds-feature] > [ds-title] {
+  font-size: var(--ax-font-size-body);
+  font-weight: 700;
+  line-height: var(--ax-font-leading-tight);
+}
+[ds-feature] > p:not([ds-title]) {
+  font-size: var(--ax-font-size-body);
+  line-height: var(--ax-font-leading-normal);
+  color: var(--ax-color-text-muted);
+}
+[ds-section="accent"] [ds-feature] > p:not([ds-title]) { color: var(--ax-color-border-accent); }
+
+/* ---- Abfolge: die Nummer kommt aus dem Counter, nie aus dem Markup ---- */
+[ds-step-flow] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: ds-step;
+  display: grid;
+  gap: var(--ax-space-gap-grid);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+@media (max-width: 64rem) {
+  [ds-step-flow] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+}
+[ds-step] {
+  counter-increment: ds-step;
+  display: grid;
+  gap: var(--ax-space-inline-control);
+  align-content: start;
+  padding-block-start: var(--ax-space-inline-control);
+  border-block-start: 3px solid var(--ax-color-border-accent);
+}
+[ds-step] > p { margin: 0; }
+[ds-step] > [ds-title] {
+  font-size: var(--ax-font-size-body);
+  font-weight: 700;
+  line-height: var(--ax-font-leading-tight);
+}
+[ds-step] > [ds-title]::before {
+  content: counter(ds-step, decimal-leading-zero);
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: var(--ax-color-text-accent);
+  margin-block-end: var(--ax-space-inline-control);
+}
+[ds-step] > p:not([ds-title]) {
+  font-size: var(--ax-font-size-label);
+  line-height: var(--ax-font-leading-normal);
+  color: var(--ax-color-text-muted);
+}
+[ds-section="accent"] [ds-step] > p:not([ds-title]) { color: var(--ax-color-border-accent); }
+[ds-section="accent"] [ds-step] > [ds-title]::before { color: var(--ax-color-border-accent); }
+
+/* ---- Kennzahlen ---- */
+[ds-stat-row] { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+[ds-stat] > p { margin: 0; }
+[ds-stat] > [ds-value] {
+  font-size: var(--ax-font-size-headline);
+  font-weight: 700;
+  line-height: var(--ax-font-leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+[ds-stat] > [ds-label] {
+  margin-block-start: var(--ax-space-inline-control);
+  font-size: var(--ax-font-size-label);
+  color: var(--ax-color-text-muted);
+}
+[ds-hero="accent"] [ds-stat] > [ds-label],
+[ds-section="accent"] [ds-stat] > [ds-label] { color: var(--ax-color-border-accent); }
+
+/* ---- Code als Fläche ---- */
+[ds-code-sample] { margin: 0; min-inline-size: 0; }
+[ds-code-sample] > figcaption {
+  margin-block-end: var(--ax-space-inline-control);
+  font-size: var(--ax-font-size-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ax-color-text-muted);
+}
+[ds-code-sample] > pre {
+  margin: 0;
+  padding: var(--ax-space-inset-card);
+  border-radius: var(--ax-radius-card);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--ax-font-size-label);
+  line-height: var(--ax-font-leading-normal);
+  tab-size: 2;
+}
+[ds-code-sample="dark"] > pre {
+  background: var(--ax-color-surface-code);
+  color: var(--ax-color-text-oncode);
+}
+[ds-code-sample="light"] > pre {
+  background: var(--ax-color-surface-raised);
+  color: var(--ax-color-text-default);
+  border: 1px solid var(--ax-color-border-subtle);
+}
+[ds-section="accent"] [ds-code-sample] > figcaption,
+[ds-hero="accent"] [ds-code-sample] > figcaption { color: var(--ax-color-border-accent); }
+
+/* ---- Zwei Flächen nebeneinander ---- */
+[ds-split] {
+  display: grid;
+  gap: var(--ax-space-gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  align-items: start;
+}
+
+/* ---- Handlungsangebote: nativer Anker, der wie ein Button aussieht ---- */
+[ds-actions] {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ax-space-stack-control);
+  align-items: center;
+}
+[ds-link] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ax-space-inline-control);
+  font-size: var(--ax-font-size-body);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--ax-radius-control);
+  border: 2px solid transparent;
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-card);
+}
+[ds-link]:focus-visible {
+  outline: 3px solid var(--ax-color-focus-ring);
+  outline-offset: 3px;
+}
+[ds-link="primary"] {
+  background: var(--ax-color-action-primary-bg-idle);
+  color: var(--ax-color-text-onaction);
+}
+[ds-link="primary"]:hover { background: var(--ax-color-action-primary-bg-hover); }
+[ds-link="secondary"] {
+  color: var(--ax-color-action-secondary-fg-idle);
+  border-color: var(--ax-color-action-secondary-border-idle);
+}
+[ds-link="quiet"] {
+  padding-inline: 0;
+  color: var(--ax-color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+[ds-hero="accent"] [ds-link="secondary"],
+[ds-section="accent"] [ds-link="secondary"] {
+  color: var(--ax-color-text-onaccent);
+  border-color: var(--ax-color-text-onaccent);
+}
+[ds-hero="accent"] [ds-link="quiet"],
+[ds-section="accent"] [ds-link="quiet"] { color: var(--ax-color-text-onaccent); }
+[ds-hero="accent"] [ds-link]:focus-visible,
+[ds-section="accent"] [ds-link]:focus-visible {
+  outline-color: var(--ax-color-text-onaccent);
+}

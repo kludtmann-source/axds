@@ -92,6 +92,78 @@
       "pattern": "button",
       "attrs": { "variant": "ghost", "type": "button" },
       "slots": { "label": "Abbrechen" }
+    },
+    {
+      "pattern": "page",
+      "children": [
+        {
+          "pattern": "hero",
+          "attrs": { "tone": "accent" },
+          "slots": {
+            "eyebrow": "Kitchen-Sink",
+            "title": "Inhalts-Patterns, alle Zweige",
+            "lede": "Deckt hero, section, prose, feature-grid, step-flow, split, code-sample, actions, link, icon und stat-row ab."
+          },
+          "children": [
+            {
+              "pattern": "actions",
+              "children": [
+                { "pattern": "link", "attrs": { "href": "https://example.org/docs", "variant": "primary" }, "slots": { "label": "Absolute URL" } },
+                { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "secondary" }, "slots": { "label": "Relativer Pfad" } },
+                { "pattern": "link", "attrs": { "href": "#anker", "variant": "quiet" }, "slots": { "label": "In-Page-Anker" } }
+              ]
+            },
+            {
+              "pattern": "stat-row",
+              "children": [
+                { "pattern": "stat", "slots": { "value": "25", "label": "Patterns" } },
+                { "pattern": "stat", "slots": { "value": "1", "label": "Carve-out" } }
+              ]
+            }
+          ]
+        },
+        {
+          "pattern": "section",
+          "attrs": { "tone": "tint" },
+          "slots": { "eyebrow": "Abschnitt", "title": "Alle Inhalts-Zweige", "lede": "Mit Eyebrow und Lede – beide optional." },
+          "children": [
+            { "pattern": "prose", "slots": { "text": "Fliesstext mit Sonderzeichen: <script> & \"Anführung\" bleiben Text." } },
+            {
+              "pattern": "feature-grid",
+              "attrs": { "columns": "2" },
+              "children": [
+                {
+                  "pattern": "feature",
+                  "slots": { "title": "Mit Icon", "text": "Das Icon ist ein Kind-Pattern und immer aria-hidden." },
+                  "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+                },
+                {
+                  "pattern": "feature",
+                  "slots": { "title": "Ohne Icon", "text": "Der Icon-Slot ist optional – das Raster bleibt ausgerichtet." }
+                }
+              ]
+            },
+            {
+              "pattern": "step-flow",
+              "children": [
+                {
+                  "pattern": "step",
+                  "slots": { "title": "Erster Schritt", "text": "Die Nummer kommt aus dem CSS-Counter." },
+                  "children": [{ "pattern": "icon", "attrs": { "name": "bolt" } }]
+                },
+                { "pattern": "step", "slots": { "title": "Zweiter Schritt", "text": "Auch ohne Icon." } }
+              ]
+            },
+            {
+              "pattern": "split",
+              "children": [
+                { "pattern": "code-sample", "attrs": { "tone": "light" }, "slots": { "caption": "Mit Caption", "code": "{\n  \"pattern\": \"button\"\n}" } },
+                { "pattern": "code-sample", "attrs": { "tone": "dark" }, "slots": { "code": "<button ds-button=\"primary\">OK</button>" } }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

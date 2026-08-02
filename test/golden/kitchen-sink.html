@@ -63,4 +63,69 @@
     <button ds-button="primary" type="submit">Absenden</button>
   </form>
   <button ds-button="ghost" type="button">Abbrechen</button>
+  <div ds-page>
+    <div ds-hero="accent">
+      <p ds-eyebrow>Kitchen-Sink</p>
+      <h1>Inhalts-Patterns, alle Zweige</h1>
+      <p ds-lede>Deckt hero, section, prose, feature-grid, step-flow, split, code-sample, actions, link, icon und stat-row ab.</p>
+      <p ds-actions>
+        <a ds-link="primary" href="https://example.org/docs">Absolute URL</a>
+        <a ds-link="secondary" href="./pen.html">Relativer Pfad</a>
+        <a ds-link="quiet" href="#anker">In-Page-Anker</a>
+      </p>
+      <ul ds-stat-row>
+        <li ds-stat>
+          <p ds-value>25</p>
+          <p ds-label>Patterns</p>
+        </li>
+        <li ds-stat>
+          <p ds-value>1</p>
+          <p ds-label>Carve-out</p>
+        </li>
+      </ul>
+    </div>
+    <section ds-section="tint" aria-labelledby="ds-section-23-title">
+      <p ds-eyebrow>Abschnitt</p>
+      <h2 id="ds-section-23-title">Alle Inhalts-Zweige</h2>
+      <p ds-lede>Mit Eyebrow und Lede – beide optional.</p>
+      <p ds-prose>Fliesstext mit Sonderzeichen: &lt;script&gt; &amp; &quot;Anführung&quot; bleiben Text.</p>
+      <ul ds-feature-grid="2">
+        <li ds-feature>
+          <svg ds-icon="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z M9 12l2 2 4-4"></path>
+          </svg>
+          <p ds-title>Mit Icon</p>
+          <p>Das Icon ist ein Kind-Pattern und immer aria-hidden.</p>
+        </li>
+        <li ds-feature>
+          <p ds-title>Ohne Icon</p>
+          <p>Der Icon-Slot ist optional – das Raster bleibt ausgerichtet.</p>
+        </li>
+      </ul>
+      <ol ds-step-flow>
+        <li ds-step>
+          <svg ds-icon="bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"></path>
+          </svg>
+          <p ds-title>Erster Schritt</p>
+          <p>Die Nummer kommt aus dem CSS-Counter.</p>
+        </li>
+        <li ds-step>
+          <p ds-title>Zweiter Schritt</p>
+          <p>Auch ohne Icon.</p>
+        </li>
+      </ol>
+      <div ds-split>
+        <figure ds-code-sample="light">
+          <figcaption>Mit Caption</figcaption>
+          <pre>{
+  &quot;pattern&quot;: &quot;button&quot;
+}</pre>
+        </figure>
+        <figure ds-code-sample="dark">
+          <pre>&lt;button ds-button=&quot;primary&quot;&gt;OK&lt;/button&gt;</pre>
+        </figure>
+      </div>
+    </section>
+  </div>
 </div>

@@ -1,7 +1,7 @@
 {
   "name": "axds",
-  "version": "0.3.0",
-  "description": "AXDS – A11y-first, AI-ready Design System. Walking Skeleton: Registry + Expander + plain semantisches HTML (ds-Attribute), Custom Elements nur als Carve-out.",
+  "version": "0.4.0",
+  "description": "AXDS – A11y-first, AI-ready Design System. Walking Skeleton: Registry + Expander + plain semantisches HTML (ds-Attribute), Custom Elements nur als Carve-out. Die Landingpage ist selbst Expander-Output.",
   "type": "module",
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
@@ -18,7 +18,8 @@
     "check:schema": "node scripts/check-schema-conformance.mjs",
     "golden:update": "node scripts/update-golden.mjs",
     "demo:repair": "node scripts/demo-repair.mjs",
-    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && node test/studio.test.mjs"
+    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && node test/studio.test.mjs && node test/landing.test.mjs",
+    "build:landing": "node scripts/build-landing.mjs"
   },
   "license": "MIT",
   "engines": {

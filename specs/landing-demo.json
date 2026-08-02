@@ -1,0 +1,9 @@
+{
+  "pattern": "text-field",
+  "attrs": { "name": "iban", "required": true },
+  "slots": {
+    "label": "IBAN",
+    "description": "22 characters, no spaces.",
+    "error": "That IBAN is not valid."
+  }
+}

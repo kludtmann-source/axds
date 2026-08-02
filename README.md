@@ -35,12 +35,23 @@ Das Expansions-Target ist **natives, semantisches HTML** — zugleich die Design
 
 `ds-*`-Attribute sind die einzigen DS-Marker: CSS selektiert über Attribute und Struktur (`[ds-text-field] > label`), nie über Klassen. IDs existieren nur, wo A11y-Verdrahtung sie braucht (`label[for]`, `aria-describedby`). Die Runtime ist Event-Delegation als Progressive Enhancement (`ds-submit` auf `form[ds-form]`) — ohne JS bleibt alles bedienbar. **Custom Elements sind die Ausnahme für fehlende native Widgets, nicht das Muster:** `<ds-combobox>` ist das einzige, als Carve-out in der Registry markiert (s. u.), ein Test erzwingt, dass es das einzige bleibt.
 
+## Die Landingpage ist kein Beispiel — sie ist Output
+
+`npm run build:landing` → `dist/index.html`: **Die Produktseite selbst ist eine Spec** (`specs/landing.json`), expandiert durch denselben `validate()`/`expand()`-Pfad wie jedes Formular, gestylt von denselben semantischen Tokens, geprüft vom selben A11y-Gate. Das Build-Skript liefert nur die Dokument-Shell (`doctype`, `head`, `main`) — exakt wie `build-ssr` und `build-pen`. **Ausgeliefert werden 0 Byte Runtime-JS**, weil die Seite kein interaktives Pattern benutzt: der billigste denkbare Beleg dafür, dass das kanonische Markup allein trägt.
+
+Damit die gezeigten Beispiele nicht abgetippt sind und deshalb auch nicht driften können, löst `build-landing` vier Build-Time-Direktiven in Slot-Texten auf: `@spec:<datei>` (die Spec als formatiertes JSON), `@markup:<datei>` (was der Expander dafür liefert), `@carveout:<pattern>` (der A11y-Block aus der Registry) und `@count:patterns`/`@count:carveouts`. Die Seite zeigt Spec und erzeugtes Markup nebeneinander — beide zur Build-Zeit erzeugt, keins von Hand gepflegt. Ein Test vergleicht den gezeigten Codeblock byte-genau mit `expand()`.
+
+Der Ausbau von 10 auf 25 Patterns hat das zentrale Versprechen getestet: **kein Expander-Code**. Die 15 Inhalts-Patterns (`page`, `hero`, `section`, `prose`, `feature-grid`/`feature`, `step-flow`/`step`, `split`, `code-sample`, `actions`, `link`, `icon`, `stat-row`/`stat`) sind reine JSON-Dateien plus CSS-Blöcke. Das Full-Bleed-Layout entsteht per CSS-Grid über `ds-*`-Attribute, ohne ein einziges Wrapper-Element im Markup; die Icon-Pfade sind Registry-Daten (`maps.path`), kein Font und kein Sprite-Build.
+
 ## Was der Expander erzwingt (nicht empfiehlt)
 
 - **Label-Pflicht:** `text-field` ohne Label ist kein Warning, sondern `ExpansionError` — es entsteht kein Markup.
 - **Verdrahtung automatisch:** `label[for]`, `aria-describedby` (Hint + Error gejoint), `aria-invalid` — der Konsument _kann_ sie nicht vergessen, weil er sie nie schreibt.
 - **Tone→Role-Binding als Registry-Daten:** `alert` mit `tone: danger` bekommt `role="alert"`, `info` bekommt `role="status"`. Das LLM trifft diese Entscheidung nie.
 - **Governance über erlaubte Kinder:** `form` akzeptiert keine freien Buttons — der Submit kommt aus dem Pattern selbst.
+- **Governance nach oben:** `spec.parent` sagt, wo ein Pattern überhaupt stehen darf. `feature` ist ein `<li>` und nur unter `feature-grid` gültig; der Registry-Build failt, wenn `parent` und `children.allowed` sich nicht decken. Ohne diese Richtung wäre ein Listenelement ohne Liste als Spec-Wurzel emittierbar — genau das hat das A11y-Gate beim Ausbau gefunden.
+- **Beispiele im Vertrag:** Ein Attribut mit `pattern`-Constraint muss ein `sample` mitliefern, das die eigene Regel erfüllt. Damit muss kein Generator (A11y-Gate, Studio-Palette) je einen Wert raten — und ein geratener Wert kann kein Gate zum Absturz bringen.
+- **Kein ausführbares href:** `link` lässt nur `https://`, In-Page-Anker und relative Pfade zu. `javascript:` und `data:` sind nicht emittierbar — auch nicht von einem Modell im Constrained Decoding, weil die Regel im exportierten Schema steht.
 - **Harte Fails bei Unbekanntem:** unbekannte Patterns, Attribute, Slots, Enum-Werte → Fehlerliste mit Pfad und Code, kein stilles Ignorieren.
 - **Escaping immer:** Slot-Text kann kein Markup injizieren.
 - **Determinismus:** gleiche Spec + gleiche Registry ⇒ byte-identisches Markup (getestet, Golden-Files).
@@ -71,6 +82,8 @@ Drei Gates in `npm run build`, alle failen hart:
 
 Die Gates brauchen die devDependencies (`axe-core`, `jsdom`, `ajv`): einmal `npm install`. Expander, Registry und Runtime selbst bleiben dependency-frei.
 
+**Veröffentlichung ist an die Gates gekoppelt.** `.github/workflows/pages.yml` ruft nichts anderes als `npm run build` und deployt `dist/` nach GitHub Pages. Ein rotes Gate failt den Build, ein gefailter Build deployt nicht — es gibt keinen Weg an den Prüfungen vorbei, auch nicht „nur diesmal". Zusätzlich baut der Workflow ein zweites Mal und vergleicht die Hashes: weicht `dist/` ab, ist Zeit, Zufall oder Iterationsreihenfolge ins Markup gerutscht. `dist/` ist bewusst nicht eingecheckt; was hochgeht, wurde im Lauf erzeugt, und weil der Expander deterministisch ist, ist es byte-identisch zum lokalen Build derselben Commit-Version.
+
 ## AXDS Studio — Code + Liveview
 
 `npm run build:studio` → `dist/studio.html`: **zwei Flächen, nichts weiter** — Code links (Monaco: Spec-JSON editierbar, kanonisches Markup read-only; ohne Netz Textarea-Fallback), Liveview rechts (echter Expander, echte Runtime). Die eigentliche Designerschnittstelle IST das kanonische Markup.
@@ -95,14 +108,15 @@ Zwei Schichten DTCG-JSON (`registry/tokens.json`): Primitives → Semantics, vol
 
 ```bash
 npm install            # einmalig: devDependencies für die Prüf-Gates (axe-core, jsdom, ajv)
-npm run build          # Registry (+ Meta-Schema) → Spec-Schema → CSS → Lint → Tests → Soundness-Gate → A11y-Gate → Demo → SSR → Pen → Studio
+npm run build          # Registry (+ Meta-Schema) → Spec-Schema → CSS → Lint → Tests → Soundness-Gate → A11y-Gate → Demo → SSR → Pen → Studio → Landing
+open dist/index.html   # Die Landingpage – selbst Expander-Output, ohne eine Zeile Runtime-JS
 open dist/studio.html  # Splitscreen: Spec/Markup links, Liveview mit (+)-Drop-ins rechts
 open dist/demo.html    # Standalone-Playground (Beispiel laden / Verstoß laden)
 open dist/ssr.html     # Serverseitig expandiert, ohne Runtime-JS bedienbar
 npm run demo:repair    # Repair-Loop: kaputte Spec konvergiert über Fehler-Feedback
 ```
 
-Nur `intent` braucht ein LLM: `cp .env.example .env`, Key aus der [Claude Console](https://platform.claude.com/settings/keys) eintragen (eigenes Konto mit eigener Abrechnung, unabhängig vom Claude-Abo), dann `npm run intent -- "Kontaktformular mit Name und E-Mail"`. Die `.env` liest Node selbst über `--env-file-if-exists` — keine Dependency, kein `dotenv`. Schema-Export und Repair-Loop laufen ohne Key.
+Nur `intent` braucht ein LLM: `cp .env.example .env`, Key aus der [Claude Console](https://platform.claude.com/settings/keys) eintragen (eigene Abrechnung, unabhängig vom Claude-Abo), dann `npm run intent -- "Kontaktformular mit Name und E-Mail"`. Die `.env` wird über Nodes `--env-file-if-exists` gelesen — keine Dependency, kein `dotenv`. Schema-Export und Repair-Loop laufen ohne Key.
 
 Expander programmatisch:
 
@@ -114,11 +128,11 @@ const html = expand(spec, registry); // wirft ExpansionError mit strukturierter 
 
 ## Pattern hinzufügen
 
-1 JSON-Datei in `registry/patterns/` (Spec-Vertrag + A11y-Constraints + Expansions-Template) + CSS-Block in `components.css` (nur `ds-*`-Attribut-Selektoren, nur Semantics). Kein Expander-Code — die Templates sind Daten, der Expander ist ein Interpreter. Alles Weitere kommt gratis: Meta-Schema-Prüfung zur Build-Zeit, Eintrag im JSON-Schema-Export, Sample-Spec im A11y-Gate, Karte in der Studio-Palette. Runtime-Code nur, wenn das Pattern ein Carve-out ist — dann als Custom Element plus `a11y.carveOut`-Markierung.
+1 JSON-Datei in `registry/patterns/` (Spec-Vertrag + A11y-Constraints + Expansions-Template) + CSS-Block in `components.css` (nur `ds-*`-Attribut-Selektoren, nur Semantics). Kein Expander-Code — die Templates sind Daten, der Expander ist ein Interpreter. Der Ausbau von 10 auf 25 Patterns hat das bestätigt: Er brauchte keine Zeile im Expander. (Er hat allerdings einen vorbestehenden Bug darin sichtbar gemacht — die Einrückung des Pretty-Printers veränderte den Inhalt von `<pre>`, wo Whitespace der Wert ist. Behoben und per Test festgenagelt.) Alles Weitere kommt gratis: Meta-Schema-Prüfung zur Build-Zeit, Eintrag im JSON-Schema-Export, Sample-Spec im A11y-Gate, Karte in der Studio-Palette. Runtime-Code nur, wenn das Pattern ein Carve-out ist — dann als Custom Element plus `a11y.carveOut`-Markierung.
 
 ## Bewusste Grenzen (Walking Skeleton)
 
-- **10 Patterns**, keine 60. Die Architektur ist vollständig, die Breite nicht.
+- **25 Patterns**, keine 60: 10 Formular-/Feedback-Patterns und 15 Inhalts-Patterns für Seiten. Die Architektur ist vollständig, die Breite nicht.
 - **Composite-Widgets:** Combobox ist als markierter Carve-out implementiert (s. o.); weitere (Tree, Grid, Tabs) folgen demselben Mechanismus: `a11y.carveOut` in der Registry, Runtime managt nur den dynamischen ARIA-Teil.
 - **SSR/No-JS:** Das kanonische Markup ist auch ohne JS bedienbar (native Elemente). `build:ssr` führt den Expander serverseitig aus und schreibt `dist/ssr.html` – eine statische Seite **ohne Runtime-JS** als Beweis; die Runtime ist reines Enhancement obendrauf.
 - **Constraint-DSL:** `nonEmptyText`, `minLength`, `maxLength`, `pattern`, required, enum, allowedChildren, min – erweiterbar über die Regel-Dispatch-Tabelle `CONSTRAINT_RULES` im Expander (mit Pflicht-Gegenstück in `CONSTRAINT_COMPILERS` für den Schema-Export). Kontrast-Checks, Fokus-Reihenfolge etc. wären weitere Regeln im selben Mechanismus.

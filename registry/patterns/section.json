@@ -1,0 +1,88 @@
+{
+  "pattern": "section",
+  "version": "1.0.0",
+  "description": "Abschnitt mit Pflicht-h2. Die Verdrahtung ist der Punkt: Das <section> bekommt aria-labelledby auf die ID der eigenen Ueberschrift und wird damit zur BENANNTEN Region – ein Screenreader kann die Seite abschnittsweise anspringen. Der Konsument kann das nicht vergessen, weil er es nie schreibt.",
+  "spec": {
+    "attrs": {
+      "tone": {
+        "enum": [
+          "plain",
+          "tint",
+          "sunken",
+          "accent"
+        ],
+        "default": "plain"
+      }
+    },
+    "slots": {
+      "eyebrow": {
+        "type": "text"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "lede": {
+        "type": "text"
+      }
+    },
+    "children": {
+      "allowed": [
+        "prose",
+        "feature-grid",
+        "step-flow",
+        "code-sample",
+        "split",
+        "stat-row",
+        "actions",
+        "alert"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "section + h2 (per aria-labelledby zur benannten Region verdrahtet)",
+    "constraints": [
+      {
+        "id": "section.title.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.title",
+        "message": "Abschnitt ohne Titel ist nicht zulaessig – sonst entsteht eine unbenannte Region."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "section",
+    "attrs": {
+      "ds-section": "{attrs.tone}",
+      "aria-labelledby": "@id:title"
+    },
+    "children": [
+      {
+        "if": "slots.eyebrow",
+        "el": "p",
+        "attrs": {
+          "ds-eyebrow": ""
+        },
+        "text": "{slots.eyebrow}"
+      },
+      {
+        "el": "h2",
+        "attrs": {
+          "id": "@id:title"
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "if": "slots.lede",
+        "el": "p",
+        "attrs": {
+          "ds-lede": ""
+        },
+        "text": "{slots.lede}"
+      },
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

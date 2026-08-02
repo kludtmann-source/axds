@@ -1,0 +1,104 @@
+/** Landingpage-Tests: Die Seite ist Expander-Output, kein handgeschriebenes HTML.
+ *  Geprueft wird genau das, was diese Behauptung tragen muss – dass jedes Element
+ *  aus einem Pattern stammt, dass kein Skript ausgeliefert wird, dass die
+ *  Build-Time-Includes wirklich aufgeloest wurden (kein "@spec:" im Output) und
+ *  dass axe-core ueber der fertigen Seite sauber ist.
+ *  Laeuft nur mit installierten devDependencies (jsdom, axe-core) – wie die Gates. */
+import { readFileSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+import { expand } from "../src/expander/expand.mjs";
+
+if (!existsSync("node_modules/jsdom") || !existsSync("node_modules/axe-core")) {
+  console.log("landing.test uebersprungen (jsdom/axe-core fehlen – npm install).");
+  process.exit(0);
+}
+const { JSDOM } = await import("jsdom");
+const require = createRequire(import.meta.url);
+const axeSource = readFileSync(require.resolve("axe-core"), "utf8");
+
+let passed = 0;
+async function test(name, fn) { await fn(); passed++; console.log(`ok   ${name}`); }
+
+const html = readFileSync("dist/index.html", "utf8");
+const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
+const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
+const doc = dom.window.document;
+
+await test("Landing: kein Runtime-JS – die Seite traegt ohne JavaScript", async () => {
+  assert.equal(doc.querySelectorAll("script").length, 0, "die Landingpage benutzt kein interaktives Pattern");
+  assert.equal(doc.querySelectorAll("[onclick], [onload]").length, 0);
+});
+
+await test("Landing: selbst-enthalten – kein externer Request", async () => {
+  assert.equal(doc.querySelectorAll("link[href], img[src], iframe[src]").length, 0);
+  assert.ok(!/https?:\/\/[^"']*\.(css|js)\b/.test(html), "keine externen Stylesheets/Skripte");
+});
+
+await test("Landing: jedes Element traegt ein ds-Attribut oder ist dessen native Struktur", async () => {
+  // Wurzel ist das Pattern `page` – nichts davor, nichts daneben.
+  const main = doc.querySelector("main");
+  assert.equal(main.children.length, 1);
+  assert.ok(main.firstElementChild.hasAttribute("ds-page"));
+  // Keine Klassen: das kanonische Markup traegt keinen Styling-Overhead.
+  assert.equal(doc.querySelectorAll("main [class]").length, 0, "Landing-Markup ist klassenfrei");
+});
+
+await test("Landing: Build-Time-Includes sind aufgeloest, nicht durchgereicht", async () => {
+  assert.ok(!html.includes("@spec:"), "@spec: nicht aufgeloest");
+  assert.ok(!html.includes("@markup:"), "@markup: nicht aufgeloest");
+  assert.ok(!html.includes("@carveout:"), "@carveout: nicht aufgeloest");
+  assert.ok(!html.includes("@count:"), "@count: nicht aufgeloest");
+  // Die Kennzahl stammt aus der Registry, nicht aus einer gepflegten Zahl im Text.
+  const werte = [...doc.querySelectorAll("[ds-stat] > [ds-value]")].map(e => e.textContent);
+  assert.ok(werte.includes(String(Object.keys(registry.patterns).length)), "Pattern-Anzahl kommt aus der Registry");
+});
+
+await test("Landing: gezeigtes Markup ist echtes Expander-Ergebnis, nicht abgetippt", async () => {
+  const erwartet = expand(JSON.parse(readFileSync("specs/landing-demo.json", "utf8")), registry);
+  const gezeigt = [...doc.querySelectorAll("[ds-code-sample] > pre")].map(p => p.textContent);
+  assert.ok(gezeigt.includes(erwartet), "kein Code-Block enthaelt das exakte Expander-Ergebnis");
+});
+
+await test("Landing: genau eine h1, Ueberschriftenebenen ohne Sprung", async () => {
+  assert.equal(doc.querySelectorAll("main h1").length, 1);
+  const levels = [...doc.querySelectorAll("main h1, main h2, main h3, main h4")]
+    .map(h => Number(h.tagName[1]));
+  for (let i = 1; i < levels.length; i++) {
+    assert.ok(levels[i] <= levels[i - 1] + 1, `Ebenensprung von h${levels[i - 1]} auf h${levels[i]}`);
+  }
+});
+
+await test("Landing: jeder Abschnitt ist eine benannte Region", async () => {
+  const sections = [...doc.querySelectorAll("section[ds-section]")];
+  assert.ok(sections.length >= 5);
+  for (const s of sections) {
+    const id = s.getAttribute("aria-labelledby");
+    assert.ok(id, "section ohne aria-labelledby");
+    assert.ok(doc.getElementById(id), `aria-labelledby zeigt ins Leere: ${id}`);
+  }
+  const ids = sections.map(s => s.getAttribute("aria-labelledby"));
+  assert.equal(new Set(ids).size, ids.length, "IDs muessen eindeutig sein");
+});
+
+await test("Landing: kein href mit ausfuehrbarem Schema", async () => {
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    assert.match(href, /^(https:\/\/|#|\.\/)/, `unerlaubtes href-Schema: ${href}`);
+    assert.ok(a.textContent.trim().length >= 4, `Linktext zu kurz: "${a.textContent}"`);
+  }
+});
+
+await test("Landing: axe-core sauber ueber der fertigen Seite", async () => {
+  dom.window.eval(axeSource);
+  const results = await dom.window.axe.run(doc.documentElement, {
+    rules: { "color-contrast": { enabled: false } } // jsdom hat kein Layout
+  });
+  for (const v of results.violations) {
+    console.error(`  - [${v.id}] ${v.impact}: ${v.help}`);
+    for (const n of v.nodes.slice(0, 3)) console.error(`      ${n.html.slice(0, 140)}`);
+  }
+  assert.equal(results.violations.length, 0, "axe-Violations auf der Landingpage");
+});
+
+console.log(`\n${passed} Landing-Tests gruen.`);

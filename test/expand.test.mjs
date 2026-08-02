@@ -165,4 +165,59 @@ test("Interpolation: Slot-/Attr-Keys mit Bindestrich und Ziffer werden aufgeloes
   assert.equal(errs.length, 0, errs.map(e => e.path + " " + e.message).join("; "));
 });
 
+/* ---- Preformatierter Inhalt: Whitespace ist Wert, nicht Layout ---- */
+
+test("Einrueckung: <pre>-Inhalt bleibt byte-identisch, egal wie tief verschachtelt", () => {
+  const code = "{\n  \"a\": 1,\n    \"b\": 2\n}";
+  const shallow = expand({ pattern: "code-sample", slots: { code } }, registry);
+  const deep = expand({
+    pattern: "page",
+    children: [{
+      pattern: "section", slots: { title: "T" },
+      children: [{ pattern: "split", children: [{ pattern: "code-sample", slots: { code } }] }]
+    }]
+  }, registry);
+  const inner = html => html.split("<pre>")[1].split("</pre>")[0].replaceAll("&quot;", '"');
+  assert.equal(inner(shallow), code, "flach: Slot-Text unveraendert");
+  assert.equal(inner(deep), code, "tief verschachtelt: Slot-Text ebenfalls unveraendert");
+});
+
+test("Einrueckung: Markup AUSSERHALB des pre wird weiterhin normal eingerueckt", () => {
+  const html = expand({
+    pattern: "section", attrs: { tone: "plain" }, slots: { title: "T" },
+    children: [{ pattern: "code-sample", slots: { caption: "C", code: "x\ny" } }]
+  }, registry);
+  assert.match(html, /\n {2}<figure ds-code-sample="dark">/);
+  assert.match(html, /\n {4}<figcaption>C<\/figcaption>/);
+  assert.match(html, /\n {4}<pre>x\ny<\/pre>/);
+});
+
+/* ---- Link: XSS-Prophylaxe als Registry-Daten ---- */
+
+test("Link: javascript:/data:/http: sind strukturell unemittierbar", () => {
+  for (const href of ["javascript:alert(1)", "data:text/html,<script>", "http://unsicher.example"]) {
+    const errs = validate({ pattern: "link", attrs: { href }, slots: { label: "Mehr erfahren" } }, registry);
+    assert.ok(errs.some(e => e.code === "link.href.scheme"), `"${href}" haette abgelehnt werden muessen`);
+  }
+  for (const href of ["https://example.org/a", "#anker", "./studio.html"]) {
+    assert.equal(validate({ pattern: "link", attrs: { href }, slots: { label: "Mehr erfahren" } }, registry).length, 0, href);
+  }
+});
+
+test("Vertrag: jedes pattern-constrainte Attribut liefert ein gueltiges sample mit", () => {
+  let checked = 0;
+  for (const def of Object.values(registry.patterns)) {
+    for (const c of def.a11y?.constraints ?? []) {
+      if (c.rule !== "pattern") continue;
+      const [scope, key] = c.target.split(".");
+      if (scope !== "attrs") continue;
+      const aDef = def.spec.attrs[key];
+      assert.ok(aDef.sample !== undefined, `${def.pattern}.${key} braucht ein sample`);
+      assert.ok(new RegExp(c.value).test(aDef.sample), `${def.pattern}.${key}: sample verletzt die eigene Regel`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 8, `zu wenige geprueft (${checked})`);
+});
+
 console.log(`\n${passed} Tests gruen.`);

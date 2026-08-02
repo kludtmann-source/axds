@@ -25,6 +25,9 @@ const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 /* ---- Sample-Spec deterministisch aus dem Vertrag ---- */
 
 function sampleAttrValue(name, aDef) {
+  // Der Vertrag darf ein Beispiel mitliefern – Pflicht, sobald eine pattern-Constraint
+  // am Attribut haengt (erzwungen im Meta-Schema). Damit muss dieser Generator nie raten.
+  if (aDef.sample !== undefined) return aDef.sample;
   if (aDef.enum) return aDef.default ?? aDef.enum[0];
   if (aDef.type === "boolean") return true;
   return `sample-${name}`; // erfuellt ^[A-Za-z][A-Za-z0-9_-]*$
@@ -75,8 +78,21 @@ async function runAxe(name, markup) {
 
 /* ---- Durchlauf ---- */
 
+/**
+ * Patterns mit `spec.parent` sind nur in ihrem Kontext gueltiges HTML – ein
+ * <li ds-feature> ohne <ul> waere eine axe-Violation, die nichts ueber das
+ * Pattern aussagt, sondern ueber den Testaufbau. Der Kontext kommt deshalb
+ * aus dem Vertrag: Das Sample wird in sein deklariertes Eltern-Pattern
+ * eingesetzt, statt den Verstoss im Gate zu unterdruecken.
+ */
+function sampleInContext(patternName) {
+  const parents = registry.patterns[patternName].spec?.parent;
+  if (!parents?.length) return sampleSpec(patternName);
+  return { ...sampleSpec(parents[0]), children: [sampleSpec(patternName)] };
+}
+
 const targets = [
-  ...Object.keys(registry.patterns).map(p => ({ name: `pattern:${p}`, spec: sampleSpec(p) })),
+  ...Object.keys(registry.patterns).map(p => ({ name: `pattern:${p}`, spec: sampleInContext(p) })),
   ...GOLDEN_FIXTURES.map(({ name, specPath }) => ({ name: `fixture:${name}`, spec: JSON.parse(readFileSync(specPath, "utf8")) }))
 ];
 

@@ -1,0 +1,30 @@
+{
+  "pattern": "split",
+  "version": "1.0.0",
+  "description": "Zwei Flaechen nebeneinander, auf schmalen Viewports untereinander. Reines Layout, keine Semantik – deshalb ein <div> und kein <section>: Eine Landmark, die es nur wegen der Spaltenzahl gaebe, waere Laerm im Screenreader.",
+  "spec": {
+    "children": {
+      "allowed": [
+        "code-sample",
+        "prose",
+        "feature-grid",
+        "stat-row"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "div (Layout ohne Semantik)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-split": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

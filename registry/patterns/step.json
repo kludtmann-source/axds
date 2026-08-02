@@ -1,0 +1,64 @@
+{
+  "pattern": "step",
+  "version": "1.0.0",
+  "description": "Ein Schritt in der Abfolge. Der Titel ist ein <p>, kein Heading – die Gliederung der Seite entsteht aus hero/section, nicht aus Listeneintraegen. Die sichtbare Nummer ist ein CSS-Counter: Sie kann nicht von der tatsaechlichen Reihenfolge abweichen, weil sie nicht getippt wird.",
+  "spec": {
+    "slots": {
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "text": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "parent": [
+      "step-flow"
+    ],
+    "children": {
+      "allowed": [
+        "icon"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "li",
+    "constraints": [
+      {
+        "id": "step.title.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.title",
+        "message": "Schritt ohne Titel ist nicht zulaessig."
+      },
+      {
+        "id": "step.text.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.text",
+        "message": "Schritt ohne Beschreibung ist nicht zulaessig."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "li",
+    "attrs": {
+      "ds-step": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      },
+      {
+        "el": "p",
+        "attrs": {
+          "ds-title": ""
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "el": "p",
+        "text": "{slots.text}"
+      }
+    ]
+  }
+}

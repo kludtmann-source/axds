@@ -1,0 +1,27 @@
+{
+  "pattern": "step-flow",
+  "version": "1.0.0",
+  "description": "Abfolge mit Reihenfolge-Bedeutung auf nativem <ol>. Der Unterschied zu feature-grid ist keine Stilfrage: Bei einer Pipeline IST die Reihenfolge die Aussage, und ein Screenreader sagt \"Liste mit 5 Eintraegen, Eintrag 2 von 5\" nur, wenn das Element ein <ol> ist. Die Nummern kommen aus CSS-Countern, nicht als abgetippter Text.",
+  "spec": {
+    "children": {
+      "allowed": [
+        "step"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "ol",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "ol",
+    "attrs": {
+      "ds-step-flow": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "pattern": "actions",
+  "version": "1.0.0",
+  "description": "Gruppe von Handlungsangeboten. Governance wie beim form: children ist auf link verengt – ein <button> gehoert in ein Formular, nicht in eine Marketing-Zeile, und die Registry kennt ihn hier schlicht nicht.",
+  "spec": {
+    "children": {
+      "allowed": [
+        "link"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "p",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "p",
+    "attrs": {
+      "ds-actions": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

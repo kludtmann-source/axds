@@ -1,0 +1,56 @@
+{
+  "pattern": "code-sample",
+  "version": "1.0.0",
+  "description": "Code als Text. Der Slot laeuft durch dasselbe Escaping wie jeder andere: Ein Code-Beispiel kann kein Markup injizieren, auch wenn es aus Markup besteht. Der Text steht direkt im <pre>, ohne eingerueckte Wrapper – sonst waere die Einrueckung des Templates Teil des angezeigten Codes.",
+  "spec": {
+    "attrs": {
+      "tone": {
+        "enum": [
+          "dark",
+          "light"
+        ],
+        "default": "dark"
+      }
+    },
+    "slots": {
+      "caption": {
+        "type": "text"
+      },
+      "code": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "figure + figcaption + pre",
+    "constraints": [
+      {
+        "id": "code-sample.code.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.code",
+        "message": "Leeres Code-Beispiel ist nicht zulaessig."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "figure",
+    "attrs": {
+      "ds-code-sample": "{attrs.tone}"
+    },
+    "children": [
+      {
+        "if": "slots.caption",
+        "el": "figcaption",
+        "text": "{slots.caption}"
+      },
+      {
+        "el": "pre",
+        "text": "{slots.code}"
+      }
+    ]
+  }
+}

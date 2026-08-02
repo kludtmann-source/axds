@@ -241,7 +241,8 @@ function sampleSpecFor(pattern) {
     if (!aDef.required) continue;
     attrs[name] = aDef.enum ? (aDef.default ?? aDef.enum[0])
       : aDef.type === "boolean" ? false
-      : name === "name" ? freshName("feld") : "text";
+      : name === "name" ? freshName("feld")
+      : aDef.sample !== undefined ? aDef.sample : "text";
   }
   if (Object.keys(attrs).length) spec.attrs = attrs;
   const slots = {};

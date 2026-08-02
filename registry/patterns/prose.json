@@ -1,0 +1,34 @@
+{
+  "pattern": "prose",
+  "version": "1.0.0",
+  "description": "Fliesstext-Absatz. Bewusst ohne Inline-Markup-Slot: Text ist Text. Wer Auszeichnung braucht, wuenscht sich ein Pattern – sonst waere der Slot ein Einfallstor fuer beliebiges HTML und die Escaping-Garantie des Expanders waere geschenkt.",
+  "spec": {
+    "slots": {
+      "text": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "p",
+    "constraints": [
+      {
+        "id": "prose.text.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.text",
+        "message": "Leerer Absatz ist nicht zulaessig."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "p",
+    "attrs": {
+      "ds-prose": ""
+    },
+    "text": "{slots.text}"
+  }
+}

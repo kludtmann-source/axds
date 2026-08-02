@@ -1,0 +1,28 @@
+{
+  "pattern": "page",
+  "version": "1.0.0",
+  "description": "Wurzel-Container einer Seite. Bewusst OHNE Landmark-Element: das <main> liefert die Dokument-Shell des Build-Skripts, damit ein Seiten-Fragment nie eine zweite Landmark in eine fremde Seite schmuggelt. Governance: Auf Seitenebene sind nur hero und section zulaessig – Fliesstext haengt nie direkt an der Wurzel.",
+  "spec": {
+    "children": {
+      "allowed": [
+        "hero",
+        "section"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "div (reiner Layout-Container; die Landmark liefert das Dokument)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-page": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

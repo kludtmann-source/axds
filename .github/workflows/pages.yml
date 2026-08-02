@@ -1,0 +1,80 @@
+# Veroeffentlichung ist an die geprueften Invarianten gekoppelt.
+#
+# Der Job ruft `npm run build` – nicht mehr und nicht weniger. Darin stecken
+# Meta-Schema-Pruefung, Token-Lint, alle Testsuites, Soundness-Gate, A11y-Gate,
+# Golden-Files und die Landing-Tests. Ein rotes Gate laesst den Build failen,
+# und ein gefailter Build deployt nicht. Es gibt keinen Weg, die Seite
+# an den Pruefungen vorbei zu veroeffentlichen – auch nicht "nur diesmal".
+#
+# dist/ ist bewusst NICHT eingecheckt: Was hier hochgeht, wurde in diesem Lauf
+# aus Registry und Specs erzeugt. Weil der Expander deterministisch ist, ist das
+# Ergebnis byte-identisch zu einem lokalen Build derselben Commit-Version.
+
+name: Build gates + GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Gates + Artefakte
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      # devDependencies werden gebraucht: axe-core, jsdom und ajv fahren die Gates.
+      # Expander, Registry und Runtime selbst bleiben dependency-frei.
+      - run: npm ci
+
+      - name: Build inklusive aller Gates
+        run: npm run build
+
+      # Determinismus ist eine Behauptung, also wird sie geprueft: zweiter Lauf,
+      # gleiche Bytes. Faellt das auseinander, ist irgendwo Zeit, Zufall oder
+      # Iterationsreihenfolge ins Markup gerutscht.
+      - name: Determinismus verifizieren (zweiter Build, gleiche Bytes)
+        run: |
+          find dist -type f -exec sha256sum {} + | sort -k2 > /tmp/lauf1.sha
+          npm run build --silent > /dev/null
+          find dist -type f -exec sha256sum {} + | sort -k2 > /tmp/lauf2.sha
+          diff /tmp/lauf1.sha /tmp/lauf2.sha && echo "Determinismus bestaetigt: dist/ ist byte-identisch."
+
+      - name: Golden-Files sind aktuell
+        run: |
+          git diff --exit-code -- test/golden \
+            || (echo "::error::Golden-Files weichen ab. Gewollt? Dann 'npm run golden:update' laufen lassen und den Diff mitcommitten." && exit 1)
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy nach GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,37 @@
+{
+  "pattern": "feature-grid",
+  "version": "1.0.0",
+  "description": "Raster gleichrangiger Punkte auf nativem <ul>. Governance: children ist auf feature verengt – ein <ul> kann strukturell keine Nicht-Listenelemente enthalten, weil die Registry sie dort nicht kennt. Die Spaltenzahl ist ein enum, kein freier Wert: kein 7-spaltiges Raster per Tippfehler.",
+  "spec": {
+    "attrs": {
+      "columns": {
+        "enum": [
+          "2",
+          "3",
+          "4"
+        ],
+        "default": "3"
+      }
+    },
+    "children": {
+      "allowed": [
+        "feature"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "ul",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "ul",
+    "attrs": {
+      "ds-feature-grid": "{attrs.columns}"
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

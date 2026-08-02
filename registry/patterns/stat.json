@@ -1,0 +1,62 @@
+{
+  "pattern": "stat",
+  "version": "1.0.0",
+  "description": "Eine Kennzahl mit Bedeutung. Die Reihenfolge im Markup ist Zahl-dann-Label, weil das die Lesereihenfolge fuer Screenreader ist; dass die Zahl optisch gross oben steht, macht CSS. Wer beides tauschen will, tauscht es im CSS, nicht im Markup.",
+  "spec": {
+    "slots": {
+      "value": {
+        "type": "text",
+        "required": true
+      },
+      "label": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "parent": [
+      "stat-row"
+    ],
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "li",
+    "constraints": [
+      {
+        "id": "stat.value.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.value",
+        "message": "Kennzahl ohne Wert ist nicht zulaessig."
+      },
+      {
+        "id": "stat.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Eine nackte Zahl ohne Label bedeutet nichts."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "li",
+    "attrs": {
+      "ds-stat": ""
+    },
+    "children": [
+      {
+        "el": "p",
+        "attrs": {
+          "ds-value": ""
+        },
+        "text": "{slots.value}"
+      },
+      {
+        "el": "p",
+        "attrs": {
+          "ds-label": ""
+        },
+        "text": "{slots.label}"
+      }
+    ]
+  }
+}

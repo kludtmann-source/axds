@@ -1,0 +1,143 @@
+/**
+ * Landingpage = Expander-Output.
+ *
+ * Die Seite ist keine Beschreibung des Design Systems, sondern ein Erzeugnis
+ * davon: specs/landing.json laeuft durch denselben validate()/expand()-Pfad wie
+ * jedes Formular, wird von denselben semantischen Tokens gestylt und vom selben
+ * A11y-Gate geprueft. Dieses Skript liefert ausschliesslich die Dokument-Shell
+ * (doctype, head, <main>) – exakt wie build-ssr.mjs und build-pen.mjs.
+ *
+ * Build-Time-Includes: Damit die gezeigten Beispiele nicht abgetippt sind und
+ * deshalb auch nicht driften koennen, ersetzt dieses Skript vor der Expansion
+ * vier Direktiven in Slot-Texten – alle vier lesen aus dem Repository bzw. der
+ * Registry, keine davon erzeugt Markup:
+ *
+ *   @spec:<datei>        die Spec-Datei als formatiertes JSON
+ *   @markup:<datei>      das Markup, das der Expander fuer diese Datei liefert
+ *   @carveout:<pattern>  der a11y-Block des Patterns aus der Registry
+ *   @count:patterns      Anzahl Patterns   |   @count:carveouts  Anzahl Carve-outs
+ *
+ * Bewusst OHNE Runtime-JS: die Landingpage benutzt kein interaktives Pattern,
+ * also wird auch kein Skript ausgeliefert. Die Seite ist der einfachste Beleg
+ * fuer die Behauptung, dass das kanonische Markup ohne JavaScript traegt.
+ */
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
+
+const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
+const tokensCss = readFileSync("dist/tokens.css", "utf8");
+const componentsCss = readFileSync("src/styles/components.css", "utf8");
+
+const TITLE = "AXDS — markup is the lingua franca";
+const DESCRIPTION =
+  "An a11y-first, AI-ready design system built as a registry plus an expander: " +
+  "validated specs in, plain semantic HTML out. Deterministic, dependency-free, gate-checked.";
+
+/* ---------- Build-Time-Includes ---------- */
+
+const countPatterns = () => String(Object.keys(registry.patterns).length);
+const countCarveOuts = () =>
+  String(Object.values(registry.patterns).filter(d => d.a11y?.native === null).length);
+
+function resolveInclude(value) {
+  if (typeof value !== "string") return value;
+
+  const spec = /^@spec:(.+)$/.exec(value);
+  if (spec) return JSON.stringify(JSON.parse(readFileSync(spec[1], "utf8")), null, 2);
+
+  const markup = /^@markup:(.+)$/.exec(value);
+  if (markup) return expand(JSON.parse(readFileSync(markup[1], "utf8")), registry);
+
+  const carve = /^@carveout:(.+)$/.exec(value);
+  if (carve) {
+    const def = registry.patterns[carve[1]];
+    if (!def) throw new Error(`@carveout: unbekanntes Pattern "${carve[1]}"`);
+    return JSON.stringify({ a11y: { native: def.a11y.native, carveOut: def.a11y.carveOut } }, null, 2);
+  }
+
+  if (value === "@count:patterns") return countPatterns();
+  if (value === "@count:carveouts") return countCarveOuts();
+
+  if (value.startsWith("@")) throw new Error(`Unbekannte Build-Time-Direktive: ${value}`);
+  return value;
+}
+
+/** Rekursiv ueber die Spec: nur Slot-Texte werden ersetzt, nie Attribute. */
+function resolveSpec(node) {
+  const out = { ...node };
+  if (node.slots) {
+    out.slots = Object.fromEntries(
+      Object.entries(node.slots).map(([k, v]) => [k, resolveInclude(v)])
+    );
+  }
+  if (Array.isArray(node.children)) out.children = node.children.map(resolveSpec);
+  return out;
+}
+
+/* ---------- Expansion ---------- */
+
+const source = JSON.parse(readFileSync("specs/landing.json", "utf8"));
+const spec = resolveSpec(source);
+
+const errors = validate(spec, registry);
+if (errors.length) {
+  console.error("Landing-Spec ungueltig – kein Rendering:");
+  for (const e of errors) console.error(`  - [${e.code}] ${e.path}: ${e.message}`);
+  process.exit(1);
+}
+
+const markup = expand(spec, registry);
+
+/* ---------- Dokument-Shell ---------- */
+
+const shellCss = `
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--ax-color-surface-page);
+  color: var(--ax-color-text-default);
+  font-size: var(--ax-font-size-body);
+  line-height: var(--ax-font-leading-normal);
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+main { display: block; }
+:focus-visible { outline-color: var(--ax-color-focus-ring); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+`.trim();
+
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(TITLE)}</title>
+<meta name="description" content="${escapeHtml(DESCRIPTION)}">
+<meta name="color-scheme" content="light">
+<style>
+${tokensCss}
+${componentsCss}
+${shellCss}
+</style>
+</head>
+<body>
+<main>
+${markup}
+</main>
+<!-- Kein Skript: die Landingpage benutzt kein interaktives Pattern. Das kanonische Markup traegt allein. -->
+</body>
+</html>
+`;
+
+mkdirSync("dist", { recursive: true });
+writeFileSync("dist/index.html", html);
+
+const kb = Math.round(Buffer.byteLength(html) / 1024);
+console.log(
+  `index.html geschrieben (${kb} KB, ${countPatterns()} Patterns in der Registry, ` +
+  `${countCarveOuts()} Carve-out, 0 Byte Runtime-JS)`
+);

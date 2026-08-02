@@ -6,7 +6,8 @@
     "attrs": {
       "name": {
         "type": "string",
-        "required": true
+        "required": true,
+        "sample": "beispiel-feld"
       },
       "inputType": {
         "enum": [

@@ -1,0 +1,306 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "hero",
+      "attrs": { "tone": "accent" },
+      "slots": {
+        "eyebrow": "AXDS · a11y-first, AI-ready design system",
+        "title": "Markup is the lingua franca.",
+        "lede": "Not a component library. A registry and an expander that turn a validated specification into plain semantic HTML — the one artifact every consumer can read, and none of them can get wrong."
+      },
+      "children": [
+        {
+          "pattern": "actions",
+          "children": [
+            { "pattern": "link", "attrs": { "href": "./studio.html", "variant": "primary" }, "slots": { "label": "Open the Studio" } },
+            { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "secondary" }, "slots": { "label": "Open the designer pen" } },
+            { "pattern": "link", "attrs": { "href": "./ssr.html", "variant": "quiet" }, "slots": { "label": "See it with JavaScript switched off" } }
+          ]
+        },
+        {
+          "pattern": "stat-row",
+          "children": [
+            { "pattern": "stat", "slots": { "value": "@count:patterns", "label": "patterns, each one pure registry data" } },
+            { "pattern": "stat", "slots": { "value": "@count:carveouts", "label": "custom element — marked and test-gated" } },
+            { "pattern": "stat", "slots": { "value": "0", "label": "runtime dependencies" } },
+            { "pattern": "stat", "slots": { "value": "3", "label": "gates that fail the build" } }
+          ]
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "plain" },
+      "slots": {
+        "eyebrow": "The thesis",
+        "title": "One artifact. Four consumers. No translation layer.",
+        "lede": "Every layer speaks the language of its consumer. What they share is the markup — and because it is plain HTML, nobody needs a bridge to it."
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "2" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "The designer reads it like an APG example",
+                "text": "No shadow DOM to pierce, no class soup to decode. Open the pen, edit the tokens, watch a real focus ring in a real browser. Structure is not up for negotiation — that is what makes the surface safe to design against."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "eye" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "The browser needs no JavaScript",
+                "text": "Native elements, wired correctly. The runtime is event delegation layered on top as progressive enhancement — switch it off and the form still submits. A statically expanded page ships as proof."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "browser" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "A backend renderer can emit it server-side",
+                "text": "The expander is dependency-free ES modules and runs identically in Node and in the browser. Same spec, same registry, byte-identical output — so server rendering and client rendering cannot disagree."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "server" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "A model can learn nothing wrong from it",
+                "text": "This is the part usually left to hope. The markup an LLM might scrape is already the correct markup, and the markup it is asked to produce is not markup at all — it emits a spec against an exported schema."
+              },
+              "children": [{ "pattern": "icon", "attrs": { "name": "model" } }]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "The pipeline",
+        "title": "Stochastic at the top. Deterministic from the second step on.",
+        "lede": "The model is allowed to be creative exactly once: when it decides what the interface should contain. Everything downstream is a function."
+      },
+      "children": [
+        {
+          "pattern": "step-flow",
+          "children": [
+            {
+              "pattern": "step",
+              "slots": { "title": "Intent", "text": "Prose from a human. The only genuinely ambiguous input in the whole chain." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "bolt" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Spec", "text": "A flat, declarative JSON object. The model writes this and never sees an expansion template." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "spec" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Validation", "text": "Contracts, governance and accessibility constraints. Failure is structured: code, JSON path, message." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Expansion", "text": "The registry supplies the templates, the expander interprets them. No heuristics, no model, no fallback." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "layers" } }]
+            },
+            {
+              "pattern": "step",
+              "slots": { "title": "Plain HTML", "text": "Native elements carrying ds-* attributes. The same string every time, on every machine." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "code" } }]
+            }
+          ]
+        },
+        {
+          "pattern": "split",
+          "children": [
+            {
+              "pattern": "code-sample",
+              "attrs": { "tone": "light" },
+              "slots": { "caption": "What a producer writes", "code": "@spec:specs/landing-demo.json" }
+            },
+            {
+              "pattern": "code-sample",
+              "attrs": { "tone": "dark" },
+              "slots": { "caption": "What the expander emits", "code": "@markup:specs/landing-demo.json" }
+            }
+          ]
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Both blocks above were generated while this page was built. The left one is a file in the repository; the right one is what the expander returned for it, verbatim. Nobody transcribed either of them, which is why they cannot drift apart."
+          }
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "sunken" },
+      "slots": {
+        "eyebrow": "Enforcement",
+        "title": "What the expander enforces — not what it recommends.",
+        "lede": "A guideline that can be skipped is a guideline that will be skipped, at 5pm, before a release. These are not skippable."
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "3" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": { "title": "Labels are not optional", "text": "A text field without a label does not produce a warning. It produces no markup at all." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "check" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Wiring nobody writes", "text": "label[for], aria-describedby joined across hint and error, aria-invalid. You cannot forget what you never type." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Semantics from data, not judgement", "text": "A danger alert gets role=alert, an info alert gets role=status. The mapping lives in the registry, so the decision is never made twice." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "layers" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Governance over children", "text": "A form does not accept loose buttons. Not by convention — the schema makes that tree structurally unrepresentable." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "lock" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Escaping, always", "text": "Slot text cannot inject markup, and a link href cannot carry a javascript: or data: scheme. That rule is registry data, not code review discipline." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Determinism, checked", "text": "Same spec plus same registry equals a byte-identical string. Committed golden files make any drift a reviewable diff." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "accent" },
+      "slots": {
+        "eyebrow": "The carve-out discipline",
+        "title": "Design systems erode at the widget nobody could build natively.",
+        "lede": "Every system eventually meets a combobox, a tree, a grid. Someone reaches for a custom element, and then someone else does, and two years later the plain-HTML promise is a memory."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "AXDS answers that question once, in data. Exactly one pattern has no native equivalent, and it says so about itself: native is null, and a carve-out record states the reason, which ARIA states the runtime manages, what happens without JavaScript, and that it uses a custom element. Every other pattern must name the native element it stands on. A test enforces both halves — so a second carve-out cannot be added quietly, only deliberately."
+          }
+        },
+        {
+          "pattern": "code-sample",
+          "attrs": { "tone": "dark" },
+          "slots": { "caption": "registry/patterns/combobox.json — the marker itself", "code": "@carveout:combobox" }
+        },
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "3" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": { "title": "Marked, not hidden", "text": "The exception is a record in the registry, visible to every consumer that reads it — including the studio, which prints an ARIA carve-out warning on the palette card." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "puzzle" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Static ARIA stays in the markup", "text": "role, aria-controls and aria-autocomplete are expanded like everything else. The runtime only owns what is genuinely dynamic: expanded state, active descendant, filtering, keyboard." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "code" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "It degrades on purpose", "text": "Without JavaScript the combobox is a labelled text field. Free text still works; only the suggestion list is gone. The fallback is written down, not discovered later." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "browser" } }]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "plain" },
+      "slots": {
+        "eyebrow": "Proof",
+        "title": "Three gates. A red one blocks the deploy.",
+        "lede": "Claims about accessibility age badly. These run on every build, including the build that published this page."
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "3" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": { "title": "Accessibility gate", "text": "axe-core over the expanded markup. Sample specs are generated from the registry contracts, so a new pattern is covered the moment it exists — no test to remember to write." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Soundness gate", "text": "Proves that schema-valid implies expands-without-error, including a mutation sweep. The exported schema cannot quietly become weaker than the expander." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "check" } }]
+            },
+            {
+              "pattern": "feature",
+              "slots": { "title": "Golden files", "text": "Byte-exact markup references, committed. Determinism across processes, machines and Node versions; intended changes arrive as a diff in review." },
+              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
+            }
+          ]
+        },
+        {
+          "pattern": "alert",
+          "attrs": { "tone": "info" },
+          "slots": {
+            "title": "This is a walking skeleton, and says so",
+            "content": "The architecture is complete; the breadth is not. Contrast checking needs real layout and is not in the gate yet, there is no migration path for a broken pattern contract, and the Figma side is deliberately out of scope. Known limits beat pleasant surprises."
+          }
+        }
+      ]
+    },
+
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "Try it",
+        "title": "Everything below is the real thing, not a screenshot.",
+        "lede": "Same registry, same expander, same runtime that produced the page you are reading."
+      },
+      "children": [
+        {
+          "pattern": "actions",
+          "children": [
+            { "pattern": "link", "attrs": { "href": "./studio.html", "variant": "primary" }, "slots": { "label": "Studio — spec and live view" } },
+            { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "secondary" }, "slots": { "label": "Pen — tokens you can edit" } },
+            { "pattern": "link", "attrs": { "href": "./ssr.html", "variant": "secondary" }, "slots": { "label": "Server-rendered, no runtime JS" } },
+            { "pattern": "link", "attrs": { "href": "./demo.html", "variant": "quiet" }, "slots": { "label": "Playground" } }
+          ]
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "This page is not a description of the design system. It is output of the design system: a specification in the repository, expanded by the same code path as every form, styled by the same semantic tokens, and checked by the same accessibility gate before it was allowed to ship."
+          }
+        }
+      ]
+    }
+  ]
+}

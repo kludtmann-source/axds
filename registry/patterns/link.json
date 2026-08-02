@@ -1,0 +1,64 @@
+{
+  "pattern": "link",
+  "version": "1.0.0",
+  "description": "Nativer Anker. Die interessante Zeile ist die href-Constraint: Das Schema laesst nur https://, In-Page-Anker und relative Pfade zu. Ein javascript:- oder data:-href ist damit nicht emittierbar – weder von einem Menschen noch von einem Modell im Constrained Decoding. XSS-Prophylaxe als Registry-Daten, nicht als Code-Review-Disziplin.",
+  "spec": {
+    "attrs": {
+      "href": {
+        "type": "string",
+        "required": true,
+        "sample": "https://example.org/docs"
+      },
+      "variant": {
+        "enum": [
+          "primary",
+          "secondary",
+          "quiet"
+        ],
+        "default": "primary"
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "a",
+    "constraints": [
+      {
+        "id": "link.href.scheme",
+        "rule": "pattern",
+        "target": "attrs.href",
+        "value": "^(https://[A-Za-z0-9.-]+(/[^\\s]*)?|#[A-Za-z0-9_-]+|\\./[^\\s]*)$",
+        "message": "href muss https://, ein In-Page-Anker (#…) oder ein relativer Pfad (./…) sein. javascript:, data: und http: sind strukturell ausgeschlossen."
+      },
+      {
+        "id": "link.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Link ohne Beschriftung ist nicht bedienbar – ein Anker braucht einen zugaenglichen Namen."
+      },
+      {
+        "id": "link.label.minlength",
+        "rule": "minLength",
+        "target": "slots.label",
+        "value": 4,
+        "message": "Linktext unter 4 Zeichen ist kein zugaenglicher Name (\"hier\", \">\" und Konsorten)."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "a",
+    "attrs": {
+      "ds-link": "{attrs.variant}",
+      "href": "{attrs.href}"
+    },
+    "text": "{slots.label}"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "pattern": "stat-row",
+  "version": "1.0.0",
+  "description": "Kennzahlen als native Liste. Auch hier ist die Listensemantik kein Zierrat: Ein Screenreader kuendigt die Anzahl an, statt vier zusammenhanglose Zahlen vorzulesen.",
+  "spec": {
+    "children": {
+      "allowed": [
+        "stat"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "ul",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "ul",
+    "attrs": {
+      "ds-stat-row": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

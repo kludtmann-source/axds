@@ -1,0 +1,64 @@
+{
+  "pattern": "feature",
+  "version": "1.0.0",
+  "description": "Einzelner Punkt im Raster: Icon, Titel, Text. Der Titel ist bewusst ein <p>, KEIN Heading – Karten in einem Raster sind gleichrangig und wuerden als h3/h4 eine Gliederungstiefe vortaeuschen, die es nicht gibt. Das Icon kommt als Kind (Pattern icon) und ist damit immer aria-hidden.",
+  "spec": {
+    "slots": {
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "text": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "parent": [
+      "feature-grid"
+    ],
+    "children": {
+      "allowed": [
+        "icon"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "li",
+    "constraints": [
+      {
+        "id": "feature.title.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.title",
+        "message": "Feature ohne Titel ist nicht zulaessig."
+      },
+      {
+        "id": "feature.text.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.text",
+        "message": "Feature ohne Text ist nicht zulaessig – ein Icon allein traegt keine Bedeutung."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "li",
+    "attrs": {
+      "ds-feature": ""
+    },
+    "children": [
+      {
+        "slot": "children"
+      },
+      {
+        "el": "p",
+        "attrs": {
+          "ds-title": ""
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "el": "p",
+        "text": "{slots.text}"
+      }
+    ]
+  }
+}

@@ -129,6 +129,26 @@ export function validatePattern(def, source = "$") {
     if (aDef.enum !== undefined && !Array.isArray(aDef.enum)) err(`spec.attrs.${name}.enum`, "`enum` muss ein Array sein.");
     if (Array.isArray(aDef.enum) && aDef.default !== undefined && !aDef.enum.includes(aDef.default)) err(`spec.attrs.${name}.default`, `Default "${aDef.default}" liegt nicht im enum.`);
     if (aDef.required !== undefined && typeof aDef.required !== "boolean") err(`spec.attrs.${name}.required`, "`required` muss boolean sein.");
+    if (aDef.sample !== undefined && typeof aDef.sample !== "string" && typeof aDef.sample !== "boolean") {
+      err(`spec.attrs.${name}.sample`, "`sample` muss ein String oder Boolean sein.");
+    }
+  }
+
+  // Pattern-Constraints brauchen ein gueltiges Beispiel IM VERTRAG. Sonst muessten
+  // Generatoren (A11y-Gate, Studio-Palette) den Wert erraten – und ein geratener
+  // Wert, der die eigene Regel verletzt, wuerde das Gate zum Absturz bringen
+  // statt eine Verletzung zu melden. Das Beispiel ist Registry-Daten, kein Testfixture.
+  for (const c of def.a11y?.constraints ?? []) {
+    if (c.rule !== "pattern") continue;
+    const [scope, key] = String(c.target ?? "").split(".");
+    if (scope !== "attrs") continue;
+    const aDef = spec.attrs?.[key];
+    if (!aDef || aDef.enum) continue;
+    if (aDef.sample === undefined) {
+      err(`spec.attrs.${key}.sample`, `Attribut traegt eine pattern-Constraint (${c.id}) und muss deshalb ein \`sample\` mitliefern – ein Beispielwert, der die eigene Regel erfuellt.`);
+    } else if (typeof aDef.sample === "string" && !new RegExp(c.value).test(aDef.sample)) {
+      err(`spec.attrs.${key}.sample`, `\`sample\` "${aDef.sample}" verletzt die eigene pattern-Constraint (${c.id}).`);
+    }
   }
 
   for (const [name, sDef] of Object.entries(spec.slots ?? {})) {
@@ -138,6 +158,18 @@ export function validatePattern(def, source = "$") {
     if (sDef.min !== undefined) {
       if (sDef.type !== "options") err(`spec.slots.${name}.min`, "`min` ist nur auf Options-Slots erlaubt.");
       else if (typeof sDef.min !== "number" || sDef.min < 0) err(`spec.slots.${name}.min`, "`min` muss eine nicht-negative Zahl sein.");
+    }
+  }
+
+  // `parent`: Governance nach OBEN. `children.allowed` sagt, was ein Pattern
+  // aufnehmen darf; erst `parent` sagt, wo ein Pattern ueberhaupt stehen darf.
+  // Ohne das waere ein <li ds-feature> als Spec-Wurzel emittierbar – ein
+  // Listenelement ohne Liste, das der A11y-Gate zu Recht ablehnt.
+  if (spec.parent !== undefined) {
+    if (!Array.isArray(spec.parent) || spec.parent.length === 0) {
+      err("spec.parent", "`parent` muss ein nicht-leeres Array von Pattern-Namen sein.");
+    } else if (spec.parent.some(p => typeof p !== "string")) {
+      err("spec.parent", "`parent` darf nur Pattern-Namen (Strings) enthalten.");
     }
   }
 

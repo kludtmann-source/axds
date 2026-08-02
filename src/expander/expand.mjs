@@ -292,9 +292,29 @@ function renderTemplate(node, ctx, ids, indent) {
   return `${pad}<${tag}${attrs}>\n${inner}\n${pad}</${tag}>`;
 }
 
+/**
+ * Einrueckung ist Pretty-Printing – ausser in preformatierten Elementen, wo
+ * Whitespace der WERT ist. Ein <pre> (oder <textarea>) darf beim Einruecken
+ * seines Elternknotens nicht veraendert werden, sonst waeren Code-Beispiele
+ * und Textarea-Inhalte je nach Verschachtelungstiefe unterschiedlich.
+ * Deterministisch: das Ergebnis haengt nur vom Markup ab, nicht vom Kontext.
+ */
+const PRE_OPEN_RE = /<(pre|textarea)\b/g;
+const PRE_CLOSE_RE = /<\/(pre|textarea)>/g;
+
 function reindent(html, indent) {
   const pad = "  ".repeat(indent);
-  return html.split("\n").map(l => pad + l).join("\n");
+  let depth = 0;
+  return html
+    .split("\n")
+    .map(line => {
+      const out = depth > 0 ? line : pad + line;
+      depth += (line.match(PRE_OPEN_RE) ?? []).length;
+      depth -= (line.match(PRE_CLOSE_RE) ?? []).length;
+      if (depth < 0) depth = 0;
+      return out;
+    })
+    .join("\n");
 }
 
 function renderNode(validated, counter) {

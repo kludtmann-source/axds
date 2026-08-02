@@ -1,0 +1,85 @@
+{
+  "pattern": "hero",
+  "version": "1.0.0",
+  "description": "Einstieg einer Seite. Die h1 ist nicht optional und nicht konfigurierbar: Ein Hero ohne Titel ist kein Warning, sondern ein ExpansionError – die Dokumentgliederung kann gar nicht erst ohne Wurzel entstehen. Der Untertitel ist ein <p>, kein herabgestuftes Heading.",
+  "spec": {
+    "attrs": {
+      "tone": {
+        "enum": [
+          "plain",
+          "accent"
+        ],
+        "default": "plain"
+      }
+    },
+    "slots": {
+      "eyebrow": {
+        "type": "text"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "lede": {
+        "type": "text"
+      }
+    },
+    "children": {
+      "allowed": [
+        "actions",
+        "split",
+        "code-sample",
+        "stat-row"
+      ]
+    }
+  },
+  "a11y": {
+    "native": "h1 + p",
+    "constraints": [
+      {
+        "id": "hero.title.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.title",
+        "message": "Hero ohne Titel ist nicht zulaessig – die h1 traegt die Dokumentgliederung."
+      },
+      {
+        "id": "hero.title.maxlength",
+        "rule": "maxLength",
+        "target": "slots.title",
+        "value": 90,
+        "message": "Hero-Titel ueber 90 Zeichen ist keine Ueberschrift mehr, sondern ein Absatz."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-hero": "{attrs.tone}"
+    },
+    "children": [
+      {
+        "if": "slots.eyebrow",
+        "el": "p",
+        "attrs": {
+          "ds-eyebrow": ""
+        },
+        "text": "{slots.eyebrow}"
+      },
+      {
+        "el": "h1",
+        "text": "{slots.title}"
+      },
+      {
+        "if": "slots.lede",
+        "el": "p",
+        "attrs": {
+          "ds-lede": ""
+        },
+        "text": "{slots.lede}"
+      },
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}
