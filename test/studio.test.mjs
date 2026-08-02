@@ -17,7 +17,10 @@ async function test(name, fn) { await fn(); passed++; console.log(`ok   ${name}`
 
 const html = readFileSync("dist/studio.html", "utf8");
 function boot() {
-  const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true });
+  // Echte URL statt about:blank: jsdom gibt localStorage nur fuer nicht-opake
+  // Origins frei (Token-Overrides persistieren dort). Jede boot()-Instanz hat
+  // ihren eigenen Speicher - Tests bleiben isoliert.
+  const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://axds.test/studio.html" });
   return dom.window.document;
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
@@ -215,6 +218,61 @@ await test("Intent: Beispiel-Laden beendet die Sitzung und hebt das Gate auf", a
   await tick();
   assert.equal(d.getElementById("btn-export-spec").disabled, false, "Gate aufgehoben");
   assert.ok(d.getElementById("verify-panel").hidden, "Verifikationspanel geschlossen");
+});
+
+/* ---- Token-Editor: sehen, editieren, lokal persistieren, DTCG-Rueckweg ---- */
+
+await test("Tokens-Tab: alle Tokens sichtbar, Semantics offen, Primitives eingeklappt", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  assert.ok(!d.getElementById("token-editor").hidden, "Editor sichtbar");
+  assert.equal(d.getElementById("ctab-tokens").getAttribute("aria-selected"), "true");
+  const rows = d.querySelectorAll(".tok-row");
+  assert.ok(rows.length >= 90, `alle Tokens gelistet (${rows.length})`);
+  const details = d.querySelectorAll("#token-groups > details");
+  assert.equal(details.length, 2);
+  assert.ok(details[0].hasAttribute("open"), "Semantics offen");
+  assert.ok(!details[1].hasAttribute("open"), "Primitives eingeklappt");
+  // Aliasse bleiben sichtbar: Semantic zeigt seine Primitive-Referenz.
+  assert.match(d.querySelector(".tok-alias").textContent, /primitive\./);
+});
+
+await test("Tokens: Edit wirkt sofort als :root-Override und landet im localStorage", async () => {
+  const d = boot(); await tick();
+  const w = d.defaultView;
+  d.getElementById("ctab-tokens").click();
+  const input = [...d.querySelectorAll(".tok-row input")].find(i => i.getAttribute("aria-label") === "primitive.color.teal.600");
+  assert.ok(input, "teal.600 editierbar");
+  input.value = "#ff0000";
+  input.dispatchEvent(new w.Event("input", { bubbles: true }));
+  const st = d.getElementById("token-overrides");
+  assert.match(st.textContent, /--ax-p-color-teal-600: #ff0000/, "Override-Styleblock aktiv");
+  assert.match(w.localStorage.getItem("axds-token-overrides"), /#ff0000/, "persistiert");
+  assert.ok(input.closest(".tok-row").hasAttribute("data-modified"));
+  assert.match(d.getElementById("token-state").textContent, /1 Token überschrieben/);
+});
+
+await test("Tokens: Zuruecksetzen leert Overrides, Storage und Markierungen", async () => {
+  const d = boot(); await tick();
+  const w = d.defaultView;
+  d.getElementById("ctab-tokens").click();
+  const input = [...d.querySelectorAll(".tok-row input")].find(i => i.getAttribute("aria-label") === "primitive.color.teal.600");
+  input.value = "#ff0000";
+  input.dispatchEvent(new w.Event("input", { bubbles: true }));
+  d.getElementById("btn-token-reset").click();
+  assert.equal(d.getElementById("token-overrides").textContent, "");
+  assert.equal(w.localStorage.getItem("axds-token-overrides"), null);
+  assert.equal(d.querySelectorAll(".tok-row[data-modified]").length, 0);
+});
+
+await test("Tokens: Tab-Wechsel zurueck zur Spec laesst den Editor sauber verschwinden", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  d.getElementById("ctab-spec").click();
+  assert.ok(d.getElementById("token-editor").hidden);
+  assert.equal(d.getElementById("ctab-spec").getAttribute("aria-selected"), "true");
+  assert.match(d.getElementById("spec-ta").value, /"pattern": "form"/, "Spec-Ansicht wiederhergestellt");
+  assert.ok(!d.getElementById("spec-ta").readOnly);
 });
 
 console.log(`\n${passed} Studio-Tests gruen.`);

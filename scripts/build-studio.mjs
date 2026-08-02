@@ -38,6 +38,7 @@ const demoParserSource = noScriptEnd(readFileSync("src/intent/demo-parser.mjs", 
 const provenanceSource = noScriptEnd(readFileSync("src/intent/provenance.mjs", "utf8").replaceAll("export ", ""));
 const readbackSource = noScriptEnd(readFileSync("src/intent/readback.mjs", "utf8").replaceAll("export ", ""));
 const repairSource = noScriptEnd(readFileSync("src/repair/repair.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
+const tokenOverridesSource = noScriptEnd(readFileSync("src/tokens/overrides.mjs", "utf8").replaceAll("export ", ""));
 const intentSource = noScriptEnd(readFileSync("src/intent/intent.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const specSchemaJson = readFileSync("dist/spec.schema.json", "utf8").replaceAll("</", "<\\/");
 /* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
@@ -209,6 +210,21 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
 #repair-details summary { cursor: pointer; color: var(--ax-color-text-muted); }
 #repair-log code { font-size: 0.9em; }
 button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- Token-Editor (Tokens · DTCG) ---- */
+#token-editor[hidden] { display: none; }
+#token-editor { block-size: 70vh; min-block-size: 24rem; overflow: auto; border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control); padding: var(--ax-space-inline-control); background: var(--ax-color-surface-page); }
+.tok-bar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-block-end: var(--ax-space-inline-control); }
+#token-groups > details { margin-block-end: var(--ax-space-inline-control); }
+#token-groups summary { cursor: pointer; font-size: var(--ax-font-size-label); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ax-color-text-muted); padding-block: 0.3rem; }
+.tok-row { display: flex; gap: 0.6rem; align-items: center; padding: 0.22rem 0.2rem; border-block-end: 1px solid var(--ax-color-border-subtle); font-size: var(--ax-font-size-label); }
+.tok-row:last-child { border-block-end: 0; }
+.tok-row[data-modified] { background: var(--ax-color-feedback-warning-bg); }
+.tok-path { flex: 1; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.tok-alias { color: var(--ax-color-text-muted); }
+.tok-row input[type="text"] { font: inherit; font-family: ui-monospace, Menlo, monospace; inline-size: 9rem; padding: 0.15rem 0.35rem; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); background: var(--ax-color-surface-raised); color: var(--ax-color-text-default); }
+.tok-row input[type="color"] { inline-size: 2.4rem; block-size: 1.6rem; padding: 0; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); background: var(--ax-color-surface-raised); cursor: pointer; }
+.tok-row input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -263,10 +279,19 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
     <div class="code-tabs" role="tablist" aria-label="Code-Ansichten">
       <button role="tab" id="ctab-spec" aria-selected="true" aria-controls="monaco-host">Spec · JSON</button>
       <button role="tab" id="ctab-markup" aria-selected="false" aria-controls="monaco-host">Markup · HTML</button>
+      <button role="tab" id="ctab-tokens" aria-selected="false" aria-controls="token-editor">Tokens · DTCG</button>
       <span id="editor-state">Editor lädt…</span>
     </div>
     <div id="monaco-host"></div>
     <textarea id="spec-ta" aria-label="Spec als JSON" spellcheck="false"></textarea>
+    <div id="token-editor" hidden>
+      <div class="tok-bar">
+        <button ds-button="secondary" type="button" id="btn-token-export">DTCG-Diff ↓</button>
+        <button ds-button="ghost" type="button" id="btn-token-reset">Zurücksetzen</button>
+        <span id="token-state" class="muted" role="status"></span>
+      </div>
+      <div id="token-groups"></div>
+    </div>
     <div style="margin-block-start:0.5rem; display:flex; gap:0.5rem; align-items:center;">
       <button ds-button="secondary" type="button" id="btn-apply-spec">Übernehmen</button>
       <span class="muted">Markup-Tab zeigt das plain-HTML, das Designer und Browser wirklich bekommen.</span>
@@ -311,6 +336,7 @@ ${provenanceSource}
 ${readbackSource}
 ${repairSource}
 ${intentSource}
+${tokenOverridesSource}
 
 /* ================= Runtime (Delegation + ds-combobox-Carve-out) ================= */
 ${runtime}
@@ -490,19 +516,30 @@ function revealPath(path) {
 }
 function selectCodeTab(which) {
   editor.view = which;
-  $("ctab-spec").setAttribute("aria-selected", String(which === "spec"));
-  $("ctab-markup").setAttribute("aria-selected", String(which === "markup"));
+  for (const t of ["spec", "markup", "tokens"]) $("ctab-" + t).setAttribute("aria-selected", String(which === t));
+  const tokensActive = which === "tokens";
+  $("token-editor").hidden = !tokensActive;
+  if (tokensActive) {
+    if (editor.monaco) $("monaco-host").removeAttribute("data-active");
+    $("spec-ta").setAttribute("data-hidden", "");
+    renderTokenEditor();
+    return;
+  }
   if (editor.monaco) {
+    $("monaco-host").setAttribute("data-active", "");
+    $("spec-ta").setAttribute("data-hidden", "");
     editor.ed.setModel(which === "spec" ? editor.model : editor.markupModel);
     editor.ed.updateOptions({ readOnly: which === "markup" });
   } else {
     const ta = $("spec-ta");
+    ta.removeAttribute("data-hidden");
     if (which === "markup") { if (editor.taStash === null) editor.taStash = ta.value; ta.value = editor.markupText; ta.readOnly = true; }
     else { if (editor.taStash !== null) ta.value = editor.taStash; editor.taStash = null; ta.readOnly = false; }
   }
 }
 $("ctab-spec").addEventListener("click", () => selectCodeTab("spec"));
 $("ctab-markup").addEventListener("click", () => selectCodeTab("markup"));
+$("ctab-tokens").addEventListener("click", () => selectCodeTab("tokens"));
 
 const MONACO_BASE = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min";
 (function bootMonaco() {
@@ -896,6 +933,120 @@ async function runIntent() {
   $("intent-input").addEventListener("keydown", e => { if (e.key === "Enter") runIntent(); });
 })();
 
+/* ---------- Token-Editor: sehen, editieren, lokal persistieren ----------
+   Wahrheit bleibt registry/tokens.json. Hier entstehen nur OVERRIDES von
+   Custom Properties: live als :root-Block nach tokens.css (gewinnt per
+   Kaskade, wirkt sofort auf Liveview UND Studio-Chrome), persistiert im
+   localStorage dieses Browsers. Der Rueckweg in die Registry ist der
+   DTCG-Diff-Export - Copy-Paste, keine zweite Wahrheit. */
+const TOKEN_LIST = collectTokenList(registry.tokens);
+const TOKEN_STORE_KEY = "axds-token-overrides";
+function tokenStoreGet() {
+  try { return JSON.parse(localStorage.getItem(TOKEN_STORE_KEY)) || {}; } catch (e) { return {}; }
+}
+function tokenStoreSet(o) {
+  try {
+    if (Object.keys(o).length) localStorage.setItem(TOKEN_STORE_KEY, JSON.stringify(o));
+    else localStorage.removeItem(TOKEN_STORE_KEY);
+  } catch (e) { /* Storage gesperrt (z. B. Private Mode) - Overrides gelten nur fuer diese Sitzung */ }
+}
+let tokenOverrides = tokenStoreGet();
+
+function applyTokenOverrides() {
+  let st = document.getElementById("token-overrides");
+  if (!st) {
+    st = document.createElement("style");
+    st.id = "token-overrides";
+    document.head.appendChild(st);
+  }
+  st.textContent = overridesToCss(tokenOverrides);
+}
+applyTokenOverrides();
+
+function tokenOverrideSuffix() {
+  if (!Object.keys(tokenOverrides).length) return "";
+  return "\\n/* Studio-Token-Overrides (aus localStorage) */\\n" + overridesToCss(tokenOverrides);
+}
+
+function updateTokenState() {
+  const n = Object.keys(tokenOverrides).length;
+  $("token-state").textContent = n
+    ? n + " Token überschrieben · gespeichert im localStorage dieses Browsers"
+    : "Build-Stand aus registry/tokens.json – Änderungen wirken sofort und bleiben lokal";
+}
+
+function tokenRow(t) {
+  const row = document.createElement("div");
+  row.className = "tok-row";
+  row.dataset.var = t.varName;
+  if (tokenOverrides[t.varName] !== undefined) row.setAttribute("data-modified", "");
+
+  const label = document.createElement("span");
+  label.className = "tok-path";
+  label.textContent = t.path.join(".");
+  if (/^\{primitive\./.test(String(t.value))) {
+    const alias = document.createElement("span");
+    alias.className = "tok-alias";
+    alias.textContent = " → " + String(t.value).slice(1, -1);
+    label.appendChild(alias);
+  }
+  row.appendChild(label);
+
+  const current = tokenOverrides[t.varName] !== undefined
+    ? tokenOverrides[t.varName]
+    : resolveTokenValue(TOKEN_LIST, t);
+  const input = document.createElement("input");
+  const isHexColor = t.type === "color" && /^#[0-9a-fA-F]{6}$/.test(String(current));
+  input.type = isHexColor ? "color" : "text";
+  input.value = String(current);
+  input.setAttribute("aria-label", t.dtcg);
+  input.addEventListener("input", () => {
+    const base = String(resolveTokenValue(TOKEN_LIST, t));
+    if (input.value === base) delete tokenOverrides[t.varName];
+    else tokenOverrides[t.varName] = input.value;
+    tokenStoreSet(tokenOverrides);
+    applyTokenOverrides();
+    row.toggleAttribute("data-modified", tokenOverrides[t.varName] !== undefined);
+    updateTokenState();
+  });
+  row.appendChild(input);
+  return row;
+}
+
+function renderTokenEditor() {
+  const host = $("token-groups");
+  host.textContent = "";
+  const groups = [
+    ["semantic", "Semantics – die Design-Fläche (einzige Konsum-Schicht)", true],
+    ["primitive", "Primitives – Rohwerte, nur von Semantics referenziert", false]
+  ];
+  for (const [layer, title, open] of groups) {
+    const det = document.createElement("details");
+    if (open) det.setAttribute("open", "");
+    const sum = document.createElement("summary");
+    sum.textContent = title;
+    det.appendChild(sum);
+    for (const t of TOKEN_LIST.filter(x => x.layer === layer)) det.appendChild(tokenRow(t));
+    host.appendChild(det);
+  }
+  updateTokenState();
+}
+
+$("btn-token-reset").addEventListener("click", () => {
+  tokenOverrides = {};
+  tokenStoreSet(tokenOverrides);
+  applyTokenOverrides();
+  renderTokenEditor();
+});
+$("btn-token-export").addEventListener("click", () => {
+  const diff = dtcgDiff(tokenOverrides, TOKEN_LIST);
+  if (!Object.keys(diff).length) {
+    $("token-state").textContent = "Kein Diff – alle Werte entsprechen dem Build-Stand.";
+    return;
+  }
+  download("tokens-diff.json", JSON.stringify(diff, null, 2), "application/json");
+});
+
 /* ---------- Toolbar + Exporte ---------- */
 $("btn-apply-spec").addEventListener("click", () => applySpecText(specTextFromEditor()));
 $("btn-new").addEventListener("click", () => {
@@ -964,7 +1115,7 @@ $("btn-export-pen").addEventListener("click", () => {
   if (validate(state.spec, registry).length) { selectCodeTab("spec"); return; }
   download("pen.html", buildPen(state.spec, registry, {
     title: "AXDS Pen – aus dem Studio",
-    tokensCss: TOKENS_CSS, componentsCss: COMPONENTS_CSS, runtimeJs: RUNTIME_JS
+    tokensCss: TOKENS_CSS + tokenOverrideSuffix(), componentsCss: COMPONENTS_CSS, runtimeJs: RUNTIME_JS
   }), "text/html");
 });
 

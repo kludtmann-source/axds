@@ -96,6 +96,7 @@ Das Studio trägt oben eine Intent-Leiste — die Umsetzung von Nielsens „inte
 - **IntelliSense-Palette:** Karten mit Vertrag, nativer Basis, erzwungenen A11y-Garantien und `ARIA-CARVE-OUT`-Warnung — komplett aus Registry-Daten.
 - **Code↔Liveview verdrahtet:** Klick auf ein Element springt zur Spec-Zeile im Editor; Expander-Fehler werden Monaco-Marker an der richtigen JSON-Zeile (eigener Serializer mit Pfad→Zeile-Map). Editor-Eingaben wirken debounced live, ohne Cursor-Springen.
 - **Harter Fail sichtbar:** Ungültige Specs rendern nicht halb — der Liveview friert auf dem letzten gültigen Stand ein, das Fehlerpanel zeigt die strukturierte Liste.
+- **Tokens · DTCG-Tab:** Alle 96 Tokens sehen und editieren — Semantics als Design-Fläche voran, Primitives eingeklappt, Aliasse sichtbar (`focus.ring → primitive.color.teal.500`). Änderungen wirken sofort als `:root`-Override auf Liveview UND Studio-Chrome und überleben im localStorage des Browsers. Die Wahrheit bleibt `registry/tokens.json`: Der **DTCG-Diff-Export** liefert genau die geänderten Pfade als Copy-Paste-JSON zurück, und der Pen-Export nimmt die aktuellen Overrides mit.
 - **Exporte:** Spec, kanonisches Markup, komplettes Designer-Pen.
 
 ## Designer-Handoff: das Pen
