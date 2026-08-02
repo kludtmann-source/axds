@@ -101,4 +101,38 @@ await test("Landing: axe-core sauber ueber der fertigen Seite", async () => {
   assert.equal(results.violations.length, 0, "axe-Violations auf der Landingpage");
 });
 
+/* ---- Intent-first-Umbau: Statement, Aside, Reveal, Deutsch ---- */
+
+await test("Landing: deutsch, Intent-first – h1 fuehrt mit dem Satz", async () => {
+  assert.equal(doc.documentElement.getAttribute("lang"), "de");
+  assert.match(doc.querySelector("main h1").textContent, /Sag, was du brauchst/);
+});
+
+await test("Landing: Statement ist XXL-<p>, kein Heading – Outline bleibt sauber", async () => {
+  const st = doc.querySelector("[ds-statement]");
+  assert.ok(st, "Statement vorhanden");
+  assert.equal(st.tagName, "P");
+  assert.equal(st.getAttribute("ds-statement"), "ultra");
+  assert.match(st.textContent, /lingua franca/);
+});
+
+await test("Landing: Aside ist role=note, KEINE geschachtelte Landmark", async () => {
+  const aside = doc.querySelector("[ds-aside]");
+  assert.ok(aside, "Aside vorhanden");
+  assert.equal(aside.getAttribute("role"), "note");
+  assert.equal(aside.tagName, "DIV");
+  assert.equal(doc.querySelectorAll("main aside").length, 0, "kein <aside>-Element in Sections");
+  assert.ok(aside.querySelector("[ds-illustration-spark]"), "emotionales Motiv im Aside");
+});
+
+await test("Landing: Scroll-Reveal doppelt bewacht, weiterhin 0 Byte JS", async () => {
+  assert.ok(html.includes("animation-timeline: view()"), "CSS-Scroll-Reveal vorhanden");
+  const revealIdx = html.indexOf("animation-timeline: view()");
+  const guardIdx = html.indexOf("@media (prefers-reduced-motion: no-preference)");
+  const supportsIdx = html.indexOf("@supports (animation-timeline: view())");
+  assert.ok(guardIdx !== -1 && guardIdx < revealIdx, "hinter prefers-reduced-motion");
+  assert.ok(supportsIdx !== -1 && supportsIdx < revealIdx, "hinter @supports");
+  assert.equal(doc.querySelectorAll("script").length, 0, "Reveal ist CSS, kein JS");
+});
+
 console.log(`\n${passed} Landing-Tests gruen.`);

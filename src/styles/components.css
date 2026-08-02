@@ -488,25 +488,25 @@ ds-combobox [role="option"][aria-selected="true"] {
    ds-fill/ds-stroke sind Attribut-Hooks wie alle anderen ds-Marker: kein
    Inline-Fill, keine Klassen – die Illustration erbt das Theming der Seite. */
 [ds-illustration] { display: block; }
-[ds-illustration] [ds-fill="tint"]    { fill: var(--ax-color-surface-tint); }
-[ds-illustration] [ds-fill="raised"]  { fill: var(--ax-color-surface-raised); }
-[ds-illustration] [ds-fill="ink"]     { fill: var(--ax-color-text-default); }
-[ds-illustration] [ds-fill="accent"]  { fill: var(--ax-color-text-accent); }
-[ds-illustration] [ds-fill="warm"]    { fill: var(--ax-color-feedback-warning-fg); }
-[ds-illustration] [ds-fill="info"]    { fill: var(--ax-color-feedback-info-fg); }
-[ds-illustration] [ds-stroke="ink"]    { stroke: var(--ax-color-text-default); }
-[ds-illustration] [ds-stroke="accent"] { stroke: var(--ax-color-text-accent); }
-[ds-illustration] [ds-stroke="soft"]   { stroke: var(--ax-color-border-accent); }
-[ds-illustration] [ds-stroke="warm"]   { stroke: var(--ax-color-feedback-warning-fg); }
-[ds-illustration] [ds-stroke="info"]   { stroke: var(--ax-color-feedback-info-fg); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="tint"]    { fill: var(--ax-color-surface-tint); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="raised"]  { fill: var(--ax-color-surface-raised); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="ink"]     { fill: var(--ax-color-text-default); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="accent"]  { fill: var(--ax-color-text-accent); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="warm"]    { fill: var(--ax-color-feedback-warning-fg); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="info"]    { fill: var(--ax-color-feedback-info-fg); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="ink"]    { stroke: var(--ax-color-text-default); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="accent"] { stroke: var(--ax-color-text-accent); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="soft"]   { stroke: var(--ax-color-border-accent); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="warm"]   { stroke: var(--ax-color-feedback-warning-fg); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="info"]   { stroke: var(--ax-color-feedback-info-fg); }
 
 /* Platzierung: rechts NEBEN Eyebrow/Headline/Lede, ohne Wrapper-Element.
    Enthaelt ein Abschnitt eine Illustration, teilt sich die Inhaltsspur in
    text | side. Kopfzeilen wandern in die Textspur, die Illustration haelt
    die Seitenspur ueber die ersten drei Zeilen; alles Uebrige (Raster, Code)
    spannt weiter die volle content-Spur – unterhalb der Illustration. */
-[ds-hero]:has(> [ds-illustration]),
-[ds-section]:has(> [ds-illustration]) {
+[ds-hero]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]),
+[ds-section]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) {
   grid-template-columns:
     [full-start] 1fr
     [content-start text-start] calc(min(var(--ax-font-measure-page), 100% - 2 * var(--ax-space-inset-region)) * 0.62)
@@ -514,14 +514,16 @@ ds-combobox [role="option"][aria-selected="true"] {
     [side-end content-end] 1fr
     [full-end];
 }
-[ds-hero]:has(> [ds-illustration]) > [ds-eyebrow],
-[ds-hero]:has(> [ds-illustration]) > h1,
-[ds-hero]:has(> [ds-illustration]) > [ds-lede],
-[ds-section]:has(> [ds-illustration]) > [ds-eyebrow],
-[ds-section]:has(> [ds-illustration]) > h2,
-[ds-section]:has(> [ds-illustration]) > [ds-lede] { grid-column: text; }
+[ds-hero]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > [ds-eyebrow],
+[ds-hero]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > h1,
+[ds-hero]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > [ds-lede],
+[ds-section]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > [ds-eyebrow],
+[ds-section]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > h2,
+[ds-section]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) > [ds-lede] { grid-column: text; }
 [ds-hero] > [ds-illustration],
-[ds-section] > [ds-illustration] {
+[ds-hero] > [ds-illustration-spark],
+[ds-section] > [ds-illustration],
+[ds-section] > [ds-illustration-spark] {
   grid-column: side;
   grid-row: 1 / span 3;
   justify-self: end;
@@ -530,8 +532,8 @@ ds-combobox [role="option"][aria-selected="true"] {
   margin-block-start: 0;
 }
 @media (max-width: 64rem) {
-  [ds-hero]:has(> [ds-illustration]),
-  [ds-section]:has(> [ds-illustration]) {
+  [ds-hero]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]),
+  [ds-section]:has(> [ds-illustration], > [ds-illustration-spark], > [ds-aside]) {
     grid-template-columns:
       [full-start] 1fr
       [content-start text-start] min(var(--ax-font-measure-page), calc(100% - 2 * var(--ax-space-inset-region)))
@@ -539,12 +541,109 @@ ds-combobox [role="option"][aria-selected="true"] {
       [full-end];
   }
   [ds-hero] > [ds-illustration],
-  [ds-section] > [ds-illustration] {
+  [ds-hero] > [ds-illustration-spark],
+  [ds-section] > [ds-illustration],
+  [ds-section] > [ds-illustration-spark] {
     grid-column: content;
     grid-row: auto;
     justify-self: center;
     align-self: start;
     inline-size: clamp(12rem, 55vw, 16rem);
+    margin-block-start: var(--ax-space-stack-control);
+  }
+}
+
+/* ============================================================
+   INTENT-FIRST-ERZAEHLUNG: Statement, warme Fläche, Aside-Achse
+   ============================================================ */
+
+/* ---- Clay-Hooks für Illustrationen ---- */
+:is([ds-illustration], [ds-illustration-spark]) [ds-fill="clay"]   { fill: var(--ax-color-text-warm); }
+:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="clay"] { stroke: var(--ax-color-text-warm); }
+
+/* ---- Statement: XXL-Aussage, kein Heading ---- */
+[ds-statement] {
+  margin: 0;
+  font-weight: 800;
+  line-height: var(--ax-font-leading-tight);
+  letter-spacing: -0.025em;
+  max-inline-size: 16ch;
+}
+[ds-statement="mega"]  { font-size: clamp(2.25rem, 7vw, var(--ax-font-size-mega)); }
+[ds-statement="ultra"] { font-size: clamp(2.75rem, 9vw, var(--ax-font-size-ultra)); }
+
+/* ---- Warme Fläche: spiegelbildlich zum accent-Block ---- */
+[ds-hero="warm"],
+[ds-section="warm"] {
+  background: var(--ax-color-surface-warm);
+  color: var(--ax-color-text-onwarm);
+}
+[ds-hero="warm"] [ds-eyebrow],
+[ds-section="warm"] [ds-eyebrow] { color: var(--ax-color-border-warm); }
+[ds-hero="warm"] [ds-lede],
+[ds-section="warm"] [ds-lede],
+[ds-section="warm"] [ds-prose] { color: var(--ax-color-border-warm); }
+[ds-hero="warm"] [ds-icon],
+[ds-section="warm"] [ds-icon] { color: var(--ax-color-border-warm); }
+[ds-hero="warm"] [ds-stat] > [ds-label],
+[ds-section="warm"] [ds-stat] > [ds-label] { color: var(--ax-color-border-warm); }
+[ds-section="warm"] [ds-feature] > p:not([ds-title]),
+[ds-section="warm"] [ds-step] > p:not([ds-title]) { color: var(--ax-color-border-warm); }
+[ds-section="warm"] [ds-step] > [ds-title]::before { color: var(--ax-color-border-warm); }
+[ds-section="warm"] [ds-code-sample] > figcaption,
+[ds-hero="warm"] [ds-code-sample] > figcaption { color: var(--ax-color-border-warm); }
+[ds-hero="warm"] [ds-link="secondary"],
+[ds-section="warm"] [ds-link="secondary"] {
+  color: var(--ax-color-text-onwarm);
+  border-color: var(--ax-color-text-onwarm);
+}
+[ds-hero="warm"] [ds-link="quiet"],
+[ds-section="warm"] [ds-link="quiet"] { color: var(--ax-color-text-onwarm); }
+[ds-hero="warm"] [ds-link]:focus-visible,
+[ds-section="warm"] [ds-link]:focus-visible { outline-color: var(--ax-color-text-onwarm); }
+
+/* ---- Aside: Seitenkasten an der Text-Achse ---- */
+[ds-aside] {
+  background: var(--ax-color-surface-raised);
+  border: 1px solid var(--ax-color-border-subtle);
+  border-inline-start: 3px solid var(--ax-color-border-accent);
+  border-radius: var(--ax-radius-region);
+  padding: var(--ax-space-inset-control);
+  display: grid;
+  gap: var(--ax-space-inline-control);
+}
+[ds-aside] > [ds-title] {
+  margin: 0;
+  font-size: var(--ax-font-size-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-color-text-muted);
+}
+[ds-aside] [ds-prose] {
+  font-size: var(--ax-font-size-label);
+  color: var(--ax-color-text-muted);
+  max-inline-size: none;
+}
+[ds-aside] :is([ds-illustration], [ds-illustration-spark]) {
+  inline-size: min(13rem, 100%);
+  justify-self: center;
+}
+
+/* Die starke Achse: mit Aside fliesst ALLER Abschnitts-Inhalt in der
+   Textspur, der Kasten haelt die Seitenspur - Text schlaegt Raster. */
+[ds-section]:has(> [ds-aside]) > :not([ds-aside]) { grid-column: text; }
+[ds-section] > [ds-aside] {
+  grid-column: side;
+  grid-row: 2 / span 8;
+  align-self: start;
+  margin-block-start: var(--ax-space-gap-flow);
+}
+@media (max-width: 64rem) {
+  [ds-section]:has(> [ds-aside]) > :not([ds-aside]) { grid-column: content; }
+  [ds-section] > [ds-aside] {
+    grid-column: content;
+    grid-row: auto;
     margin-block-start: var(--ax-space-stack-control);
   }
 }

@@ -9,7 +9,8 @@
           "plain",
           "tint",
           "sunken",
-          "accent"
+          "accent",
+          "warm"
         ],
         "default": "plain"
       }
@@ -37,7 +38,10 @@
         "stat-row",
         "actions",
         "alert",
-        "form"
+        "form",
+        "statement",
+        "aside",
+        "illustration-spark"
       ]
     }
   },

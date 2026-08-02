@@ -1,0 +1,47 @@
+{
+  "pattern": "aside",
+  "version": "1.0.0",
+  "description": "Seitenkasten neben der Text-Achse eines Abschnitts: Illustration plus kurzer Kontext. Rendert bewusst als <div role=\"note\">, NICHT als <aside>-Element: Ein <aside> ist eine Complementary-Landmark, und geschachtelte Landmarks in jeder section wuerden das axe-Gate (best practice: Landmark-Struktur) reissen und Screenreader-Navigation vermuellen. role=\"note\" sagt genau das Richtige - ergaenzende Bemerkung - ohne Landmark-Gewicht.",
+  "spec": {
+    "slots": {
+      "title": {
+        "type": "text"
+      }
+    },
+    "parent": [
+      "section"
+    ],
+    "children": {
+      "allowed": [
+        "illustration",
+        "illustration-spark",
+        "prose"
+      ],
+      "min": 1
+    }
+  },
+  "a11y": {
+    "native": "div[role=note] (ergaenzende Bemerkung ohne Landmark-Gewicht)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-aside": "",
+      "role": "note"
+    },
+    "children": [
+      {
+        "if": "slots.title",
+        "el": "p",
+        "attrs": {
+          "ds-title": ""
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

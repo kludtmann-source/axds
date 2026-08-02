@@ -1,20 +1,36 @@
 {
   "pattern": "stack",
-  "attrs": { "gap": "section" },
+  "attrs": {
+    "gap": "section"
+  },
   "children": [
     {
       "pattern": "alert",
-      "attrs": { "tone": "danger" },
-      "slots": { "title": "Frist beachten", "content": "Die Meldung muss binnen 7 Tagen erfolgen." }
+      "attrs": {
+        "tone": "danger"
+      },
+      "slots": {
+        "title": "Frist beachten",
+        "content": "Die Meldung muss binnen 7 Tagen erfolgen."
+      }
     },
     {
       "pattern": "form",
-      "attrs": { "name": "kitchen-sink" },
-      "slots": { "title": "Alle Patterns, alle Zweige", "submitLabel": "Absenden" },
+      "attrs": {
+        "name": "kitchen-sink"
+      },
+      "slots": {
+        "title": "Alle Patterns, alle Zweige",
+        "submitLabel": "Absenden"
+      },
       "children": [
         {
           "pattern": "text-field",
-          "attrs": { "name": "email", "inputType": "email", "required": true },
+          "attrs": {
+            "name": "email",
+            "inputType": "email",
+            "required": true
+          },
           "slots": {
             "label": "E-Mail-Adresse",
             "description": "Dienstliche Adresse verwenden.",
@@ -23,50 +39,88 @@
         },
         {
           "pattern": "text-field",
-          "attrs": { "name": "iban" },
-          "slots": { "label": "IBAN" }
+          "attrs": {
+            "name": "iban"
+          },
+          "slots": {
+            "label": "IBAN"
+          }
         },
         {
           "pattern": "select",
-          "attrs": { "name": "schadensart", "required": true },
+          "attrs": {
+            "name": "schadensart",
+            "required": true
+          },
           "slots": {
             "label": "Schadensart",
             "description": "Bitte die zutreffende Kategorie wählen.",
             "options": [
-              { "value": "glas", "label": "Glasbruch" },
-              { "value": "wasser", "label": "Leitungswasser" },
-              { "value": "sturm", "label": "Sturm/Hagel" }
+              {
+                "value": "glas",
+                "label": "Glasbruch"
+              },
+              {
+                "value": "wasser",
+                "label": "Leitungswasser"
+              },
+              {
+                "value": "sturm",
+                "label": "Sturm/Hagel"
+              }
             ]
           }
         },
         {
           "pattern": "radio-group",
-          "attrs": { "name": "kontaktweg", "required": true },
+          "attrs": {
+            "name": "kontaktweg",
+            "required": true
+          },
           "slots": {
             "label": "Bevorzugter Kontaktweg",
             "error": "Bitte einen Kontaktweg wählen.",
             "options": [
-              { "value": "email", "label": "E-Mail" },
-              { "value": "telefon", "label": "Telefon" }
+              {
+                "value": "email",
+                "label": "E-Mail"
+              },
+              {
+                "value": "telefon",
+                "label": "Telefon"
+              }
             ]
           }
         },
         {
           "pattern": "combobox",
-          "attrs": { "name": "schadenort" },
+          "attrs": {
+            "name": "schadenort"
+          },
           "slots": {
             "label": "Schadenort",
             "description": "Ort eintippen oder aus der Liste wählen.",
             "options": [
-              { "value": "berlin", "label": "Berlin" },
-              { "value": "hamburg", "label": "Hamburg" },
-              { "value": "muenchen", "label": "München" }
+              {
+                "value": "berlin",
+                "label": "Berlin"
+              },
+              {
+                "value": "hamburg",
+                "label": "Hamburg"
+              },
+              {
+                "value": "muenchen",
+                "label": "München"
+              }
             ]
           }
         },
         {
           "pattern": "textarea",
-          "attrs": { "name": "hergang" },
+          "attrs": {
+            "name": "hergang"
+          },
           "slots": {
             "label": "Schilderung des Hergangs",
             "description": "Was ist passiert? Stichpunkte genügen."
@@ -74,15 +128,23 @@
         },
         {
           "pattern": "checkbox",
-          "attrs": { "name": "agb", "required": true, "checked": false },
-          "slots": { "label": "Ich akzeptiere die Bedingungen." }
+          "attrs": {
+            "name": "agb",
+            "required": true,
+            "checked": false
+          },
+          "slots": {
+            "label": "Ich akzeptiere die Bedingungen."
+          }
         },
         {
           "pattern": "stack",
           "children": [
             {
               "pattern": "alert",
-              "slots": { "content": "Ihre Angaben werden verschlüsselt übertragen. <script> bleibt Text." }
+              "slots": {
+                "content": "Ihre Angaben werden verschlüsselt übertragen. <script> bleibt Text."
+              }
             }
           ]
         }
@@ -90,15 +152,22 @@
     },
     {
       "pattern": "button",
-      "attrs": { "variant": "ghost", "type": "button" },
-      "slots": { "label": "Abbrechen" }
+      "attrs": {
+        "variant": "ghost",
+        "type": "button"
+      },
+      "slots": {
+        "label": "Abbrechen"
+      }
     },
     {
       "pattern": "page",
       "children": [
         {
           "pattern": "hero",
-          "attrs": { "tone": "accent" },
+          "attrs": {
+            "tone": "accent"
+          },
           "slots": {
             "eyebrow": "Kitchen-Sink",
             "title": "Inhalts-Patterns, alle Zweige",
@@ -108,39 +177,109 @@
             {
               "pattern": "actions",
               "children": [
-                { "pattern": "link", "attrs": { "href": "https://example.org/docs", "variant": "primary" }, "slots": { "label": "Absolute URL" } },
-                { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "secondary" }, "slots": { "label": "Relativer Pfad" } },
-                { "pattern": "link", "attrs": { "href": "#anker", "variant": "quiet" }, "slots": { "label": "In-Page-Anker" } }
+                {
+                  "pattern": "link",
+                  "attrs": {
+                    "href": "https://example.org/docs",
+                    "variant": "primary"
+                  },
+                  "slots": {
+                    "label": "Absolute URL"
+                  }
+                },
+                {
+                  "pattern": "link",
+                  "attrs": {
+                    "href": "./pen.html",
+                    "variant": "secondary"
+                  },
+                  "slots": {
+                    "label": "Relativer Pfad"
+                  }
+                },
+                {
+                  "pattern": "link",
+                  "attrs": {
+                    "href": "#anker",
+                    "variant": "quiet"
+                  },
+                  "slots": {
+                    "label": "In-Page-Anker"
+                  }
+                }
               ]
             },
             {
               "pattern": "stat-row",
               "children": [
-                { "pattern": "stat", "slots": { "value": "25", "label": "Patterns" } },
-                { "pattern": "stat", "slots": { "value": "1", "label": "Carve-out" } }
+                {
+                  "pattern": "stat",
+                  "slots": {
+                    "value": "25",
+                    "label": "Patterns"
+                  }
+                },
+                {
+                  "pattern": "stat",
+                  "slots": {
+                    "value": "1",
+                    "label": "Carve-out"
+                  }
+                }
               ]
             }
           ]
         },
         {
           "pattern": "section",
-          "attrs": { "tone": "tint" },
-          "slots": { "eyebrow": "Abschnitt", "title": "Alle Inhalts-Zweige", "lede": "Mit Eyebrow und Lede – beide optional." },
+          "attrs": {
+            "tone": "tint"
+          },
+          "slots": {
+            "eyebrow": "Abschnitt",
+            "title": "Alle Inhalts-Zweige",
+            "lede": "Mit Eyebrow und Lede – beide optional."
+          },
           "children": [
-            { "pattern": "illustration", "attrs": { "name": "happy-duo" } },
-            { "pattern": "prose", "slots": { "text": "Fliesstext mit Sonderzeichen: <script> & \"Anführung\" bleiben Text." } },
+            {
+              "pattern": "illustration",
+              "attrs": {
+                "name": "happy-duo"
+              }
+            },
+            {
+              "pattern": "prose",
+              "slots": {
+                "text": "Fliesstext mit Sonderzeichen: <script> & \"Anführung\" bleiben Text."
+              }
+            },
             {
               "pattern": "feature-grid",
-              "attrs": { "columns": "2" },
+              "attrs": {
+                "columns": "2"
+              },
               "children": [
                 {
                   "pattern": "feature",
-                  "slots": { "title": "Mit Icon", "text": "Das Icon ist ein Kind-Pattern und immer aria-hidden." },
-                  "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+                  "slots": {
+                    "title": "Mit Icon",
+                    "text": "Das Icon ist ein Kind-Pattern und immer aria-hidden."
+                  },
+                  "children": [
+                    {
+                      "pattern": "icon",
+                      "attrs": {
+                        "name": "shield"
+                      }
+                    }
+                  ]
                 },
                 {
                   "pattern": "feature",
-                  "slots": { "title": "Ohne Icon", "text": "Der Icon-Slot ist optional – das Raster bleibt ausgerichtet." }
+                  "slots": {
+                    "title": "Ohne Icon",
+                    "text": "Der Icon-Slot ist optional – das Raster bleibt ausgerichtet."
+                  }
                 }
               ]
             },
@@ -149,18 +288,99 @@
               "children": [
                 {
                   "pattern": "step",
-                  "slots": { "title": "Erster Schritt", "text": "Die Nummer kommt aus dem CSS-Counter." },
-                  "children": [{ "pattern": "icon", "attrs": { "name": "bolt" } }]
+                  "slots": {
+                    "title": "Erster Schritt",
+                    "text": "Die Nummer kommt aus dem CSS-Counter."
+                  },
+                  "children": [
+                    {
+                      "pattern": "icon",
+                      "attrs": {
+                        "name": "bolt"
+                      }
+                    }
+                  ]
                 },
-                { "pattern": "step", "slots": { "title": "Zweiter Schritt", "text": "Auch ohne Icon." } }
+                {
+                  "pattern": "step",
+                  "slots": {
+                    "title": "Zweiter Schritt",
+                    "text": "Auch ohne Icon."
+                  }
+                }
               ]
             },
             {
               "pattern": "split",
               "children": [
-                { "pattern": "code-sample", "attrs": { "tone": "light" }, "slots": { "caption": "Mit Caption", "code": "{\n  \"pattern\": \"button\"\n}" } },
-                { "pattern": "code-sample", "attrs": { "tone": "dark" }, "slots": { "code": "<button ds-button=\"primary\">OK</button>" } }
+                {
+                  "pattern": "code-sample",
+                  "attrs": {
+                    "tone": "light"
+                  },
+                  "slots": {
+                    "caption": "Mit Caption",
+                    "code": "{\n  \"pattern\": \"button\"\n}"
+                  }
+                },
+                {
+                  "pattern": "code-sample",
+                  "attrs": {
+                    "tone": "dark"
+                  },
+                  "slots": {
+                    "code": "<button ds-button=\"primary\">OK</button>"
+                  }
+                }
               ]
+            },
+            {
+              "pattern": "statement",
+              "attrs": {
+                "size": "mega"
+              },
+              "slots": {
+                "text": "Markup ist die lingua franca."
+              }
+            },
+            {
+              "pattern": "aside",
+              "slots": {
+                "title": "Randnotiz"
+              },
+              "children": [
+                {
+                  "pattern": "illustration-spark"
+                },
+                {
+                  "pattern": "prose",
+                  "slots": {
+                    "text": "Seitenkasten mit Motiv – role=note, keine Landmark."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "pattern": "section",
+          "attrs": {
+            "tone": "warm"
+          },
+          "slots": {
+            "eyebrow": "Warm",
+            "title": "Warme Fläche",
+            "lede": "XXL auf Clay – Kontrastpaare gated."
+          },
+          "children": [
+            {
+              "pattern": "statement",
+              "attrs": {
+                "size": "ultra"
+              },
+              "slots": {
+                "text": "Sag, was du brauchst."
+              }
             }
           ]
         }

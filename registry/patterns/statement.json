@@ -1,0 +1,54 @@
+{
+  "pattern": "statement",
+  "version": "1.0.0",
+  "description": "XXL-Aussage als <p ds-statement> - bewusst KEIN Heading: Die Groesse traegt die Emotion, nicht die Gliederung. Ein Statement als h-Element wuerde die Dokument-Outline verbiegen (Ebenenspruenge, doppelte Wertigkeit neben der section-h2); als <p> bleibt die Outline-Invariante der Landing (genau eine h1, keine Spruenge) unantastbar. Die maxLength-Constraint ist Typografie-Governance: Ein Statement ueber 140 Zeichen ist ein Absatz, kein Statement.",
+  "spec": {
+    "attrs": {
+      "size": {
+        "enum": [
+          "mega",
+          "ultra"
+        ],
+        "default": "mega"
+      }
+    },
+    "slots": {
+      "text": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "parent": [
+      "hero",
+      "section"
+    ],
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "p (grosse Aussage, kein Heading - die Outline bleibt sauber)",
+    "constraints": [
+      {
+        "id": "statement.text.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.text",
+        "message": "Leeres Statement ist nicht zulaessig."
+      },
+      {
+        "id": "statement.text.maxlength",
+        "rule": "maxLength",
+        "target": "slots.text",
+        "value": 140,
+        "message": "Ueber 140 Zeichen ist es ein Absatz (prose), kein Statement - XXL-Typografie braucht kurze Aussagen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "p",
+    "attrs": {
+      "ds-statement": "{attrs.size}"
+    },
+    "text": "{slots.text}"
+  }
+}

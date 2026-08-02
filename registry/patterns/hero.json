@@ -7,7 +7,8 @@
       "tone": {
         "enum": [
           "plain",
-          "accent"
+          "accent",
+          "warm"
         ],
         "default": "plain"
       }
@@ -30,7 +31,9 @@
         "actions",
         "split",
         "code-sample",
-        "stat-row"
+        "stat-row",
+        "statement",
+        "illustration-spark"
       ]
     }
   },

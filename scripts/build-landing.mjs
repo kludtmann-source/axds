@@ -28,10 +28,10 @@ const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
 const componentsCss = readFileSync("src/styles/components.css", "utf8");
 
-const TITLE = "AXDS — markup is the lingua franca";
+const TITLE = "AXDS — Sag, was du brauchst.";
 const DESCRIPTION =
-  "An a11y-first, AI-ready design system built as a registry plus an expander: " +
-  "validated specs in, plain semantic HTML out. Deterministic, dependency-free, gate-checked.";
+  "A11y-first, AI-ready: Aus einem Satz wird eine geprüfte Spezifikation, daraus " +
+  "deterministisch barrierefreies HTML. Registry + Expander, fünf Gates, null Runtime-JS.";
 
 /* ---------- Build-Time-Includes ---------- */
 
@@ -108,10 +108,33 @@ main { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Scroll-Reveal: CSS-only (animation-timeline), 0 Byte JS. Doppelt bewacht:
+   prefers-reduced-motion respektiert Vestibular-Beduerfnisse, @supports laesst
+   Browser ohne Scroll-Timelines die Seite einfach ruhig stehen. Landing-only -
+   Studio, Pen und SSR bleiben unanimiert. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes ax-reveal {
+      from { opacity: 0; transform: translateY(1.25rem); }
+      to   { opacity: 1; transform: none; }
+    }
+    [ds-section] > * {
+      animation: ax-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+/* Druck und andere nicht-scrollende Kontexte: Timelines stehen dort auf 0 % -
+   ohne diesen Reset waere die gedruckte Seite leer. */
+@media print {
+  [ds-section] > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
 `.trim();
 
 const html = `<!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
