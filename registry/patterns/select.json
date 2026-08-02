@@ -1,0 +1,131 @@
+{
+  "pattern": "select",
+  "version": "1.0.0",
+  "description": "Auswahlfeld mit nativem <select>. Optionen sind Daten (options-Slot), keine Kind-Patterns – das LLM liefert value/label-Paare, das Markup entsteht per forEach deterministisch.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "description": {
+        "type": "text"
+      },
+      "error": {
+        "type": "text"
+      },
+      "options": {
+        "type": "options",
+        "required": true,
+        "min": 1
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "select",
+    "constraints": [
+      {
+        "id": "select.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Auswahlfeld ohne sichtbares Label ist nicht zulaessig."
+      },
+      {
+        "id": "select.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-select": "",
+      "invalid": {
+        "if": "slots.error"
+      }
+    },
+    "children": [
+      {
+        "el": "label",
+        "attrs": {
+          "for": "@id:input"
+        },
+        "text": "{slots.label}"
+      },
+      {
+        "if": "slots.description",
+        "el": "p",
+        "attrs": {
+          "ds-hint": "",
+          "id": "@id:desc"
+        },
+        "text": "{slots.description}"
+      },
+      {
+        "el": "select",
+        "attrs": {
+          "id": "@id:input",
+          "name": "{attrs.name}",
+          "required": {
+            "if": "attrs.required"
+          },
+          "aria-invalid": {
+            "value": "true",
+            "if": "slots.error"
+          },
+          "aria-describedby": {
+            "joinIds": [
+              {
+                "key": "desc",
+                "if": "slots.description"
+              },
+              {
+                "key": "err",
+                "if": "slots.error"
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "forEach": "slots.options",
+            "children": [
+              {
+                "el": "option",
+                "attrs": {
+                  "value": "{item.value}"
+                },
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "if": "slots.error",
+        "el": "p",
+        "attrs": {
+          "ds-error": "",
+          "id": "@id:err"
+        },
+        "text": "{slots.error}"
+      }
+    ]
+  }
+}

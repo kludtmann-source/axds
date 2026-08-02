@@ -1,0 +1,66 @@
+<div ds-stack="section">
+  <div ds-alert="danger" role="alert">
+    <p ds-title>Frist beachten</p>
+    <p>Die Meldung muss binnen 7 Tagen erfolgen.</p>
+  </div>
+  <form ds-form name="kitchen-sink" aria-labelledby="ds-form-3-title">
+    <h2 id="ds-form-3-title">Alle Patterns, alle Zweige</h2>
+    <div ds-text-field invalid>
+      <label for="ds-text-field-4-input">E-Mail-Adresse</label>
+      <p ds-hint id="ds-text-field-4-desc">Dienstliche Adresse verwenden.</p>
+      <input id="ds-text-field-4-input" name="email" type="email" required aria-invalid="true" aria-describedby="ds-text-field-4-desc ds-text-field-4-err">
+      <p ds-error id="ds-text-field-4-err">Bitte eine gültige Adresse angeben.</p>
+    </div>
+    <div ds-text-field>
+      <label for="ds-text-field-5-input">IBAN</label>
+      <input id="ds-text-field-5-input" name="iban" type="text">
+    </div>
+    <div ds-select>
+      <label for="ds-select-6-input">Schadensart</label>
+      <p ds-hint id="ds-select-6-desc">Bitte die zutreffende Kategorie wählen.</p>
+      <select id="ds-select-6-input" name="schadensart" required aria-describedby="ds-select-6-desc">
+        <option value="glas">Glasbruch</option>
+        <option value="wasser">Leitungswasser</option>
+        <option value="sturm">Sturm/Hagel</option>
+      </select>
+    </div>
+    <fieldset ds-radio-group invalid aria-describedby="ds-radio-group-7-err">
+      <legend>Bevorzugter Kontaktweg</legend>
+      <div ds-option>
+        <input id="ds-radio-group-7-opt-0" type="radio" name="kontaktweg" value="email" required>
+        <label for="ds-radio-group-7-opt-0">E-Mail</label>
+      </div>
+      <div ds-option>
+        <input id="ds-radio-group-7-opt-1" type="radio" name="kontaktweg" value="telefon" required>
+        <label for="ds-radio-group-7-opt-1">Telefon</label>
+      </div>
+      <p ds-error id="ds-radio-group-7-err">Bitte einen Kontaktweg wählen.</p>
+    </fieldset>
+    <ds-combobox>
+      <label for="ds-combobox-8-input">Schadenort</label>
+      <p ds-hint id="ds-combobox-8-desc">Ort eintippen oder aus der Liste wählen.</p>
+      <input id="ds-combobox-8-input" name="schadenort" type="text" role="combobox" aria-expanded="false" aria-controls="ds-combobox-8-list" aria-autocomplete="list" autocomplete="off" aria-describedby="ds-combobox-8-desc">
+      <ul id="ds-combobox-8-list" role="listbox" hidden aria-label="Schadenort">
+        <li id="ds-combobox-8-opt-0" role="option" data-value="berlin">Berlin</li>
+        <li id="ds-combobox-8-opt-1" role="option" data-value="hamburg">Hamburg</li>
+        <li id="ds-combobox-8-opt-2" role="option" data-value="muenchen">München</li>
+      </ul>
+    </ds-combobox>
+    <div ds-textarea>
+      <label for="ds-textarea-9-input">Schilderung des Hergangs</label>
+      <p ds-hint id="ds-textarea-9-desc">Was ist passiert? Stichpunkte genügen.</p>
+      <textarea id="ds-textarea-9-input" name="hergang" aria-describedby="ds-textarea-9-desc"></textarea>
+    </div>
+    <div ds-checkbox>
+      <input id="ds-checkbox-10-input" type="checkbox" name="agb" required>
+      <label for="ds-checkbox-10-input">Ich akzeptiere die Bedingungen.</label>
+    </div>
+    <div ds-stack="control">
+      <div ds-alert="info" role="status">
+        <p>Ihre Angaben werden verschlüsselt übertragen. &lt;script&gt; bleibt Text.</p>
+      </div>
+    </div>
+    <button ds-button="primary" type="submit">Absenden</button>
+  </form>
+  <button ds-button="ghost" type="button">Abbrechen</button>
+</div>

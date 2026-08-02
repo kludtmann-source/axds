@@ -1,0 +1,30 @@
+# Abhaengigkeiten (nur devDependencies fuer die Gates – npm install stellt sie her)
+node_modules/
+
+# Secrets: NIE eingecheckt. Vorlage ist .env.example.
+.env
+.env.*
+!.env.example
+
+# Build-Artefakte: vollstaendig aus Registry + Specs reproduzierbar (npm run build).
+# Einzige eingecheckte Markup-Referenz ist test/golden/ – dort ist der Diff die
+# Aenderungskontrolle, hier waere er nur Rauschen im Review.
+dist/
+
+# Falls die Artefakte veroeffentlicht werden sollen (GitHub Pages o. ae.):
+# nicht diese Regel loeschen, sondern im Deploy-Workflow bauen und dist/ als
+# Pages-Artefakt hochladen – der Build ist deterministisch, das Repo bleibt
+# frei von generiertem Zeug.
+
+# Aufraeum-Ablage der Cowork-Bruecke (kann geloescht werden)
+_to_delete/
+
+# Betriebssystem / Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Logs
+npm-debug.log*
+*.log

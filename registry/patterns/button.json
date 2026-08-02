@@ -1,0 +1,60 @@
+{
+  "pattern": "button",
+  "version": "1.0.0",
+  "description": "Ausloesende Aktion als natives <button ds-button>. Kein Wrapper-Element, keine Klassen – das ds-Attribut traegt Variante und Styling-Hook.",
+  "spec": {
+    "attrs": {
+      "variant": {
+        "enum": [
+          "primary",
+          "secondary",
+          "ghost"
+        ],
+        "default": "secondary"
+      },
+      "type": {
+        "enum": [
+          "button",
+          "submit",
+          "reset"
+        ],
+        "default": "button"
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "button",
+    "constraints": [
+      {
+        "id": "button.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Button braucht sichtbaren, nicht-leeren Text. Icon-only ist in diesem Pattern nicht zulaessig."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "button",
+    "attrs": {
+      "ds-button": "{attrs.variant}",
+      "type": "{attrs.type}",
+      "disabled": {
+        "if": "attrs.disabled"
+      }
+    },
+    "text": "{slots.label}"
+  }
+}

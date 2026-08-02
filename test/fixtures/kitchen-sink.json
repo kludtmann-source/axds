@@ -1,0 +1,97 @@
+{
+  "pattern": "stack",
+  "attrs": { "gap": "section" },
+  "children": [
+    {
+      "pattern": "alert",
+      "attrs": { "tone": "danger" },
+      "slots": { "title": "Frist beachten", "content": "Die Meldung muss binnen 7 Tagen erfolgen." }
+    },
+    {
+      "pattern": "form",
+      "attrs": { "name": "kitchen-sink" },
+      "slots": { "title": "Alle Patterns, alle Zweige", "submitLabel": "Absenden" },
+      "children": [
+        {
+          "pattern": "text-field",
+          "attrs": { "name": "email", "inputType": "email", "required": true },
+          "slots": {
+            "label": "E-Mail-Adresse",
+            "description": "Dienstliche Adresse verwenden.",
+            "error": "Bitte eine gültige Adresse angeben."
+          }
+        },
+        {
+          "pattern": "text-field",
+          "attrs": { "name": "iban" },
+          "slots": { "label": "IBAN" }
+        },
+        {
+          "pattern": "select",
+          "attrs": { "name": "schadensart", "required": true },
+          "slots": {
+            "label": "Schadensart",
+            "description": "Bitte die zutreffende Kategorie wählen.",
+            "options": [
+              { "value": "glas", "label": "Glasbruch" },
+              { "value": "wasser", "label": "Leitungswasser" },
+              { "value": "sturm", "label": "Sturm/Hagel" }
+            ]
+          }
+        },
+        {
+          "pattern": "radio-group",
+          "attrs": { "name": "kontaktweg", "required": true },
+          "slots": {
+            "label": "Bevorzugter Kontaktweg",
+            "error": "Bitte einen Kontaktweg wählen.",
+            "options": [
+              { "value": "email", "label": "E-Mail" },
+              { "value": "telefon", "label": "Telefon" }
+            ]
+          }
+        },
+        {
+          "pattern": "combobox",
+          "attrs": { "name": "schadenort" },
+          "slots": {
+            "label": "Schadenort",
+            "description": "Ort eintippen oder aus der Liste wählen.",
+            "options": [
+              { "value": "berlin", "label": "Berlin" },
+              { "value": "hamburg", "label": "Hamburg" },
+              { "value": "muenchen", "label": "München" }
+            ]
+          }
+        },
+        {
+          "pattern": "textarea",
+          "attrs": { "name": "hergang" },
+          "slots": {
+            "label": "Schilderung des Hergangs",
+            "description": "Was ist passiert? Stichpunkte genügen."
+          }
+        },
+        {
+          "pattern": "checkbox",
+          "attrs": { "name": "agb", "required": true, "checked": false },
+          "slots": { "label": "Ich akzeptiere die Bedingungen." }
+        },
+        {
+          "pattern": "stack",
+          "children": [
+            {
+              "pattern": "alert",
+              "slots": { "content": "Ihre Angaben werden verschlüsselt übertragen. <script> bleibt Text." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "button",
+      "attrs": { "variant": "ghost", "type": "button" },
+      "slots": { "label": "Abbrechen" }
+    }
+  ]
+}

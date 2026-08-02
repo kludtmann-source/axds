@@ -1,0 +1,122 @@
+{
+  "pattern": "text-field",
+  "version": "1.0.0",
+  "description": "Einzeiliges Eingabefeld. Label-Verknuepfung, aria-describedby und aria-invalid werden vom Expander verdrahtet – ein Konsument kann sie nicht vergessen.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "inputType": {
+        "enum": [
+          "text",
+          "email",
+          "tel",
+          "password"
+        ],
+        "default": "text"
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "description": {
+        "type": "text"
+      },
+      "error": {
+        "type": "text"
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "input",
+    "constraints": [
+      {
+        "id": "text-field.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Eingabefeld ohne sichtbares Label ist nicht zulaessig (kein Placeholder-als-Label)."
+      },
+      {
+        "id": "text-field.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-text-field": "",
+      "invalid": {
+        "if": "slots.error"
+      }
+    },
+    "children": [
+      {
+        "el": "label",
+        "attrs": {
+          "for": "@id:input"
+        },
+        "text": "{slots.label}"
+      },
+      {
+        "if": "slots.description",
+        "el": "p",
+        "attrs": {
+          "ds-hint": "",
+          "id": "@id:desc"
+        },
+        "text": "{slots.description}"
+      },
+      {
+        "el": "input",
+        "attrs": {
+          "id": "@id:input",
+          "name": "{attrs.name}",
+          "type": "{attrs.inputType}",
+          "required": {
+            "if": "attrs.required"
+          },
+          "aria-invalid": {
+            "value": "true",
+            "if": "slots.error"
+          },
+          "aria-describedby": {
+            "joinIds": [
+              {
+                "key": "desc",
+                "if": "slots.description"
+              },
+              {
+                "key": "err",
+                "if": "slots.error"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": "slots.error",
+        "el": "p",
+        "attrs": {
+          "ds-error": "",
+          "id": "@id:err"
+        },
+        "text": "{slots.error}"
+      }
+    ]
+  }
+}

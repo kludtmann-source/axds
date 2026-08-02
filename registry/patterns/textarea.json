@@ -1,0 +1,112 @@
+{
+  "pattern": "textarea",
+  "version": "1.0.0",
+  "description": "Mehrzeiliges Eingabefeld. Identische A11y-Verdrahtung wie text-field: label[for], aria-describedby (Hint + Error gejoint), aria-invalid – alles vom Expander, nichts vom Konsumenten.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "description": {
+        "type": "text"
+      },
+      "error": {
+        "type": "text"
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "textarea",
+    "constraints": [
+      {
+        "id": "textarea.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Eingabefeld ohne sichtbares Label ist nicht zulaessig (kein Placeholder-als-Label)."
+      },
+      {
+        "id": "textarea.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-textarea": "",
+      "invalid": {
+        "if": "slots.error"
+      }
+    },
+    "children": [
+      {
+        "el": "label",
+        "attrs": {
+          "for": "@id:input"
+        },
+        "text": "{slots.label}"
+      },
+      {
+        "if": "slots.description",
+        "el": "p",
+        "attrs": {
+          "ds-hint": "",
+          "id": "@id:desc"
+        },
+        "text": "{slots.description}"
+      },
+      {
+        "el": "textarea",
+        "attrs": {
+          "id": "@id:input",
+          "name": "{attrs.name}",
+          "required": {
+            "if": "attrs.required"
+          },
+          "aria-invalid": {
+            "value": "true",
+            "if": "slots.error"
+          },
+          "aria-describedby": {
+            "joinIds": [
+              {
+                "key": "desc",
+                "if": "slots.description"
+              },
+              {
+                "key": "err",
+                "if": "slots.error"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": "slots.error",
+        "el": "p",
+        "attrs": {
+          "ds-error": "",
+          "id": "@id:err"
+        },
+        "text": "{slots.error}"
+      }
+    ]
+  }
+}

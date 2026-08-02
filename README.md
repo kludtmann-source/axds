@@ -1,0 +1,126 @@
+# AXDS — A11y-first, AI-ready Design System
+
+Walking Skeleton der Architektur: **Das Produkt ist die Registry + der Expander. Plain semantisches HTML ist deren Runtime-Target.**
+
+Grundgesetz: Jede Schicht spricht das Format ihres Konsumenten. LLMs schreiben Specs, nie Markup. Designer designen gegen das Markup, nie an der Struktur. Markup entsteht ausschließlich deterministisch.
+
+```
+LLM ──► Spec (JSON) ──► Validierung ──► Expander ──► kanonisches Markup ──► plain HTML + Delegation
+        stochastisch    ╰────────── deterministisch, aus der Registry gespeist ──────────╯
+```
+
+## Die fünf Schichten → Dateien
+
+| Schicht            | Behauptung                                                                                                                                           | Implementierung                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1 · Spec als API   | LLM emittiert flache, validierbare Deklaration                                                                                                       | `specs/schaden-melden.json`, Spec-Verträge in `registry/patterns/*.json`                            |
+| 2 · Expander       | Spec → Markup, deterministisch, harter Fail vor Rendering                                                                                            | `src/expander/expand.mjs` — läuft identisch in Node (Build/Codemod) und Browser (Studio/Pen)        |
+| 3 · Runtime        | Plain semantisches HTML mit `ds-*`-Attributen, Runtime als Event-Delegation (Progressive Enhancement), Custom Element NUR als Carve-out              | `src/runtime/runtime.js`, `src/styles/components.css`                                               |
+| 4 · Registry       | Single Source of Truth für Maschinen: Tokens + Patterns + Schemata + Constraints, versioniert + gehasht, per Meta-Schema gegen sich selbst validiert | `registry/` → konsolidiert nach `dist/registry.json`, Meta-Schema in `scripts/validate-pattern.mjs` |
+| 5 · A11y als Daten | Constraints maschinenlesbar, vom Expander erzwungen                                                                                                  | `a11y.constraints` und `maps` in den Pattern-JSONs                                                  |
+
+## Das kanonische Markup: plain HTML statt Web Components
+
+Das Expansions-Target ist **natives, semantisches HTML** — zugleich die Designerschnittstelle zum Lesen und Kopieren (CodePen & Co.), wie ein APG-Beispiel:
+
+```html
+<button ds-button="primary" type="submit">Absenden</button>
+
+<div ds-text-field invalid>
+  <label for="ds-text-field-1-input">IBAN</label>
+  <input id="ds-text-field-1-input" name="iban" type="text" aria-invalid="true" aria-describedby="ds-text-field-1-err">
+  <p ds-error id="ds-text-field-1-err">Ungültige IBAN.</p>
+</div>
+```
+
+`ds-*`-Attribute sind die einzigen DS-Marker: CSS selektiert über Attribute und Struktur (`[ds-text-field] > label`), nie über Klassen. IDs existieren nur, wo A11y-Verdrahtung sie braucht (`label[for]`, `aria-describedby`). Die Runtime ist Event-Delegation als Progressive Enhancement (`ds-submit` auf `form[ds-form]`) — ohne JS bleibt alles bedienbar. **Custom Elements sind die Ausnahme für fehlende native Widgets, nicht das Muster:** `<ds-combobox>` ist das einzige, als Carve-out in der Registry markiert (s. u.), ein Test erzwingt, dass es das einzige bleibt.
+
+## Was der Expander erzwingt (nicht empfiehlt)
+
+- **Label-Pflicht:** `text-field` ohne Label ist kein Warning, sondern `ExpansionError` — es entsteht kein Markup.
+- **Verdrahtung automatisch:** `label[for]`, `aria-describedby` (Hint + Error gejoint), `aria-invalid` — der Konsument _kann_ sie nicht vergessen, weil er sie nie schreibt.
+- **Tone→Role-Binding als Registry-Daten:** `alert` mit `tone: danger` bekommt `role="alert"`, `info` bekommt `role="status"`. Das LLM trifft diese Entscheidung nie.
+- **Governance über erlaubte Kinder:** `form` akzeptiert keine freien Buttons — der Submit kommt aus dem Pattern selbst.
+- **Harte Fails bei Unbekanntem:** unbekannte Patterns, Attribute, Slots, Enum-Werte → Fehlerliste mit Pfad und Code, kein stilles Ignorieren.
+- **Escaping immer:** Slot-Text kann kein Markup injizieren.
+- **Determinismus:** gleiche Spec + gleiche Registry ⇒ byte-identisches Markup (getestet, Golden-Files).
+
+## Options als Daten + der markierte Carve-out
+
+Wiederholte Daten (Auswahloptionen) sind **Daten, keine Kind-Patterns**: Der Slot-Typ `options` nimmt `{ value, label }`-Listen, die `forEach`-Template-Direktive rendert sie deterministisch — mit per-Option eindeutigen IDs, sodass `label[for]`/`input[id]`-Paare pro Option automatisch verdrahtet sind. `select`, `radio-group` und `combobox` konsumieren denselben Typ. Governance inklusive: Der gemeinsame Radio-`name` steht EINMAL in der Spec und wird auf jede Option verdrahtet (die Gruppe ist nicht auseinanderreissbar), und eine Radio-„Gruppe" mit einer Option failt (`min: 2`).
+
+**Der Carve-out:** `combobox` ist das einzige Pattern ohne natives Äquivalent — als solches in der Registry *markiert* (`a11y.native: null` + `a11y.carveOut` mit Begründung, Liste der runtime-gemanagten ARIA-Zustände, No-JS-Fallback und dem Custom-Element-Vermerk). Das statische ARIA-Gerüst (role/aria-controls/aria-autocomplete) steht im kanonischen Markup, die Runtime führt nur den dynamischen Teil (expanded, activedescendant, Filterung, Tastatur nach W3C APG). Ohne JS degradiert es zum bedienbaren Textfeld. Ein Test erzwingt, dass alle anderen Patterns ihr natives Fundament deklarieren — Carve-outs bleiben Ausnahme, nicht Muster.
+
+## AI-ready konkret: Schema-Export + Repair-Loop + Intent
+
+Die Behauptung „LLMs schreiben Specs, nie Markup" hat drei technische Einlösungen:
+
+**1 · Schema-Export (Validierung wandert vor die Generierung).** `build:schema` generiert aus der Registry ein JSON Schema (draft 2020-12) → `dist/spec.schema.json`. Als Structured-Output-/Constrained-Decoding-Schema eingesetzt, kann ein Modell keine ungültige Spec emittieren. Kompiliert wird alles: Spec-Verträge (required, enum, Typen), Governance (erlaubte Kinder als `$ref`-Listen — ein Button in `form` ist strukturell unemittierbar) und die A11y-Constraints (Dispatch `CONSTRAINT_COMPILERS` spiegelbildlich zu `CONSTRAINT_RULES`). Eine Constraint-Regel ohne Schema-Compiler failt den Build — das Schema kann nicht still schwächer werden als der Expander. Garantierte Richtung: **schema-valide ⇒ expandiert fehlerfrei** (Soundness-Gate, s. u.).
+
+**2 · Repair-Loop (strukturierte Fehler als Maschinen-Feedback).** Für Produzenten ohne Schema-Zwang: `src/repair/repair.mjs` fährt validieren → Fehlerliste (`{code, path, message}` mit JSON-Path) + Pattern-Verträge als Feedback → korrigierte Spec → erneut validieren. `propose` ist austauschbar (LLM-API-Call, Mensch, deterministischer Fixer); der Expander bleibt einzige Autorität. `npm run demo:repair` zeigt eine Spec mit 4 Fehlerklassen, die in einer Runde konvergiert.
+
+**3 · Intent → UI mit echtem LLM.** `npm run intent -- "Kontaktformular mit Name, E-Mail und Nachricht"` (braucht `ANTHROPIC_API_KEY`): Prosa-Intent → Modell emittiert eine Spec gegen das Schema (nie Markup; die Expansions-Templates stehen nicht mal im Prompt) → `validate()` → ggf. Repair-Runden → Expander → `dist/pen.html` + `dist/intent-spec.json`.
+
+## Geprüfte Invarianten (statt Behauptungen)
+
+Drei Gates in `npm run build`, alle failen hart:
+
+- **A11y-Gate (`check:a11y`):** axe-core über dem expandierten Markup — pro Pattern eine deterministisch aus dem Registry-Vertrag generierte Sample-Spec (alle Slots belegt, inkl. Error-Zweig) plus die realen Fixtures. Ein neues Pattern ist automatisch im Gate, ohne Testpflege. Grenze: jsdom rendert nicht, Kontrast-Checks brauchen den Playwright-Ausbau.
+- **Soundness-Gate (`check:schema`):** beweist „schema-valide ⇒ expandiert fehlerfrei" gegen ajv strict — gültige/kaputte Spec-Paare plus Mutations-Sweep (keine Mutation darf vom Schema akzeptiert, vom Expander abgelehnt werden).
+- **Golden-Files (`test/golden/`):** byte-exakte Markup-Referenzen, eingecheckt — Determinismus über Prozess-, Maschinen- und Node-Versionsgrenzen. Gewollte Markup-Änderungen laufen über `golden:update`, der Diff im Review ist die Änderungskontrolle.
+
+Die Gates brauchen die devDependencies (`axe-core`, `jsdom`, `ajv`): einmal `npm install`. Expander, Registry und Runtime selbst bleiben dependency-frei.
+
+## AXDS Studio — Code + Liveview
+
+`npm run build:studio` → `dist/studio.html`: **zwei Flächen, nichts weiter** — Code links (Monaco: Spec-JSON editierbar, kanonisches Markup read-only; ohne Netz Textarea-Fallback), Liveview rechts (echter Expander, echte Runtime). Die eigentliche Designerschnittstelle IST das kanonische Markup.
+
+- **(+)-Drop-ins** im Liveview, omnipräsent an jeder Container-Position. Ihr Angebot IST die Governance: Die Palette wird aus `children.allowed` gespeist — in einem `form` erscheint kein Button, weil die Registry ihn dort nicht kennt.
+- **IntelliSense-Palette:** Karten mit Vertrag, nativer Basis, erzwungenen A11y-Garantien und `ARIA-CARVE-OUT`-Warnung — komplett aus Registry-Daten.
+- **Code↔Liveview verdrahtet:** Klick auf ein Element springt zur Spec-Zeile im Editor; Expander-Fehler werden Monaco-Marker an der richtigen JSON-Zeile (eigener Serializer mit Pfad→Zeile-Map). Editor-Eingaben wirken debounced live, ohne Cursor-Springen.
+- **Harter Fail sichtbar:** Ungültige Specs rendern nicht halb — der Liveview friert auf dem letzten gültigen Stand ein, das Fehlerpanel zeigt die strukturierte Liste.
+- **Exporte:** Spec, kanonisches Markup, komplettes Designer-Pen.
+
+## Designer-Handoff: das Pen
+
+`npm run build:pen -- specs/schaden-melden.json` → `dist/pen.html`: **ein** File, CodePen-tauglich (null Dependencies, null Netz), drei markierte Zonen. Zone 1: die Tokens als editierbarer `:root`-Block — die Design-Fläche, live im echten DOM mit echtem Fokus-Ring statt Figma-Simulation. Zone 2: Komponenten-CSS (nur Semantics). Zone 3: das kanonische Markup — read-only; wer hier umbauen will, wünscht sich ein Pattern und wendet sich an die Registry. Der eingebaute **Token-Export**-Knopf difft die Deklarationen in Zone 1 gegen den Build-Stand und gibt genau die geänderten Tokens als DTCG-JSON-Pfade aus — der Rückweg Designer → `registry/tokens.json` ist Copy-Paste, kein Screenshot.
+
+Der Designer designt nicht die Struktur — er designt *gegen* sie: Tokens und Komponenten-CSS sind seine Flächen, Strukturwünsche sind Pattern-Wünsche an die Registry.
+
+## Token-Pipeline
+
+Zwei Schichten DTCG-JSON (`registry/tokens.json`): Primitives → Semantics, volle Pfade inkl. `idle` erhalten. `build:css` generiert Custom Properties, Semantics referenzieren Primitives via `var()` — Aliasse bleiben im Browser inspizierbar. `lint:tokens` erzwingt: Komponenten-CSS konsumiert nur Semantics, nie Primitives, nie Roh-Hex.
+
+## Benutzen
+
+```bash
+npm install            # einmalig: devDependencies für die Prüf-Gates (axe-core, jsdom, ajv)
+npm run build          # Registry (+ Meta-Schema) → Spec-Schema → CSS → Lint → Tests → Soundness-Gate → A11y-Gate → Demo → SSR → Pen → Studio
+open dist/studio.html  # Splitscreen: Spec/Markup links, Liveview mit (+)-Drop-ins rechts
+open dist/demo.html    # Standalone-Playground (Beispiel laden / Verstoß laden)
+open dist/ssr.html     # Serverseitig expandiert, ohne Runtime-JS bedienbar
+npm run demo:repair    # Repair-Loop: kaputte Spec konvergiert über Fehler-Feedback
+```
+
+Nur `intent` braucht ein LLM: `cp .env.example .env`, Key aus der [Claude Console](https://platform.claude.com/settings/keys) eintragen (eigenes Konto mit eigener Abrechnung, unabhängig vom Claude-Abo), dann `npm run intent -- "Kontaktformular mit Name und E-Mail"`. Die `.env` liest Node selbst über `--env-file-if-exists` — keine Dependency, kein `dotenv`. Schema-Export und Repair-Loop laufen ohne Key.
+
+Expander programmatisch:
+
+```js
+import { expand, validate } from "./src/expander/expand.mjs";
+const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
+const html = expand(spec, registry); // wirft ExpansionError mit strukturierter Fehlerliste
+```
+
+## Pattern hinzufügen
+
+1 JSON-Datei in `registry/patterns/` (Spec-Vertrag + A11y-Constraints + Expansions-Template) + CSS-Block in `components.css` (nur `ds-*`-Attribut-Selektoren, nur Semantics). Kein Expander-Code — die Templates sind Daten, der Expander ist ein Interpreter. Alles Weitere kommt gratis: Meta-Schema-Prüfung zur Build-Zeit, Eintrag im JSON-Schema-Export, Sample-Spec im A11y-Gate, Karte in der Studio-Palette. Runtime-Code nur, wenn das Pattern ein Carve-out ist — dann als Custom Element plus `a11y.carveOut`-Markierung.
+
+## Bewusste Grenzen (Walking Skeleton)
+
+- **10 Patterns**, keine 60. Die Architektur ist vollständig, die Breite nicht.
+- **Composite-Widgets:** Combobox ist als markierter Carve-out implementiert (s. o.); weitere (Tree, Grid, Tabs) folgen demselben Mechanismus: `a11y.carveOut` in der Registry, Runtime managt nur den dynamischen ARIA-Teil.
+- **SSR/No-JS:** Das kanonische Markup ist auch ohne JS bedienbar (native Elemente). `build:ssr` führt den Expander serverseitig aus und schreibt `dist/ssr.html` – eine statische Seite **ohne Runtime-JS** als Beweis; die Runtime ist reines Enhancement obendrauf.
+- **Constraint-DSL:** `nonEmptyText`, `minLength`, `maxLength`, `pattern`, required, enum, allowedChildren, min – erweiterbar über die Regel-Dispatch-Tabelle `CONSTRAINT_RULES` im Expander (mit Pflicht-Gegenstück in `CONSTRAINT_COMPILERS` für den Schema-Export). Kontrast-Checks, Fokus-Reihenfolge etc. wären weitere Regeln im selben Mechanismus.
+- **Keine Registry-Migrationen:** Patterns sind versioniert, aber es gibt noch keinen Migrationspfad für Specs, wenn ein Vertrag sich bricht (2.0.0). Der Weg dahin: Codemods, die der Expander-Fehlerliste folgen.
+- **Keine Figma-Pipeline:** Im Zielbild ist Figma generiertes Output aus derselben Registry (Variables API), hier ausgeklammert.

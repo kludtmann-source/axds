@@ -1,0 +1,42 @@
+<form ds-form name="schaden-melden" aria-labelledby="ds-form-1-title">
+  <h2 id="ds-form-1-title">Schaden melden</h2>
+  <div ds-alert="info" role="status">
+    <p ds-title>Hinweis</p>
+    <p>Sie können die Meldung jederzeit unterbrechen und später fortsetzen.</p>
+  </div>
+  <div ds-stack="control">
+    <div ds-text-field>
+      <label for="ds-text-field-4-input">Vertragsnummer</label>
+      <p ds-hint id="ds-text-field-4-desc">Finden Sie oben rechts auf Ihrer Police.</p>
+      <input id="ds-text-field-4-input" name="vertragsnummer" type="text" required aria-describedby="ds-text-field-4-desc">
+    </div>
+    <div ds-text-field>
+      <label for="ds-text-field-5-input">E-Mail-Adresse</label>
+      <input id="ds-text-field-5-input" name="email" type="email" required>
+    </div>
+    <div ds-text-field invalid>
+      <label for="ds-text-field-6-input">Schadentag</label>
+      <input id="ds-text-field-6-input" name="schadentag" type="text" aria-invalid="true" aria-describedby="ds-text-field-6-err">
+      <p ds-error id="ds-text-field-6-err">Bitte geben Sie ein Datum in der Vergangenheit an.</p>
+    </div>
+    <div ds-select>
+      <label for="ds-select-7-input">Schadensart</label>
+      <select id="ds-select-7-input" name="schadensart" required>
+        <option value="glas">Glasbruch</option>
+        <option value="wasser">Leitungswasser</option>
+        <option value="sturm">Sturm/Hagel</option>
+        <option value="sonstiges">Sonstiges</option>
+      </select>
+    </div>
+    <div ds-textarea>
+      <label for="ds-textarea-8-input">Schilderung des Hergangs</label>
+      <p ds-hint id="ds-textarea-8-desc">Was ist passiert? Stichpunkte genügen.</p>
+      <textarea id="ds-textarea-8-input" name="hergang" aria-describedby="ds-textarea-8-desc"></textarea>
+    </div>
+    <div ds-checkbox>
+      <input id="ds-checkbox-9-input" type="checkbox" name="einwilligung" required>
+      <label for="ds-checkbox-9-input">Ich willige in die Verarbeitung meiner Angaben zur Schadenbearbeitung ein.</label>
+    </div>
+  </div>
+  <button ds-button="primary" type="submit">Schaden absenden</button>
+</form>

@@ -1,0 +1,88 @@
+{
+  "pattern": "form",
+  "version": "1.0.0",
+  "description": "Formular als natives <form ds-form>. Erlaubte Kinder sind Registry-Governance: Ein LLM kann keinen Button mitten ins Formular streuen – der Submit wird vom Pattern selbst gestellt. aria-labelledby wird auf die Ueberschrift verdrahtet.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "slots": {
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "submitLabel": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": [
+        "text-field",
+        "textarea",
+        "select",
+        "radio-group",
+        "combobox",
+        "checkbox",
+        "stack",
+        "alert"
+      ],
+      "min": 1
+    }
+  },
+  "a11y": {
+    "native": "form",
+    "constraints": [
+      {
+        "id": "form.title.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.title",
+        "message": "Formular braucht eine sichtbare Ueberschrift als Accessible Name."
+      },
+      {
+        "id": "form.submit.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.submitLabel",
+        "message": "Submit-Button braucht sichtbaren Text."
+      },
+      {
+        "id": "form.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Formularname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "form",
+    "attrs": {
+      "ds-form": "",
+      "name": "{attrs.name}",
+      "aria-labelledby": "@id:title"
+    },
+    "children": [
+      {
+        "el": "h2",
+        "attrs": {
+          "id": "@id:title"
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "slot": "children"
+      },
+      {
+        "el": "button",
+        "attrs": {
+          "ds-button": "primary",
+          "type": "submit"
+        },
+        "text": "{slots.submitLabel}"
+      }
+    ]
+  }
+}

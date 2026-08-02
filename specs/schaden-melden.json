@@ -1,0 +1,71 @@
+{
+  "pattern": "form",
+  "attrs": { "name": "schaden-melden" },
+  "slots": {
+    "title": "Schaden melden",
+    "submitLabel": "Schaden absenden"
+  },
+  "children": [
+    {
+      "pattern": "alert",
+      "attrs": { "tone": "info" },
+      "slots": {
+        "title": "Hinweis",
+        "content": "Sie können die Meldung jederzeit unterbrechen und später fortsetzen."
+      }
+    },
+    {
+      "pattern": "stack",
+      "attrs": { "gap": "control" },
+      "children": [
+        {
+          "pattern": "text-field",
+          "attrs": { "name": "vertragsnummer", "required": true },
+          "slots": {
+            "label": "Vertragsnummer",
+            "description": "Finden Sie oben rechts auf Ihrer Police."
+          }
+        },
+        {
+          "pattern": "text-field",
+          "attrs": { "name": "email", "inputType": "email", "required": true },
+          "slots": { "label": "E-Mail-Adresse" }
+        },
+        {
+          "pattern": "text-field",
+          "attrs": { "name": "schadentag" },
+          "slots": {
+            "label": "Schadentag",
+            "error": "Bitte geben Sie ein Datum in der Vergangenheit an."
+          }
+        },
+        {
+          "pattern": "select",
+          "attrs": { "name": "schadensart", "required": true },
+          "slots": {
+            "label": "Schadensart",
+            "options": [
+              { "value": "glas", "label": "Glasbruch" },
+              { "value": "wasser", "label": "Leitungswasser" },
+              { "value": "sturm", "label": "Sturm/Hagel" },
+              { "value": "sonstiges", "label": "Sonstiges" }
+            ]
+          }
+        },
+        {
+          "pattern": "textarea",
+          "attrs": { "name": "hergang" },
+          "slots": {
+            "label": "Schilderung des Hergangs",
+            "description": "Was ist passiert? Stichpunkte genügen."
+          }
+        },
+        {
+          "pattern": "checkbox",
+          "attrs": { "name": "einwilligung", "required": true },
+          "slots": { "label": "Ich willige in die Verarbeitung meiner Angaben zur Schadenbearbeitung ein." }
+        }
+      ]
+    }
+  ]
+}

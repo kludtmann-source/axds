@@ -1,0 +1,191 @@
+/* AXDS Komponenten-Styles – Ziel ist PLAIN SEMANTIC HTML:
+   Selektiert wird über ds-*-Attribute und native Elementstruktur,
+   nicht über Klassen. Das kanonische Markup bleibt dadurch frei von
+   Styling-Overhead und liest sich wie ein APG-Beispiel.
+   Regel (per lint:tokens erzwungen): Nur semantische Custom Properties
+   (--ax-…), niemals Primitives (--ax-p-…), niemals Roh-Hexwerte. */
+
+/* ---- Button: natives <button ds-button="variant"> ---- */
+[ds-button] {
+  font: inherit;
+  font-size: var(--ax-font-size-body);
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-control);
+  border-radius: var(--ax-radius-control);
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+[ds-button]:focus-visible {
+  outline: 3px solid var(--ax-color-focus-ring);
+  outline-offset: 2px;
+}
+[ds-button]:disabled { cursor: not-allowed; opacity: 0.55; }
+[ds-button="primary"] {
+  background: var(--ax-color-action-primary-bg-idle);
+  color: var(--ax-color-text-onaction);
+}
+[ds-button="primary"]:hover:not(:disabled) {
+  background: var(--ax-color-action-primary-bg-hover);
+}
+[ds-button="secondary"] {
+  background: var(--ax-color-surface-raised);
+  color: var(--ax-color-action-secondary-fg-idle);
+  border-color: var(--ax-color-action-secondary-border-idle);
+}
+[ds-button="ghost"] {
+  background: transparent;
+  color: var(--ax-color-action-secondary-fg-idle);
+}
+
+/* ---- Feld-Gruppen: Label, Hint, Error ueber Struktur statt Klassen ---- */
+[ds-text-field], [ds-textarea], [ds-select], ds-combobox { display: block; }
+[ds-text-field] > label,
+[ds-textarea] > label,
+[ds-select] > label,
+ds-combobox > label,
+[ds-radio-group] > legend {
+  display: block;
+  font-size: var(--ax-font-size-label);
+  font-weight: 600;
+  color: var(--ax-color-text-default);
+  margin-block-end: var(--ax-space-inline-control);
+}
+[ds-hint] {
+  margin: 0 0 var(--ax-space-inline-control);
+  font-size: var(--ax-font-size-label);
+  color: var(--ax-color-text-muted);
+}
+[ds-error] {
+  margin: var(--ax-space-inline-control) 0 0;
+  font-size: var(--ax-font-size-label);
+  font-weight: 600;
+  color: var(--ax-color-danger-text);
+}
+[ds-text-field] > input,
+[ds-textarea] > textarea,
+[ds-select] > select,
+ds-combobox > input {
+  font: inherit;
+  font-size: var(--ax-font-size-body);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-control);
+  border-radius: var(--ax-radius-control);
+  border: 1px solid var(--ax-color-border-strong);
+  background: var(--ax-color-surface-raised);
+  color: var(--ax-color-text-default);
+}
+[ds-text-field] > input:focus-visible,
+[ds-textarea] > textarea:focus-visible,
+[ds-select] > select:focus-visible,
+ds-combobox > input:focus-visible {
+  outline: 3px solid var(--ax-color-focus-ring);
+  outline-offset: 1px;
+}
+[ds-text-field][invalid] > input,
+[ds-textarea][invalid] > textarea,
+[ds-select][invalid] > select { border-color: var(--ax-color-danger-text); }
+[ds-textarea] > textarea { resize: vertical; min-block-size: 5.5em; }
+
+/* ---- Checkbox ---- */
+[ds-checkbox] {
+  display: flex;
+  gap: var(--ax-space-inline-control);
+  align-items: start;
+}
+[ds-checkbox] > input {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  margin-block-start: 0.15em;
+  accent-color: var(--ax-color-action-primary-bg-idle);
+}
+[ds-checkbox] > input:focus-visible {
+  outline: 3px solid var(--ax-color-focus-ring);
+  outline-offset: 2px;
+}
+[ds-checkbox] > label { font-size: var(--ax-font-size-body); color: var(--ax-color-text-default); }
+
+/* ---- Radio-Gruppe: natives fieldset/legend ---- */
+[ds-radio-group] {
+  border: 1px solid var(--ax-color-border-subtle);
+  border-radius: var(--ax-radius-control);
+  padding: var(--ax-space-inset-control);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ax-space-inline-control);
+}
+[ds-radio-group][invalid] { border-color: var(--ax-color-danger-text); }
+[ds-option] {
+  display: flex;
+  gap: var(--ax-space-inline-control);
+  align-items: start;
+}
+[ds-option] > input {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  margin-block-start: 0.15em;
+  accent-color: var(--ax-color-action-primary-bg-idle);
+}
+[ds-option] > input:focus-visible {
+  outline: 3px solid var(--ax-color-focus-ring);
+  outline-offset: 2px;
+}
+[ds-option] > label { font-size: var(--ax-font-size-body); color: var(--ax-color-text-default); }
+
+/* ---- Alert ---- */
+[ds-alert] {
+  display: block;
+  padding: var(--ax-space-inset-control);
+  border-radius: var(--ax-radius-control);
+  border: 1px solid var(--ax-color-border-subtle);
+}
+[ds-alert="info"]    { background: var(--ax-color-feedback-info-bg);    color: var(--ax-color-feedback-info-fg); }
+[ds-alert="success"] { background: var(--ax-color-feedback-success-bg); color: var(--ax-color-feedback-success-fg); }
+[ds-alert="warning"] { background: var(--ax-color-feedback-warning-bg); color: var(--ax-color-feedback-warning-fg); }
+[ds-alert="danger"]  { background: var(--ax-color-feedback-danger-bg);  color: var(--ax-color-feedback-danger-fg); }
+[ds-alert] > p { margin: 0; }
+[ds-alert] > [ds-title] { margin: 0 0 var(--ax-space-inline-control); font-weight: 700; }
+
+/* ---- Stack ---- */
+[ds-stack] { display: flex; flex-direction: column; }
+[ds-stack="control"] { gap: var(--ax-space-stack-control); }
+[ds-stack="section"] { gap: var(--ax-space-stack-section); }
+
+/* ---- Form: natives <form ds-form> ---- */
+form[ds-form] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ax-space-stack-control);
+  padding: var(--ax-space-inset-region);
+  background: var(--ax-color-surface-raised);
+  border: 1px solid var(--ax-color-border-subtle);
+  border-radius: var(--ax-radius-region);
+}
+form[ds-form] > h2 {
+  margin: 0;
+  font-size: var(--ax-font-size-title);
+  color: var(--ax-color-text-default);
+}
+
+/* ---- Combobox: der einzige Custom-Element-Carve-out ---- */
+ds-combobox { position: relative; }
+ds-combobox [role="listbox"] {
+  list-style: none;
+  margin: var(--ax-space-inline-control) 0 0;
+  padding: 0;
+  border: 1px solid var(--ax-color-border-strong);
+  border-radius: var(--ax-radius-control);
+  background: var(--ax-color-surface-raised);
+  max-block-size: 14em;
+  overflow: auto;
+}
+ds-combobox [role="option"] {
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-control);
+  cursor: pointer;
+  color: var(--ax-color-text-default);
+}
+ds-combobox [role="option"]:hover { background: var(--ax-color-feedback-info-bg); }
+ds-combobox [role="option"][aria-selected="true"] {
+  background: var(--ax-color-action-primary-bg-idle);
+  color: var(--ax-color-text-onaction);
+}

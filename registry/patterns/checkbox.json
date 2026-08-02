@@ -1,0 +1,77 @@
+{
+  "pattern": "checkbox",
+  "version": "1.0.0",
+  "description": "Einzelne Checkbox mit nativem <input type=checkbox> und verknuepftem Label.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      },
+      "checked": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "input[type=checkbox]",
+    "constraints": [
+      {
+        "id": "checkbox.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Checkbox braucht ein sichtbares, verknuepftes Label."
+      },
+      {
+        "id": "checkbox.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-checkbox": ""
+    },
+    "children": [
+      {
+        "el": "input",
+        "attrs": {
+          "id": "@id:input",
+          "type": "checkbox",
+          "name": "{attrs.name}",
+          "required": {
+            "if": "attrs.required"
+          },
+          "checked": {
+            "if": "attrs.checked"
+          }
+        }
+      },
+      {
+        "el": "label",
+        "attrs": {
+          "for": "@id:input"
+        },
+        "text": "{slots.label}"
+      }
+    ]
+  }
+}

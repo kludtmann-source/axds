@@ -1,0 +1,132 @@
+{
+  "pattern": "radio-group",
+  "version": "1.0.0",
+  "description": "Radio-Gruppe mit nativem fieldset/legend als Gruppen-Semantik. Der gemeinsame name kommt EINMAL aus der Spec und wird per forEach auf jede Option verdrahtet – der Konsument kann die Gruppe nicht auseinanderreissen. Mindestens 2 Optionen (eine Radio-'Gruppe' mit einer Option ist ein Modellierungsfehler).",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "description": {
+        "type": "text"
+      },
+      "error": {
+        "type": "text"
+      },
+      "options": {
+        "type": "options",
+        "required": true,
+        "min": 2
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": "fieldset + input[type=radio]",
+    "constraints": [
+      {
+        "id": "radio-group.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Radio-Gruppe braucht eine sichtbare legend als Gruppen-Label."
+      },
+      {
+        "id": "radio-group.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "fieldset",
+    "attrs": {
+      "ds-radio-group": "",
+      "invalid": {
+        "if": "slots.error"
+      },
+      "aria-describedby": {
+        "joinIds": [
+          {
+            "key": "desc",
+            "if": "slots.description"
+          },
+          {
+            "key": "err",
+            "if": "slots.error"
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "el": "legend",
+        "text": "{slots.label}"
+      },
+      {
+        "if": "slots.description",
+        "el": "p",
+        "attrs": {
+          "ds-hint": "",
+          "id": "@id:desc"
+        },
+        "text": "{slots.description}"
+      },
+      {
+        "forEach": "slots.options",
+        "children": [
+          {
+            "el": "div",
+            "attrs": {
+              "ds-option": ""
+            },
+            "children": [
+              {
+                "el": "input",
+                "attrs": {
+                  "id": "@id:opt",
+                  "type": "radio",
+                  "name": "{attrs.name}",
+                  "value": "{item.value}",
+                  "required": {
+                    "if": "attrs.required"
+                  }
+                }
+              },
+              {
+                "el": "label",
+                "attrs": {
+                  "for": "@id:opt"
+                },
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "if": "slots.error",
+        "el": "p",
+        "attrs": {
+          "ds-error": "",
+          "id": "@id:err"
+        },
+        "text": "{slots.error}"
+      }
+    ]
+  }
+}

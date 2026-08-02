@@ -1,0 +1,137 @@
+{
+  "pattern": "combobox",
+  "version": "1.0.0",
+  "description": "Editierbare Combobox (ARIA 1.2). MARKIERTER CARVE-OUT und bewusst das EINZIGE Custom Element im System: Composite-Widget ohne natives Aequivalent, die Runtime managt Tastatur + ARIA-Zustand. Ohne JS degradiert das Markup zu einem bedienbaren Textfeld.",
+  "spec": {
+    "attrs": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "required": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "slots": {
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "description": {
+        "type": "text"
+      },
+      "options": {
+        "type": "options",
+        "required": true,
+        "min": 1
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "a11y": {
+    "native": null,
+    "carveOut": {
+      "reason": "Composite-Widget ohne natives HTML-Aequivalent. ARIA-Pattern: W3C APG Combobox (editierbar, Listbox-Popup).",
+      "runtimeManaged": [
+        "aria-expanded",
+        "aria-activedescendant",
+        "aria-selected",
+        "hidden (listbox)",
+        "Tastatur: ArrowUp/ArrowDown/Enter/Escape",
+        "Filterung"
+      ],
+      "noJsFallback": "Bedienbares Textfeld mit Label – Freitext bleibt moeglich, nur die Vorschlagsliste entfaellt.",
+      "customElement": "ds-combobox – Custom Elements sind die Ausnahme fuer fehlende native Widgets, nicht das Muster."
+    },
+    "constraints": [
+      {
+        "id": "combobox.label.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.label",
+        "message": "Combobox ohne sichtbares Label ist nicht zulaessig."
+      },
+      {
+        "id": "combobox.name.identifier",
+        "rule": "pattern",
+        "target": "attrs.name",
+        "value": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "message": "Feldname muss ein gueltiger Formular-Name sein: Buchstabe zuerst, dann Buchstaben/Ziffern/-/_ , keine Leerzeichen."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "ds-combobox",
+    "children": [
+      {
+        "el": "label",
+        "attrs": {
+          "for": "@id:input"
+        },
+        "text": "{slots.label}"
+      },
+      {
+        "if": "slots.description",
+        "el": "p",
+        "attrs": {
+          "ds-hint": "",
+          "id": "@id:desc"
+        },
+        "text": "{slots.description}"
+      },
+      {
+        "el": "input",
+        "attrs": {
+          "id": "@id:input",
+          "name": "{attrs.name}",
+          "type": "text",
+          "role": "combobox",
+          "aria-expanded": "false",
+          "aria-controls": "@id:list",
+          "aria-autocomplete": "list",
+          "autocomplete": "off",
+          "required": {
+            "if": "attrs.required"
+          },
+          "aria-describedby": {
+            "joinIds": [
+              {
+                "key": "desc",
+                "if": "slots.description"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "el": "ul",
+        "attrs": {
+          "id": "@id:list",
+          "role": "listbox",
+          "hidden": {
+            "if": "true"
+          },
+          "aria-label": "{slots.label}"
+        },
+        "children": [
+          {
+            "forEach": "slots.options",
+            "children": [
+              {
+                "el": "li",
+                "attrs": {
+                  "id": "@id:opt",
+                  "role": "option",
+                  "data-value": "{item.value}"
+                },
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

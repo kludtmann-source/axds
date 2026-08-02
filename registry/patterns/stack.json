@@ -1,0 +1,38 @@
+{
+  "pattern": "stack",
+  "version": "1.0.0",
+  "description": "Vertikales Layout. gap referenziert ausschliesslich semantische Space-Tokens (space.stack.*), nie Rohwerte.",
+  "spec": {
+    "attrs": {
+      "gap": {
+        "enum": [
+          "control",
+          "section"
+        ],
+        "default": "control"
+      }
+    },
+    "slots": {},
+    "children": {
+      "allowed": [
+        "*"
+      ],
+      "min": 1
+    }
+  },
+  "a11y": {
+    "native": "none (reines Layout, keine Semantik)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-stack": "{attrs.gap}"
+    },
+    "children": [
+      {
+        "slot": "children"
+      }
+    ]
+  }
+}

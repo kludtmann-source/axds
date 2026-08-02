@@ -1,0 +1,73 @@
+{
+  "pattern": "alert",
+  "version": "1.0.0",
+  "description": "Statusmeldung. Das Tone-zu-Role-Binding ist Registry-Daten: info/success -> role=status (hoeflich), warning/danger -> role=alert (assertiv). Ein LLM kann diese Zuordnung nicht falsch treffen, weil es sie nie trifft.",
+  "spec": {
+    "attrs": {
+      "tone": {
+        "enum": [
+          "info",
+          "success",
+          "warning",
+          "danger"
+        ],
+        "default": "info"
+      }
+    },
+    "slots": {
+      "title": {
+        "type": "text"
+      },
+      "content": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "children": {
+      "allowed": false
+    }
+  },
+  "maps": {
+    "toneRole": {
+      "info": "status",
+      "success": "status",
+      "warning": "alert",
+      "danger": "alert"
+    }
+  },
+  "a11y": {
+    "native": "none (statische Region mit Live-Semantik)",
+    "constraints": [
+      {
+        "id": "alert.content.nonempty",
+        "rule": "nonEmptyText",
+        "target": "slots.content",
+        "message": "Alert ohne Inhalt ist nicht zulaessig."
+      }
+    ]
+  },
+  "expansion": {
+    "el": "div",
+    "attrs": {
+      "ds-alert": "{attrs.tone}",
+      "role": {
+        "map": "toneRole",
+        "key": "attrs.tone"
+      }
+    },
+    "children": [
+      {
+        "if": "slots.title",
+        "el": "p",
+        "attrs": {
+          "ds-title": ""
+        },
+        "text": "{slots.title}"
+      },
+      {
+        "el": "p",
+        "text": "{slots.content}"
+      }
+    ]
+  }
+}
