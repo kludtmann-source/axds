@@ -414,4 +414,30 @@ await test("Marke: Wortmarke im Header, Favicon als data-URI, Punkt-x mit Kreuzu
   assert.ok(d.querySelector('link[rel="icon"][href^="data:image/svg+xml"]'), "Favicon self-contained");
 });
 
+await test("Neu oeffnet den Gespraechseinstieg: gross, mehrzeilig, EINE Pipeline", async () => {
+  const d = boot(); await tick();
+  d.getElementById("btn-new").click();
+  const dlg = d.getElementById("new-dialog");
+  assert.ok(dlg.open || dlg.hasAttribute("open"), "Dialog offen");
+  assert.equal(d.getElementById("new-intent").tagName, "TEXTAREA", "mehrzeilig: textarea, kein Einzeiler");
+  assert.ok(d.querySelectorAll("#new-examples .ex-intent").length >= 3, "Gespraechsstarter vorhanden");
+  d.getElementById("new-intent").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-new-go").click();
+  await tick();
+  assert.ok(!dlg.open && !dlg.hasAttribute("open"), "Dialog geschlossen");
+  assert.equal(d.getElementById("intent-input").value, "Login mit E-Mail und Passwort",
+    "eine Wahrheit: die Intent-Leiste traegt den Satz weiter");
+  assert.ok(!d.getElementById("verify-panel").hidden, "gleiche Pipeline: Readback + Annahmen laufen");
+});
+
+await test("Neu: Leer starten bleibt erreichbar und setzt sauber zurueck", async () => {
+  const d = boot(); await tick();
+  d.getElementById("btn-new").click();
+  d.getElementById("btn-new-empty").click();
+  await tick();
+  assert.ok(!d.getElementById("new-dialog").hasAttribute("open"), "Dialog zu");
+  assert.ok(d.querySelector("#canvas [ds-stack]"), "leerer Stack als Startpunkt");
+  assert.ok(d.getElementById("verify-panel").hidden, "keine Intent-Session");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

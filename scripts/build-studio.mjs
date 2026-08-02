@@ -97,7 +97,7 @@ h1.brand svg { display: block; }
 .studio {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ax-space-stack-control); padding: var(--ax-space-inset-region);
-  max-inline-size: 1700px; margin-inline: auto; align-items: start;
+  align-items: start; /* fullwidth: das Werkzeug waechst mit dem Bildschirm */
 }
 .panel {
   background: var(--ax-color-surface-raised);
@@ -177,7 +177,6 @@ h1.brand svg { display: block; }
 
 /* ---- Intent-Leiste + Verifikation (NN/g: Readback, Annahmen, Gate) ---- */
 #intent-panel {
-  max-inline-size: 1700px; margin-inline: auto;
   padding: var(--ax-space-inline-control) var(--ax-space-inset-region) 0;
 }
 .intent-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
@@ -306,6 +305,36 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
   from { background-color: var(--ax-color-feedback-success-bg); box-shadow: 0 0 0 4px var(--ax-color-feedback-success-bg); }
 }
 
+/* ---- Neu-Dialog: gross ins Gespraech einsteigen ---- */
+#new-dialog {
+  inline-size: min(760px, 94vw);
+  border: 1px solid var(--ax-color-border-subtle);
+  border-radius: var(--ax-radius-region);
+  padding: var(--ax-space-inset-region);
+  background: var(--ax-color-surface-raised);
+  color: var(--ax-color-text-default);
+}
+#new-dialog::backdrop { background: rgb(14 26 21 / 0.55); }
+#new-dialog h2 {
+  margin: 0 0 0.3rem;
+  font-size: var(--ax-font-size-headline); line-height: var(--ax-font-leading-tight);
+}
+#new-dialog .muted { color: var(--ax-color-text-muted); font-size: var(--ax-font-size-label); }
+#new-intent {
+  display: block; inline-size: 100%; min-block-size: 9rem; resize: vertical;
+  font: inherit; font-size: var(--ax-font-size-title); line-height: var(--ax-font-leading-normal);
+  margin-block: var(--ax-space-inline-control);
+  padding: var(--ax-space-inset-control);
+  border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control);
+  background: var(--ax-color-surface-page); color: var(--ax-color-text-default);
+}
+#new-intent:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+#new-dialog .dlg-row {
+  display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+  margin-block-start: var(--ax-space-inline-control);
+}
+#new-dialog .dlg-row .muted { flex: 1; min-inline-size: 12rem; }
+
 /* ---- APG-Anker ---- */
 #apg-anchor { margin: 0 0 var(--ax-space-inline-control); }
 #apg-anchor a { color: var(--ax-color-text-accent); }
@@ -368,6 +397,19 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
     </div>
   </div>
 </section>
+
+<dialog id="new-dialog" aria-labelledby="new-dialog-title">
+  <h2 id="new-dialog-title">Sag, was du brauchst.</h2>
+  <p class="muted">Beschreib in deinen Worten, was entstehen soll. Das System liest zurück, was es verstanden hat – und du bestätigst seine Annahmen direkt in der Vorschau.</p>
+  <textarea id="new-intent" rows="6" placeholder="z. B. Kontaktformular mit E-Mail, Betreff und Nachricht – Nachricht ist Pflicht. Dazu ein Hinweis, dass wir binnen 24 h antworten …"></textarea>
+  <div id="new-examples"></div>
+  <div class="dlg-row">
+    <span class="muted" id="new-mode"></span>
+    <button ds-button="ghost" type="button" id="btn-new-empty">Leer starten</button>
+    <button ds-button="secondary" type="button" id="btn-new-cancel">Abbrechen</button>
+    <button ds-button="primary" type="button" id="btn-new-go">Verstehen</button>
+  </div>
+</dialog>
 
 <div class="studio">
   <section class="panel" id="code-panel">
@@ -1342,11 +1384,51 @@ $("btn-token-export").addEventListener("click", () => {
 
 /* ---------- Toolbar + Exporte ---------- */
 $("btn-apply-spec").addEventListener("click", () => applySpecText(specTextFromEditor()));
-$("btn-new").addEventListener("click", () => {
+/* "Neu" ist kein Reset-Knopf mehr, sondern der Gespraechseinstieg: ein
+   grosser, mehrzeiliger Intent im Modal-Dialog. Dieselbe Pipeline wie die
+   Leiste (runIntent) - der Dialog ist nur die Buehne, keine zweite Logik.
+   Die Leiste bleibt die eine Wahrheit und traegt den Satz danach weiter. */
+const newDlg = $("new-dialog");
+function openNewDialog() {
+  $("new-mode").textContent = $("api-key").value.trim()
+    ? "Modell: claude-sonnet-4-5"
+    : "Demo-Parser · deterministisch. API-Key in der Intent-Leiste schaltet das echte Modell frei.";
+  try { newDlg.showModal(); } catch { newDlg.setAttribute("open", ""); }
+  $("new-intent").focus();
+}
+function closeNewDialog() {
+  try { newDlg.close(); } catch { /* jsdom ohne Modal-Stack */ }
+  newDlg.removeAttribute("open");
+}
+function goNewDialog() {
+  const text = $("new-intent").value.trim();
+  if (!text) { $("new-intent").focus(); return; }
+  $("intent-input").value = text;
+  closeNewDialog();
+  runIntent();
+}
+$("btn-new").addEventListener("click", openNewDialog);
+$("btn-new-cancel").addEventListener("click", closeNewDialog);
+$("btn-new-go").addEventListener("click", goNewDialog);
+$("new-intent").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); goNewDialog(); }
+});
+$("btn-new-empty").addEventListener("click", () => {
+  closeNewDialog();
   endIntentSession();
   state.spec = { pattern: "stack", attrs: { gap: "section" }, children: [ { pattern: "alert", slots: { content: "Leerer Stack – über die (+)-Punkte füllen." } } ] };
   render();
 });
+/* Gespraechsstarter: dieselben Beispiel-Intents wie die Nichtverstehen-Hilfe -
+   Klick fuellt die Textarea, gestartet wird bewusst erst nach dem Lesen. */
+for (const ex of DEMO_EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ex-intent";
+  b.textContent = ex;
+  b.addEventListener("click", () => { $("new-intent").value = ex; $("new-intent").focus(); });
+  $("new-examples").appendChild(b);
+}
 /* Beispiel-Auswahl: dieselbe Kartenoptik wie die Palette. Jede Karte nennt die
    Patterns, die der Fall abdeckt – das Angebot ist damit auch ein Inhalts-
    verzeichnis der Registry, nicht nur eine Liste von Demos. */
