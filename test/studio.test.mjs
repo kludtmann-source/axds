@@ -147,4 +147,74 @@ await test("Studio: Beispiel-Katalog und Registry decken sich", async () => {
   }
 });
 
+/* ---- Intent-Verifikation (docs/intent-verifikation.md) ---- */
+
+await test("Intent: Demo-Parser -> Readback + Annahmen, Exporte gesperrt, Vorschau laeuft", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  assert.ok(!d.getElementById("verify-panel").hidden, "Verifikationspanel sichtbar");
+  assert.ok(d.querySelectorAll(".rb-row").length >= 3, "Readback-Zeilen vorhanden");
+  const texts = [...d.querySelectorAll(".rb-row")].map(r => r.textContent).join(" | ");
+  assert.match(texts, /Eingabefeld „E-Mail-Adresse"/, "Saetze statt JSON");
+  assert.ok(!texts.includes("{"), "kein JSON im Readback");
+  assert.ok(d.querySelectorAll(".as-row").length >= 2, "Annahmen vorhanden");
+  assert.equal(d.getElementById("btn-export-spec").disabled, true, "Export gesperrt");
+  assert.equal(d.getElementById("btn-export-pen").disabled, true);
+  assert.ok(d.querySelector("#canvas input[type=password]"), "Vorschau rendert TROTZ Gate");
+  assert.match(d.getElementById("intent-mode").textContent, /Demo-Parser/, "Produzent ehrlich gelabelt");
+});
+
+await test("Intent: alle Annahmen quittiert -> Exporte frei", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  for (const cb of d.querySelectorAll(".as-row input")) if (!cb.checked) cb.click();
+  await tick();
+  assert.equal(d.getElementById("btn-export-spec").disabled, false);
+  assert.match(d.getElementById("gate-note").textContent, /Exporte frei/);
+});
+
+await test("Intent: touch = verify – manuelles Editieren eines Pfads quittiert dessen Annahme", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  const titleCb = () => [...d.querySelectorAll(".as-row input")].find(c => c.dataset.asPath === "$.slots.title");
+  assert.ok(titleCb(), "Titel ist eine Annahme");
+  assert.equal(titleCb().checked, false);
+  const spec = JSON.parse(d.getElementById("spec-ta").value);
+  spec.slots.title = "Mein Konto";
+  d.getElementById("spec-ta").value = JSON.stringify(spec, null, 2);
+  d.getElementById("btn-apply-spec").click();
+  await tick();
+  assert.equal(titleCb().checked, true, "Wer aendert, hat gesehen – Annahme quittiert");
+});
+
+await test("Intent: Nichtverstehen zeigt Beispiele statt Halluzination", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "backe mir einen apfelkuchen";
+  d.getElementById("btn-intent").click();
+  await tick();
+  assert.ok(!d.getElementById("intent-help").hidden, "Hilfe sichtbar");
+  assert.ok(d.querySelectorAll(".ex-intent").length >= 3, "Beispiel-Intents angeboten");
+  assert.ok(d.querySelector("#canvas form[ds-form]"), "vorherige Vorschau bleibt");
+  assert.equal(d.getElementById("btn-export-spec").disabled, false, "kein Gate ohne Intent-Sitzung");
+});
+
+await test("Intent: Beispiel-Laden beendet die Sitzung und hebt das Gate auf", async () => {
+  const d = boot(); await tick();
+  d.getElementById("intent-input").value = "Login mit E-Mail und Passwort";
+  d.getElementById("btn-intent").click();
+  await tick();
+  assert.equal(d.getElementById("btn-export-spec").disabled, true);
+  d.getElementById("btn-example").click();
+  [...d.querySelectorAll(".ex-card")].find(c => c.dataset.example === "kontakt").click();
+  await tick();
+  assert.equal(d.getElementById("btn-export-spec").disabled, false, "Gate aufgehoben");
+  assert.ok(d.getElementById("verify-panel").hidden, "Verifikationspanel geschlossen");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

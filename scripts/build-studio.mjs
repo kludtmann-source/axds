@@ -30,6 +30,16 @@ const penSource = noScriptEnd(
     .replace(/^import .*$/m, "")
     .replaceAll("export ", "")
 );
+/* Intent-Verifikation (docs/intent-verifikation.md): testbare Kerne aus
+   src/intent/ werden wie der Expander inline eingebettet – identischer Code
+   in Node-Tests und Browser. Fuer den Modell-Pfad kommen die bestehende
+   Intent-Pipeline, der Repair-Loop und das exportierte Spec-Schema dazu. */
+const demoParserSource = noScriptEnd(readFileSync("src/intent/demo-parser.mjs", "utf8").replaceAll("export ", ""));
+const provenanceSource = noScriptEnd(readFileSync("src/intent/provenance.mjs", "utf8").replaceAll("export ", ""));
+const readbackSource = noScriptEnd(readFileSync("src/intent/readback.mjs", "utf8").replaceAll("export ", ""));
+const repairSource = noScriptEnd(readFileSync("src/repair/repair.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
+const intentSource = noScriptEnd(readFileSync("src/intent/intent.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
+const specSchemaJson = readFileSync("dist/spec.schema.json", "utf8").replaceAll("</", "<\\/");
 /* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
    (specs/examples/index.json), keine im Skript gepflegte Liste. Der erste
    Eintrag ist die Startspec – bewusst ein generischer Alltagsfall statt einer
@@ -150,6 +160,55 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
   background: var(--ax-color-feedback-info-bg); color: var(--ax-color-feedback-info-fg);
 }
 .badge.carve { background: var(--ax-color-feedback-warning-bg); color: var(--ax-color-feedback-warning-fg); }
+
+/* ---- Intent-Leiste + Verifikation (NN/g: Readback, Annahmen, Gate) ---- */
+#intent-panel {
+  max-inline-size: 1700px; margin-inline: auto;
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-region) 0;
+}
+.intent-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+#intent-input {
+  flex: 1; min-inline-size: 16rem; font: inherit;
+  padding: var(--ax-space-inline-control) var(--ax-space-inset-control);
+  border: 1px solid var(--ax-color-border-strong); border-radius: var(--ax-radius-control);
+  background: var(--ax-color-surface-raised); color: var(--ax-color-text-default);
+}
+#intent-input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+#key-details { font-size: var(--ax-font-size-label); color: var(--ax-color-text-muted); }
+#key-details summary { cursor: pointer; }
+#key-details input { font: inherit; font-size: var(--ax-font-size-label); padding: 0.25rem 0.4rem; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); }
+#intent-help[hidden], #verify-panel[hidden] { display: none; }
+#intent-help { margin-block-start: var(--ax-space-inline-control); }
+.ex-intent {
+  font: inherit; font-size: var(--ax-font-size-label); cursor: pointer;
+  border: 1px dashed var(--ax-color-border-subtle); border-radius: var(--ax-radius-control);
+  background: var(--ax-color-surface-raised); padding: 0.2rem 0.55rem; margin: 0.15rem 0.25rem 0 0;
+}
+.ex-intent:hover, .ex-intent:focus-visible { border-color: var(--ax-color-action-secondary-border-idle); color: var(--ax-color-action-secondary-fg-idle); }
+#verify-panel {
+  margin-block-start: var(--ax-space-inline-control);
+  background: var(--ax-color-surface-raised);
+  border: 1px solid var(--ax-color-border-subtle);
+  border-radius: var(--ax-radius-region); padding: var(--ax-space-inset-control);
+}
+#verify-panel h2 { margin: 0 0 var(--ax-space-inline-control); font-size: var(--ax-font-size-label); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ax-color-text-muted); }
+#verify-cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: var(--ax-space-stack-control); align-items: start; }
+@media (max-width: 60rem) { #verify-cols { grid-template-columns: minmax(0,1fr); } }
+#readback-list, #assumption-list, #repair-log { list-style: none; margin: 0; padding: 0; }
+.rb-row { padding: 0.3rem 0.1rem; border-block-end: 1px solid var(--ax-color-border-subtle); font-size: var(--ax-font-size-label); }
+.rb-row:last-child { border-block-end: 0; }
+.rb-row[data-assumed] { background: var(--ax-color-feedback-warning-bg); }
+.as-row { display: flex; gap: 0.5rem; align-items: start; padding: 0.3rem 0.1rem; font-size: var(--ax-font-size-label); }
+.as-row input { inline-size: 1.05em; block-size: 1.05em; margin-block-start: 0.15em; accent-color: var(--ax-color-action-primary-bg-idle); }
+.as-row input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 2px; }
+.as-row .muted { display: block; }
+#gate-note { margin: var(--ax-space-inline-control) 0 0; font-size: var(--ax-font-size-label); font-weight: 600; }
+#gate-note[data-locked] { color: var(--ax-color-feedback-warning-fg); }
+#gate-note:not([data-locked]) { color: var(--ax-color-feedback-success-fg); }
+#repair-details { margin-block-start: var(--ax-space-inline-control); font-size: var(--ax-font-size-label); }
+#repair-details summary { cursor: pointer; color: var(--ax-color-text-muted); }
+#repair-log code { font-size: 0.9em; }
+button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -163,6 +222,41 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
   <button ds-button="secondary" type="button" id="btn-export-markup">Markup ↓</button>
   <button ds-button="primary" type="button" id="btn-export-pen">Pen ↓</button>
 </header>
+
+<section id="intent-panel" aria-label="Intent">
+  <div class="intent-row">
+    <label for="intent-input" class="muted">Intent</label>
+    <input id="intent-input" type="text" placeholder="z. B. Kontaktformular mit Name, E-Mail und Nachricht">
+    <button ds-button="primary" type="button" id="btn-intent">Verstehen</button>
+    <span id="intent-mode" class="muted" role="status">Demo-Parser · deterministisch, kein Modell</span>
+    <details id="key-details">
+      <summary>Echtes Modell verwenden</summary>
+      <label>Anthropic-Key <input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+      <span class="muted">Bleibt nur im Speicher dieser Seite – kein Storage, kein Cookie.</span>
+    </details>
+  </div>
+  <div id="intent-help" hidden>
+    <div ds-alert="info"><p ds-title>Nicht verstanden – und zwar ehrlich</p><p>Der Demo-Parser rät nicht. Beispiele zum Anklicken:</p></div>
+    <div id="intent-examples"></div>
+  </div>
+  <div id="verify-panel" hidden aria-label="Verifikation">
+    <div id="verify-cols">
+      <div>
+        <h2>Was ich verstanden habe</h2>
+        <ul id="readback-list"></ul>
+      </div>
+      <div>
+        <h2>Annahmen – bitte bestätigen</h2>
+        <ul id="assumption-list"></ul>
+        <p id="gate-note" role="status"></p>
+        <details id="repair-details" hidden>
+          <summary>Reparatur-Protokoll</summary>
+          <ul id="repair-log"></ul>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
 
 <div class="studio">
   <section class="panel" id="code-panel">
@@ -205,10 +299,18 @@ h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: 
 
 <script type="application/json" id="registry-data">${registryJson}</script>
 <script type="application/json" id="examples-data">${examplesJson}</script>
+<script type="application/json" id="schema-data">${specSchemaJson}</script>
 
 <script>
 /* ================= Expander (identischer Code wie Build-Time) ================= */
 ${expander}
+
+/* ================= Intent-Verifikation: dieselben Module wie in den Tests ================= */
+${demoParserSource}
+${provenanceSource}
+${readbackSource}
+${repairSource}
+${intentSource}
 
 /* ================= Runtime (Delegation + ds-combobox-Carve-out) ================= */
 ${runtime}
@@ -226,13 +328,19 @@ const COMPONENTS_CSS = ${JSON.stringify(componentsCss)};
 const RUNTIME_JS = ${JSON.stringify(runtime)};
 
 const $ = id => document.getElementById(id);
+const SPEC_SCHEMA = JSON.parse(document.getElementById("schema-data").textContent);
 const EXAMPLES = JSON.parse(document.getElementById("examples-data").textContent);
 /* Tiefe Kopie ohne structuredClone: das Studio laeuft auch in jsdom (Tests)
    und in aelteren Browsern – JSON reicht, Specs sind reine Daten. */
 const cloneSpec = s => JSON.parse(JSON.stringify(s));
 const state = {
   spec: cloneSpec(EXAMPLES[0].spec),
-  lastGoodHtml: ""
+  lastGoodHtml: "",
+  /* Intent-Sitzung (docs/intent-verifikation.md): null = kein Gate. Sonst
+     { text, assumptions: [{ path, segs, text, reason, verified, baseline }] }.
+     baseline ist der Spec-Wert zum Zeitpunkt der Interpretation – weicht der
+     aktuelle Wert ab, hat der Intentgeber den Pfad angefasst (touch = verify). */
+  intent: null
 };
 
 /* ---------- Spec-Navigation ---------- */
@@ -438,6 +546,7 @@ function render() {
   const errors = validate(state.spec, registry);
   showErrors(errors);
   syncSpecEditor(errors);
+  syncVerification();
   if (errors.length) {
     $("stale-note").setAttribute("data-active", "");
     $("status").setAttribute("data-invalid", "");
@@ -595,9 +704,188 @@ function showErrors(errors) {
   panel.setAttribute("data-active", "");
 }
 
+/* ---------- Intent-Flow: Readback, Annahmen, Export-Gate ---------- */
+
+function setExportLock(open) {
+  const locked = open > 0;
+  for (const id of ["btn-export-spec", "btn-export-markup", "btn-export-pen"]) $(id).disabled = locked;
+  const note = $("gate-note");
+  if (!state.intent) { note.textContent = ""; note.removeAttribute("data-locked"); return; }
+  if (locked) {
+    note.setAttribute("data-locked", "");
+    note.textContent = open + " Annahme(n) unbestätigt – Exporte gesperrt, die Vorschau läuft trotzdem.";
+  } else {
+    note.removeAttribute("data-locked");
+    note.textContent = "Alle Annahmen bestätigt – Exporte frei.";
+  }
+}
+
+function exportsLocked() {
+  return !!(state.intent && state.intent.assumptions.some(a => !a.verified));
+}
+
+/** Nach jedem Render: touch = verify, dann Readback + Annahmen + Gate neu zeichnen. */
+function syncVerification() {
+  const s = state.intent;
+  if (!s) { $("verify-panel").hidden = true; setExportLock(0); return; }
+
+  for (const a of s.assumptions) {
+    if (!a.verified && JSON.stringify(getAtSegs(state.spec, a.segs)) !== a.baseline) a.verified = true;
+  }
+
+  $("verify-panel").hidden = false;
+  const openPaths = s.assumptions.filter(a => !a.verified).map(a => a.path);
+
+  const list = $("readback-list");
+  list.textContent = "";
+  for (const r of readbackRows(state.spec, registry)) {
+    const li = document.createElement("li");
+    li.className = "rb-row";
+    if (openPaths.some(p => p === r.path || p.startsWith(r.path + "."))) li.setAttribute("data-assumed", "");
+    li.textContent = r.text + " ";
+    for (const f of r.flags) {
+      const b = document.createElement("span");
+      b.className = "badge" + (f === "Carve-out" ? " carve" : "");
+      b.textContent = f;
+      li.appendChild(b);
+    }
+    list.appendChild(li);
+  }
+
+  const al = $("assumption-list");
+  al.textContent = "";
+  for (const a of s.assumptions) {
+    const li = document.createElement("li");
+    li.className = "as-row";
+    const label = document.createElement("label");
+    label.style.display = "flex"; label.style.gap = "0.5rem"; label.style.alignItems = "start";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = a.verified;
+    cb.dataset.asPath = a.path;
+    cb.addEventListener("click", () => { a.verified = cb.checked; syncVerification(); });
+    const span = document.createElement("span");
+    span.appendChild(document.createTextNode(a.text + " "));
+    const why = document.createElement("span");
+    why.className = "muted";
+    why.textContent = a.reason;
+    span.appendChild(why);
+    label.appendChild(cb); label.appendChild(span);
+    li.appendChild(label);
+    al.appendChild(li);
+  }
+
+  setExportLock(openPaths.length);
+}
+
+function renderRepairLog(history) {
+  const details = $("repair-details");
+  const log = $("repair-log");
+  log.textContent = "";
+  if (!history || !history.length) { details.hidden = true; return; }
+  details.hidden = false;
+  for (const round of history) {
+    for (const e of round.errors) {
+      const li = document.createElement("li");
+      li.appendChild(document.createTextNode("Runde " + (round.round + 1) + ": "));
+      const code = document.createElement("code");
+      code.textContent = "[" + e.code + "] " + e.path;
+      li.appendChild(code);
+      li.appendChild(document.createTextNode(" – " + e.message));
+      log.appendChild(li);
+    }
+  }
+}
+
+function beginIntentSession(text, spec, history) {
+  state.spec = spec;
+  state.intent = {
+    text,
+    assumptions: annotateAssumptions(text, spec).map(a => ({
+      ...a, verified: false, baseline: JSON.stringify(getAtSegs(spec, a.segs))
+    }))
+  };
+  renderRepairLog(history);
+  render();
+}
+
+function endIntentSession() {
+  state.intent = null;
+  $("verify-panel").hidden = true;
+  $("intent-help").hidden = true;
+  renderRepairLog(null);
+  setExportLock(0);
+}
+
+async function anthropicLLM(key, m) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({ model: "claude-sonnet-4-5", max_tokens: 4096, system: m.system, messages: [{ role: "user", content: m.user }] })
+  });
+  if (!res.ok) throw new Error("Anthropic API " + res.status + ": " + (await res.text()).slice(0, 200));
+  const data = await res.json();
+  return data.content.filter(b => b.type === "text").map(b => b.text).join("\\n");
+}
+
+async function runIntent() {
+  const text = $("intent-input").value.trim();
+  if (!text) return;
+  $("intent-help").hidden = true;
+  const key = $("api-key").value.trim();
+
+  if (!key) {
+    /* Ehrliches Label: deterministisch, kein Modell. Nichtverstehen ist null,
+       nie eine Halluzination – dann helfen Beispiel-Intents weiter. */
+    $("intent-mode").textContent = "Demo-Parser · deterministisch, kein Modell";
+    const spec = parseIntentDemo(text);
+    if (!spec) { $("intent-help").hidden = false; $("verify-panel").hidden = true; return; }
+    beginIntentSession(text, spec, []);
+    return;
+  }
+
+  $("intent-mode").textContent = "Modell: claude-sonnet-4-5 · denkt…";
+  $("btn-intent").disabled = true;
+  try {
+    const result = await specFromIntent(text, registry, SPEC_SCHEMA, m => anthropicLLM(key, m), { maxRounds: 3 });
+    if (!result.ok) {
+      $("intent-mode").textContent = "Modell: nicht konvergiert – Protokoll unten";
+      renderRepairLog(result.history);
+      $("verify-panel").hidden = false;
+      return;
+    }
+    $("intent-mode").textContent = "Modell: claude-sonnet-4-5 · " + result.rounds + " Reparaturrunde(n)";
+    beginIntentSession(text, result.spec, result.history);
+  } catch (e) {
+    $("intent-mode").textContent = "Modell-Fehler: " + e.message;
+  } finally {
+    $("btn-intent").disabled = false;
+  }
+}
+
+(function initIntentUi() {
+  const host = $("intent-examples");
+  for (const ex of DEMO_EXAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ex-intent";
+    b.textContent = ex;
+    b.addEventListener("click", () => { $("intent-input").value = ex; runIntent(); });
+    host.appendChild(b);
+  }
+  $("btn-intent").addEventListener("click", runIntent);
+  $("intent-input").addEventListener("keydown", e => { if (e.key === "Enter") runIntent(); });
+})();
+
 /* ---------- Toolbar + Exporte ---------- */
 $("btn-apply-spec").addEventListener("click", () => applySpecText(specTextFromEditor()));
 $("btn-new").addEventListener("click", () => {
+  endIntentSession();
   state.spec = { pattern: "stack", attrs: { gap: "section" }, children: [ { pattern: "alert", slots: { content: "Leerer Stack – über die (+)-Punkte füllen." } } ] };
   render();
 });
@@ -624,6 +912,7 @@ function renderExampleCards() {
     pat.textContent = "Patterns: " + ex.patterns;
     card.appendChild(pat);
     card.addEventListener("click", () => {
+      endIntentSession();
       state.spec = cloneSpec(ex.spec);
       const dlg = $("examples");
       if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
@@ -647,12 +936,17 @@ function download(filename, text, type) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
-$("btn-export-spec").addEventListener("click", () => download("spec.json", JSON.stringify(state.spec, null, 2), "application/json"));
+$("btn-export-spec").addEventListener("click", () => {
+  if (exportsLocked()) return;
+  download("spec.json", JSON.stringify(state.spec, null, 2), "application/json");
+});
 $("btn-export-markup").addEventListener("click", () => {
+  if (exportsLocked()) return;
   if (validate(state.spec, registry).length) { selectCodeTab("spec"); return; }
   download("markup.html", expand(state.spec, registry), "text/html");
 });
 $("btn-export-pen").addEventListener("click", () => {
+  if (exportsLocked()) return;
   if (validate(state.spec, registry).length) { selectCodeTab("spec"); return; }
   download("pen.html", buildPen(state.spec, registry, {
     title: "AXDS Pen – aus dem Studio",
