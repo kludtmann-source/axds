@@ -2,7 +2,7 @@
 
 Walking Skeleton der Architektur: **Das Produkt ist die Registry + der Expander. Plain semantisches HTML ist deren Runtime-Target.**
 
-Grundgesetz: Jede Schicht spricht das Format ihres Konsumenten. LLMs schreiben Specs, nie Markup. Designer designen gegen das Markup, nie an der Struktur. Markup entsteht ausschließlich deterministisch.
+Grundgesetz: Jede Schicht spricht das Format ihres Konsumenten. LLMs schreiben Specs, nie Markup. Designer designen gegen das Markup, nie an der Struktur. Markup entsteht ausschließlich deterministisch. Yay!
 
 ```
 LLM ──► Spec (JSON) ──► Validierung ──► Expander ──► kanonisches Markup ──► plain HTML + Delegation
@@ -28,7 +28,13 @@ Das Expansions-Target ist **natives, semantisches HTML** — zugleich die Design
 
 <div ds-text-field invalid>
   <label for="ds-text-field-1-input">IBAN</label>
-  <input id="ds-text-field-1-input" name="iban" type="text" aria-invalid="true" aria-describedby="ds-text-field-1-err">
+  <input
+    id="ds-text-field-1-input"
+    name="iban"
+    type="text"
+    aria-invalid="true"
+    aria-describedby="ds-text-field-1-err"
+  />
   <p ds-error id="ds-text-field-1-err">Ungültige IBAN.</p>
 </div>
 ```
@@ -60,7 +66,7 @@ Der Ausbau von 10 auf 25 Patterns hat das zentrale Versprechen getestet: **kein 
 
 Wiederholte Daten (Auswahloptionen) sind **Daten, keine Kind-Patterns**: Der Slot-Typ `options` nimmt `{ value, label }`-Listen, die `forEach`-Template-Direktive rendert sie deterministisch — mit per-Option eindeutigen IDs, sodass `label[for]`/`input[id]`-Paare pro Option automatisch verdrahtet sind. `select`, `radio-group` und `combobox` konsumieren denselben Typ. Governance inklusive: Der gemeinsame Radio-`name` steht EINMAL in der Spec und wird auf jede Option verdrahtet (die Gruppe ist nicht auseinanderreissbar), und eine Radio-„Gruppe" mit einer Option failt (`min: 2`).
 
-**Der Carve-out:** `combobox` ist das einzige Pattern ohne natives Äquivalent — als solches in der Registry *markiert* (`a11y.native: null` + `a11y.carveOut` mit Begründung, Liste der runtime-gemanagten ARIA-Zustände, No-JS-Fallback und dem Custom-Element-Vermerk). Das statische ARIA-Gerüst (role/aria-controls/aria-autocomplete) steht im kanonischen Markup, die Runtime führt nur den dynamischen Teil (expanded, activedescendant, Filterung, Tastatur nach W3C APG). Ohne JS degradiert es zum bedienbaren Textfeld. Ein Test erzwingt, dass alle anderen Patterns ihr natives Fundament deklarieren — Carve-outs bleiben Ausnahme, nicht Muster.
+**Der Carve-out:** `combobox` ist das einzige Pattern ohne natives Äquivalent — als solches in der Registry _markiert_ (`a11y.native: null` + `a11y.carveOut` mit Begründung, Liste der runtime-gemanagten ARIA-Zustände, No-JS-Fallback und dem Custom-Element-Vermerk). Das statische ARIA-Gerüst (role/aria-controls/aria-autocomplete) steht im kanonischen Markup, die Runtime führt nur den dynamischen Teil (expanded, activedescendant, Filterung, Tastatur nach W3C APG). Ohne JS degradiert es zum bedienbaren Textfeld. Ein Test erzwingt, dass alle anderen Patterns ihr natives Fundament deklarieren — Carve-outs bleiben Ausnahme, nicht Muster.
 
 ## AI-ready konkret: Schema-Export + Repair-Loop + Intent
 
@@ -98,7 +104,7 @@ Die Gates brauchen die devDependencies (`axe-core`, `jsdom`, `ajv`): einmal `npm
 
 `npm run build:pen -- specs/schaden-melden.json` → `dist/pen.html`: **ein** File, CodePen-tauglich (null Dependencies, null Netz), drei markierte Zonen. Zone 1: die Tokens als editierbarer `:root`-Block — die Design-Fläche, live im echten DOM mit echtem Fokus-Ring statt Figma-Simulation. Zone 2: Komponenten-CSS (nur Semantics). Zone 3: das kanonische Markup — read-only; wer hier umbauen will, wünscht sich ein Pattern und wendet sich an die Registry. Der eingebaute **Token-Export**-Knopf difft die Deklarationen in Zone 1 gegen den Build-Stand und gibt genau die geänderten Tokens als DTCG-JSON-Pfade aus — der Rückweg Designer → `registry/tokens.json` ist Copy-Paste, kein Screenshot.
 
-Der Designer designt nicht die Struktur — er designt *gegen* sie: Tokens und Komponenten-CSS sind seine Flächen, Strukturwünsche sind Pattern-Wünsche an die Registry.
+Der Designer designt nicht die Struktur — er designt _gegen_ sie: Tokens und Komponenten-CSS sind seine Flächen, Strukturwünsche sind Pattern-Wünsche an die Registry.
 
 ## Token-Pipeline
 
