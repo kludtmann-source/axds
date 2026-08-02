@@ -23,6 +23,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
+import { faviconDataUri } from "../src/brand/mark.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
@@ -141,6 +142,7 @@ const html = `<!doctype html>
 <title>${escapeHtml(TITLE)}</title>
 <meta name="description" content="${escapeHtml(DESCRIPTION)}">
 <meta name="color-scheme" content="light">
+<link rel="icon" href="${faviconDataUri()}">
 <style>
 ${tokensCss}
 ${componentsCss}

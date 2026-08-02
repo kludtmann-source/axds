@@ -36,7 +36,7 @@ function tokenMap(tokens) {
   return map;
 }
 
-export function buildPen(spec, registry, { title = "AXDS Pen", tokensCss, componentsCss, runtimeJs }) {
+export function buildPen(spec, registry, { title = "AXDS Pen", tokensCss, componentsCss, runtimeJs, faviconHref = "" }) {
   const markup = expand(spec, registry);
   const map = tokenMap(registry.tokens);
 
@@ -45,7 +45,7 @@ export function buildPen(spec, registry, { title = "AXDS Pen", tokensCss, compon
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeText(title)}</title>
+<title>${escapeText(title)}</title>${faviconHref ? `\n<link rel="icon" href="${faviconHref}">` : ""}
 
 <!-- ======================================================================
      ZONE 1 · TOKENS — HIER designen.

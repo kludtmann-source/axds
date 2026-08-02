@@ -31,7 +31,11 @@ await test("Landing: kein Runtime-JS – die Seite traegt ohne JavaScript", asyn
 });
 
 await test("Landing: selbst-enthalten – kein externer Request", async () => {
-  assert.equal(doc.querySelectorAll("link[href], img[src], iframe[src]").length, 0);
+  // Einzige erlaubte Referenz: das Marken-Favicon als data:-URI (kein Request).
+  const refs = [...doc.querySelectorAll("link[href], img[src], iframe[src]")]
+    .filter(el => !(el.matches('link[rel="icon"]') && el.getAttribute("href").startsWith("data:")));
+  assert.equal(refs.length, 0);
+  assert.ok(doc.querySelector('link[rel="icon"][href^="data:image/svg+xml"]'), "Marken-Favicon vorhanden");
   assert.ok(!/https?:\/\/[^"']*\.(css|js)\b/.test(html), "keine externen Stylesheets/Skripte");
 });
 

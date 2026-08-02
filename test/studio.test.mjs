@@ -367,4 +367,13 @@ await test("Token-Beschreibungen: Lese-Modus zeigt alle, Primitives bleiben ohne
   assert.equal([...d.querySelectorAll(".tok-desc")].filter(x => !x.hidden).length, 0, "Toggle schliesst wieder");
 });
 
+await test("Marke: Wortmarke im Header, Favicon als data-URI, Punkt-x mit Kreuzungs-Luecke", async () => {
+  const d = boot(); await tick();
+  const svg = d.querySelector("header h1 svg");
+  assert.ok(svg, "Wortmarke im Header");
+  assert.equal(svg.getAttribute("aria-label"), "axds");
+  assert.match(svg.innerHTML, /stroke-dasharray="11.8 9.26"/, "Teal faellt als Quadratpunkte");
+  assert.ok(d.querySelector('link[rel="icon"][href^="data:image/svg+xml"]'), "Favicon self-contained");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

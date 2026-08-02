@@ -4,6 +4,7 @@
  *  damit ohne JavaScript bedien- und absendbar; die Runtime waere reines Enhancement. */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand } from "../src/expander/expand.mjs";
+import { faviconDataUri } from "../src/brand/mark.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const spec = JSON.parse(readFileSync("specs/examples/kontakt.json", "utf8"));
@@ -18,6 +19,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AXDS – SSR / No-JS Beweis</title>
+<link rel="icon" href="${faviconDataUri()}">
 <style>
 ${tokensCss}
 ${componentsCss}

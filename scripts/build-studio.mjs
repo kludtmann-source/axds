@@ -17,6 +17,7 @@
  * Textarea zurueck (derselbe Pfad, ueber den auch die jsdom-Tests laufen).
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { wordmarkSvg, faviconDataUri } from "../src/brand/mark.mjs";
 
 const noScriptEnd = s => s.replaceAll("</script", "<\\/script");
 
@@ -39,6 +40,12 @@ const provenanceSource = noScriptEnd(readFileSync("src/intent/provenance.mjs", "
 const readbackSource = noScriptEnd(readFileSync("src/intent/readback.mjs", "utf8").replaceAll("export ", ""));
 const repairSource = noScriptEnd(readFileSync("src/repair/repair.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const tokenOverridesSource = noScriptEnd(readFileSync("src/tokens/overrides.mjs", "utf8").replaceAll("export ", ""));
+/* Marke: Wortmarke wird zur Build-Zeit gerendert (statisches SVG im Header);
+   das Modul wird zusaetzlich inline eingebettet, damit der Pen-Export im
+   Browser dasselbe Favicon erzeugt. Geist Mono 600 kommt aus assets/fonts/
+   (OFL, siehe GEIST-LICENSE) - nur fuer die Glyphen a, d, s der Marke. */
+const markSource = noScriptEnd(readFileSync("src/brand/mark.mjs", "utf8").replaceAll("export ", ""));
+const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
 const intentSource = noScriptEnd(readFileSync("src/intent/intent.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const specSchemaJson = readFileSync("dist/spec.schema.json", "utf8").replaceAll("</", "<\\/");
 /* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
@@ -60,8 +67,10 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AXDS Studio – Code + Liveview</title>
+<title>axds Studio – Code + Liveview</title>
+<link rel="icon" href="${faviconDataUri()}">
 <style>
+@font-face { font-family: "Geist Mono"; font-weight: 600; src: url(data:font/woff2;base64,${geistMono600}) format("woff2"); }
 ${tokensCss}
 ${componentsCss}
 
@@ -78,7 +87,9 @@ header {
   border-block-end: 1px solid var(--ax-color-border-subtle);
   background: var(--ax-color-surface-raised);
 }
-h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; } h1 .ax { color: var(--ax-color-action-secondary-fg-idle); }
+h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; }
+h1.brand { display: flex; align-items: center; gap: 0.55rem; }
+h1.brand svg { display: block; }
 #status { font-size: var(--ax-font-size-label); color: var(--ax-color-text-muted); }
 #status[data-invalid] { color: var(--ax-color-danger-text); font-weight: 600; }
 .studio {
@@ -278,7 +289,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 </head>
 <body>
 <header>
-  <h1><span class="ax">AX</span>DS Studio</h1>
+  <h1 class="brand">${wordmarkSvg({ height: 26 })}<span>Studio</span></h1>
   <span id="status" role="status">bereit</span>
   <span style="flex:1"></span>
   <button ds-button="ghost" type="button" id="btn-new">Neu</button>
@@ -389,6 +400,7 @@ ${readbackSource}
 ${repairSource}
 ${intentSource}
 ${tokenOverridesSource}
+${markSource}
 
 /* ================= Runtime (Delegation + ds-combobox-Carve-out) ================= */
 ${runtime}
@@ -1322,7 +1334,8 @@ $("btn-export-pen").addEventListener("click", () => {
   if (validate(state.spec, registry).length) { selectCodeTab("spec"); return; }
   download("pen.html", buildPen(state.spec, registry, {
     title: "AXDS Pen – aus dem Studio",
-    tokensCss: TOKENS_CSS + tokenOverrideSuffix(), componentsCss: COMPONENTS_CSS, runtimeJs: RUNTIME_JS
+    tokensCss: TOKENS_CSS + tokenOverrideSuffix(), componentsCss: COMPONENTS_CSS, runtimeJs: RUNTIME_JS,
+    faviconHref: faviconDataUri()
   }), "text/html");
 });
 
