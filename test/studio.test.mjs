@@ -334,4 +334,37 @@ await test("Kontrast live: WCAG-Verletzung erscheint beim Editieren, Reset raeum
   assert.ok(d.getElementById("token-contrast").hidden, "Reset entfernt die Warnungen");
 });
 
+/* ---- Design-Entscheidungen am Token: DTCG-$description lesbar ---- */
+
+await test("Token-Beschreibungen: jedes Semantic hat Info-Toggle, Text kommt aus der Registry", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  const registry = JSON.parse(d.getElementById("registry-data").textContent);
+  const semantics = d.querySelectorAll("#token-groups > details:first-child .tok-row");
+  const infos = d.querySelectorAll("#token-groups > details:first-child .tok-info");
+  assert.equal(infos.length, semantics.length, "jede Semantic-Zeile traegt den Info-Knopf");
+  // Stichprobe: focus.ring erklaert seine Entscheidung
+  const info = [...infos].find(i => i.getAttribute("aria-label").includes("focus.ring"));
+  assert.equal(info.getAttribute("aria-expanded"), "false");
+  info.click();
+  assert.equal(info.getAttribute("aria-expanded"), "true");
+  const desc = d.getElementById(info.getAttribute("aria-controls"));
+  assert.ok(!desc.hidden, "Beschreibung sichtbar");
+  assert.equal(desc.textContent, registry.tokens.semantic.color.focus.ring.$description, "Text ist Registry-Daten, nicht UI-Kopie");
+  assert.match(desc.textContent, /Fokus-Signatur/);
+});
+
+await test("Token-Beschreibungen: Lese-Modus zeigt alle, Primitives bleiben ohne", async () => {
+  const d = boot(); await tick();
+  d.getElementById("ctab-tokens").click();
+  d.getElementById("btn-token-desc").click();
+  const sichtbar = [...d.querySelectorAll(".tok-desc")].filter(x => !x.hidden);
+  assert.ok(sichtbar.length >= 53, `alle Semantics offen (${sichtbar.length})`);
+  assert.equal(d.getElementById("btn-token-desc").getAttribute("aria-pressed"), "true");
+  assert.equal(d.querySelectorAll("#token-groups > details:last-child .tok-info").length, 0,
+    "Primitives sind Rohwerte – Entscheidungen wohnen in den Semantics");
+  d.getElementById("btn-token-desc").click();
+  assert.equal([...d.querySelectorAll(".tok-desc")].filter(x => !x.hidden).length, 0, "Toggle schliesst wieder");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

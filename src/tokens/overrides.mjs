@@ -26,7 +26,10 @@ export function collectTokenList(tokens) {
           dtcg: layer + "." + p.join("."),
           varName: (layer === "primitive" ? "--ax-p-" : "--ax-") + p.join("-"),
           type: val.$type ?? "unknown",
-          value: val.$value
+          value: val.$value,
+          /* DTCG-$description: die Design-Entscheidung hinter dem Token.
+             Fuer Semantics per Build-Gate erzwungen, nie optional-leer. */
+          description: typeof val.$description === "string" ? val.$description : null
         });
       } else if (val && typeof val === "object") {
         walk(val, layer, [...path, key]);

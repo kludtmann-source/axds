@@ -42,6 +42,29 @@ if (schemaErrors.length) {
 }
 const tokens = JSON.parse(readFileSync("registry/tokens.json", "utf8"));
 
+// Semantics sind die Konsum-Schicht UND die Design-Entscheidungs-Schicht:
+// Jedes semantische Token MUSS seine Entscheidung als $description tragen
+// (DTCG-Standardfeld). Ein Token ohne Begruendung ist hier ein Build-Fehler,
+// keine Doku-Luecke – dieselbe Fehlerkultur wie bei Labels und Constraints.
+(function requireDescriptions(node, path) {
+  for (const [key, val] of Object.entries(node)) {
+    if (key.startsWith("$")) continue;
+    if (val && typeof val === "object" && "$value" in val) {
+      const desc = val.$description;
+      if (typeof desc !== "string" || desc.trim().length < 20) {
+        schemaErrors.push(`tokens.semantic.${[...path, key].join(".")}: $description fehlt oder ist zu duenn (< 20 Zeichen) – jedes semantische Token dokumentiert seine Design-Entscheidung.`);
+      }
+    } else if (val && typeof val === "object") {
+      requireDescriptions(val, [...path, key]);
+    }
+  }
+})(tokens.semantic ?? {}, []);
+
+if (schemaErrors.length) {
+  console.error("Token-Validierung fehlgeschlagen:\n" + schemaErrors.map(e => `- ${e}`).join("\n"));
+  process.exit(1);
+}
+
 const body = { patterns, tokens };
 const hash = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 // Version aus package.json statt doppelt gepflegter Konstante – zwei Wahrheiten

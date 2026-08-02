@@ -226,6 +226,23 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 .tok-row input[type="color"] { inline-size: 2.4rem; block-size: 1.6rem; padding: 0; border: 1px solid var(--ax-color-border-subtle); border-radius: var(--ax-radius-control); background: var(--ax-color-surface-raised); cursor: pointer; }
 .tok-row input:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
 .tok-row[data-invalid] { background: var(--ax-color-feedback-danger-bg); }
+.tok-info {
+  font: inherit; font-size: 0.72rem; font-weight: 700;
+  inline-size: 1.35rem; block-size: 1.35rem; flex: none;
+  border: 1px solid var(--ax-color-border-subtle); border-radius: 50%;
+  background: var(--ax-color-surface-raised); color: var(--ax-color-text-accent);
+  cursor: pointer;
+}
+.tok-info:hover, .tok-info[aria-expanded="true"] { border-color: var(--ax-color-action-secondary-border-idle); background: var(--ax-color-surface-tint); }
+.tok-info:focus-visible { outline: 3px solid var(--ax-color-focus-ring); outline-offset: 1px; }
+.tok-desc {
+  margin: 0; padding: 0.35rem 0.5rem 0.5rem 0.7rem;
+  border-inline-start: 3px solid var(--ax-color-border-accent);
+  background: var(--ax-color-surface-raised);
+  font-size: var(--ax-font-size-label); line-height: 1.5;
+  color: var(--ax-color-text-muted);
+}
+.tok-desc[hidden] { display: none; }
 .tok-row input[aria-invalid="true"] { border-color: var(--ax-color-danger-text); }
 #token-contrast[hidden] { display: none; }
 #token-contrast { margin-block-end: var(--ax-space-inline-control); }
@@ -319,6 +336,7 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
     <div id="token-editor" hidden>
       <div class="tok-bar">
         <button ds-button="secondary" type="button" id="btn-token-export">DTCG-Diff ↓</button>
+        <button ds-button="ghost" type="button" id="btn-token-desc" aria-pressed="false">Beschreibungen</button>
         <button ds-button="ghost" type="button" id="btn-token-reset">Zurücksetzen</button>
         <span id="token-state" class="muted" role="status"></span>
       </div>
@@ -1088,6 +1106,8 @@ function updateTokenState() {
 }
 
 function tokenRow(t) {
+  const item = document.createElement("div");
+  item.className = "tok-item";
   const row = document.createElement("div");
   row.className = "tok-row";
   row.dataset.var = t.varName;
@@ -1132,7 +1152,32 @@ function tokenRow(t) {
     updateContrastPanel();
   });
   row.appendChild(input);
-  return row;
+  item.appendChild(row);
+
+  /* DTCG-$description: die Design-Entscheidung hinter dem Token, lesbar am
+     Ort der Entscheidung. Fuer Semantics per Build-Gate erzwungen - der
+     Info-Knopf kann also nie ins Leere zeigen. */
+  if (t.description) {
+    const desc = document.createElement("p");
+    desc.className = "tok-desc";
+    desc.hidden = !state.tokenDescOpen;
+    desc.id = "desc-" + t.varName.slice(2);
+    desc.textContent = t.description;
+    const info = document.createElement("button");
+    info.type = "button";
+    info.className = "tok-info";
+    info.textContent = "i";
+    info.setAttribute("aria-label", "Design-Entscheidung zu " + t.dtcg);
+    info.setAttribute("aria-expanded", String(!desc.hidden));
+    info.setAttribute("aria-controls", desc.id);
+    info.addEventListener("click", () => {
+      desc.hidden = !desc.hidden;
+      info.setAttribute("aria-expanded", String(!desc.hidden));
+    });
+    row.insertBefore(info, row.firstChild);
+    item.appendChild(desc);
+  }
+  return item;
 }
 
 function renderTokenEditor() {
@@ -1179,6 +1224,19 @@ function updateContrastPanel() {
   box.appendChild(ul);
   host.appendChild(box);
 }
+
+/* Lese-Modus: alle Design-Entscheidungen auf einmal - der Token-Editor wird
+   zur lesbaren Begruendung des Systems, nicht nur zur Stellschraube. */
+state.tokenDescOpen = false;
+$("btn-token-desc").addEventListener("click", () => {
+  state.tokenDescOpen = !state.tokenDescOpen;
+  $("btn-token-desc").setAttribute("aria-pressed", String(state.tokenDescOpen));
+  for (const desc of document.querySelectorAll(".tok-desc")) {
+    desc.hidden = !state.tokenDescOpen;
+    const info = document.querySelector('[aria-controls="' + desc.id + '"]');
+    if (info) info.setAttribute("aria-expanded", String(state.tokenDescOpen));
+  }
+});
 
 $("btn-token-reset").addEventListener("click", () => {
   tokenOverrides = {};

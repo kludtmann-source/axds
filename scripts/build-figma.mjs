@@ -37,7 +37,8 @@ const variables = list.map(t => {
     hex: !ref && t.type === "color" ? raw : null,
     px: !ref && t.type === "dimension" && raw.endsWith("rem") ? parseFloat(raw) * 16
       : !ref && t.type === "dimension" && raw.endsWith("px") ? parseFloat(raw) : null,
-    num: !ref && t.type === "number" ? parseFloat(raw) : null
+    num: !ref && t.type === "number" ? parseFloat(raw) : null,
+    description: t.description || ""
   };
 });
 
@@ -81,6 +82,7 @@ async function main() {
       const target = byDtcg[t.ref];
       if (!target) { skipped.push(t.dtcg); continue; }
       const v = figma.variables.createVariable(t.name, collection, target.resolvedType);
+      if (t.description) v.description = t.description;
       v.setValueForMode(modeId, figma.variables.createVariableAlias(target));
       byDtcg[t.dtcg] = v;
       continue;
@@ -91,6 +93,7 @@ async function main() {
     else if (t.num !== null) { type = "FLOAT"; value = t.num; }
     else { skipped.push(t.dtcg); continue; }
     const v = figma.variables.createVariable(t.name, collection, type);
+    if (t.description) v.description = t.description;
     v.setValueForMode(modeId, value);
     byDtcg[t.dtcg] = v;
   }
@@ -221,6 +224,7 @@ writeFileSync("dist/figma-plugin/report.json", JSON.stringify({
   variables: variables.length,
   aliases: aliasCount,
   components: buttonVariants.length + alertTones.length + 2,
+  described: variables.filter(v => v.description).length,
   source: "generiert aus registry/tokens.json + Pattern-enums"
 }, null, 2) + "\n");
 

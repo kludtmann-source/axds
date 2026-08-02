@@ -91,4 +91,13 @@ test("resolveWithOverrides: Override auf der Primitive schlaegt auf Semantics du
   assert.match(resolveWithOverrides(list, ring, {}), /^#[0-9A-Fa-f]{6}$/);
 });
 
+test("Beschreibungen: jedes semantische Token traegt seine Design-Entscheidung", () => {
+  const semantics = list.filter(t => t.layer === "semantic");
+  for (const t of semantics) {
+    assert.ok(t.description && t.description.trim().length >= 20, `${t.dtcg} ohne substanzielle $description`);
+  }
+  assert.ok(list.filter(t => t.layer === "primitive").every(t => t.description === null),
+    "Primitives sind Rohwerte ohne Entscheidungs-Anspruch");
+});
+
 console.log(`\n${passed} Token-Tests gruen.`);
