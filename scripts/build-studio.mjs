@@ -323,11 +323,18 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 /* Expandiert liegt die Buehne UEBER der Seite (kein Layout-Shift): der
    Surface-Wrapper wird absolut, ::before reserviert exakt die eingeklappte
    Hoehe im Fluss - darunter bewegt sich nichts. */
-#intent-panel[data-expanded]::before {
+#intent-panel[data-expanded]::before,
+#intent-panel[data-collapsing]::before {
   content: ""; display: block; block-size: var(--intent-reserve, 3.4rem);
 }
-#intent-panel[data-expanded] #intent-surface {
+/* data-collapsing: die Buehne bleibt waehrend der Schrumpf-Transition absolut
+   (sonst schiebt die noch grosse Textarea den Hintergrund) - aber ohne
+   Karten-Optik, damit sie schon wie die eingeklappte Leiste aussieht. */
+#intent-panel[data-expanded] #intent-surface,
+#intent-panel[data-collapsing] #intent-surface {
   position: absolute; inset-inline: 0; inset-block-start: 0; z-index: 50;
+}
+#intent-panel[data-expanded] #intent-surface {
   background: var(--ax-color-surface-raised);
   border: 1px solid var(--ax-color-border-subtle);
   border-radius: var(--ax-radius-region);
@@ -1440,16 +1447,33 @@ function expandIntent() {
   if (intentPanel.hasAttribute("data-expanded")) return;
   /* Exakte Platzreservierung: die eingeklappte Hoehe bleibt im Fluss stehen,
      die Buehne legt sich als Overlay darueber - nichts darunter bewegt sich. */
-  const h = $("intent-surface").offsetHeight;
-  if (h) intentPanel.style.setProperty("--intent-reserve", h + "px");
+  if (intentPanel.hasAttribute("data-collapsing")) {
+    intentPanel.removeAttribute("data-collapsing");
+  } else {
+    const h = $("intent-surface").offsetHeight;
+    if (h) intentPanel.style.setProperty("--intent-reserve", h + "px");
+  }
   intentPanel.setAttribute("data-expanded", "");
   $("intent-backdrop").hidden = false;
   $("intent-extras").hidden = false;
 }
 function collapseIntent() {
+  if (!intentPanel.hasAttribute("data-expanded")) return;
   intentPanel.removeAttribute("data-expanded");
   $("intent-backdrop").hidden = true;
   $("intent-extras").hidden = true;
+  /* Zweiphasig: absolut bleiben, bis die Textarea fertig geschrumpft ist -
+     erst dann zurueck in den Fluss. Die Rueckkehr ist dann hoehengleich mit
+     der Reservierung: nichts bewegt sich, beim Zuklappen wie beim Aufklappen. */
+  intentPanel.setAttribute("data-collapsing", "");
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    intentPanel.removeAttribute("data-collapsing");
+  };
+  $("intent-input").addEventListener("transitionend", finish, { once: true });
+  setTimeout(finish, 300); /* Fallback: reduced motion oder ohne Transition */
 }
 $("btn-new").addEventListener("click", () => { expandIntent(); $("intent-input").focus(); });
 $("intent-input").addEventListener("focus", expandIntent);
