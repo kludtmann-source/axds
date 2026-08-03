@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/GeistMono-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Geist'; src: url('assets/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
+body { margin: 0; background: #070E0B; color: #EAF4EE; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+a { color: #7FD6C2; } a:hover { color: #35F1C3; }
+::selection { background: rgba(53,241,195,.28); }
+</style>
+</helmet>
+<div style="min-height:100vh; display:flex; flex-direction:column">
+<nav style="display:flex; align-items:center; gap:32px; padding:14px 32px; border-bottom:1px solid rgba(127,214,194,.14); background:rgba(7,14,11,.88); z-index:10">
+  <a href="AXDS Landing.dc.html" style="display:flex; text-decoration:none" aria-label="axds">
+    <svg width="62" height="34" viewBox="-6 -6 258 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
+      <text x="0" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">a</text>
+      <line x1="64" y1="46" x2="116" y2="100" stroke="#35F1C3" stroke-width="14.5" stroke-linecap="butt" stroke-dasharray="14.5 5.66"></line>
+      <line x1="64" y1="100" x2="116" y2="46" stroke="#FF7A5C" stroke-width="14.5" stroke-linecap="butt"></line>
+      <text x="120" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">ds</text>
+      <line x1="64" y1="120" x2="116" y2="120" stroke="#EAF4EE" stroke-width="11.2" stroke-linecap="butt"></line>
+    </svg>
+  </a>
+  <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; color:#9BB0A6">studio</span>
+  <div style="display:flex; gap:24px; margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px">
+    <a href="AXDS Components.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">komponenten</a>
+    <a href="AXDS Tokens.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">tokens · dtcg</a>
+  </div>
+</nav>
+
+<div data-screen-label="Intent-Leiste" style="display:flex; gap:14px; align-items:center; padding:16px 32px; border-bottom:1px solid rgba(53,241,195,.25); background:#0A140F; box-shadow:0 4px 32px rgba(53,241,195,.06)">
+  <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; letter-spacing:.1em; color:#35F1C3; text-shadow:0 0 14px rgba(53,241,195,.5)">INTENT</span>
+  <div style="flex:1; display:flex; align-items:center; gap:12px; background:#070E0B; border:1px solid rgba(53,241,195,.4); border-radius:8px; padding:11px 16px; box-shadow:inset 0 0 20px rgba(53,241,195,.05)">
+    <span style="font-size:15px; color:#EAF4EE">Kontaktformular mit Name, E-Mail und Nachricht</span>
+    <span style="width:2px; height:18px; background:#35F1C3; box-shadow:0 0 8px rgba(53,241,195,.8)"></span>
+  </div>
+  <button type="button" style="font:inherit; font-weight:650; font-size:14px; padding:11px 20px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:#35F1C3; color:#04110C; box-shadow:0 0 20px rgba(53,241,195,.35)" style-hover="box-shadow:0 0 36px rgba(53,241,195,.6)">Verstehen</button>
+</div>
+
+<div style="flex:1; display:grid; grid-template-columns:1fr 1.1fr; min-height:640px">
+  <div data-screen-label="Code" style="border-right:1px solid rgba(127,214,194,.14); display:flex; flex-direction:column; background:#050A08">
+    <div style="display:flex; gap:2px; padding:10px 20px 0; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px">
+      <span style="padding:8px 16px; border-radius:6px 6px 0 0; background:#0E1A15; color:#35F1C3; border:1px solid rgba(53,241,195,.3); border-bottom:none">spec.json</span>
+      <span style="padding:8px 16px; color:#66746E; cursor:pointer" style-hover="color:#9BB0A6">markup.html · read-only</span>
+    </div>
+    <pre style="flex:1; margin:0; padding:24px 28px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; line-height:1.75; color:#C9E7DF; overflow:auto; border-top:1px solid rgba(53,241,195,.2)"><span style="color:#66746E"> 1</span>  {
+<span style="color:#66746E"> 2</span>    "pattern": <span style="color:#35F1C3">"form"</span>,
+<span style="color:#66746E"> 3</span>    "slots": { "title": <span style="color:#F2A08F">"Kontakt"</span>, "submitLabel": <span style="color:#F2A08F">"Senden"</span> },
+<span style="color:#66746E"> 4</span>    "children": [
+<span style="color:#66746E"> 5</span>      { "pattern": <span style="color:#35F1C3">"text-field"</span>,
+<span style="color:#66746E"> 6</span>        "attrs": { "name": "name", <span style="background:rgba(241,199,53,.18); border-bottom:1px dashed #F1D75C">"required": true</span> },
+<span style="color:#66746E"> 7</span>        "slots": { "label": <span style="color:#F2A08F">"Name"</span> } },
+<span style="color:#66746E"> 8</span>      { "pattern": <span style="color:#35F1C3">"text-field"</span>,
+<span style="color:#66746E"> 9</span>        "attrs": { "name": "email", "type": "email", "required": true },
+<span style="color:#66746E">10</span>        "slots": { "label": <span style="color:#F2A08F">"E-Mail-Adresse"</span> } },
+<span style="color:#66746E">11</span>      { "pattern": <span style="color:#35F1C3">"textarea"</span>,
+<span style="color:#66746E">12</span>        "attrs": { "name": "nachricht" },
+<span style="color:#66746E">13</span>        "slots": { "label": <span style="color:#F2A08F">"Nachricht"</span>,
+<span style="color:#66746E">14</span>          <span style="background:rgba(241,199,53,.18); border-bottom:1px dashed #F1D75C">"hint": "Wir antworten in 1–2 Tagen."</span> } }
+<span style="color:#66746E">15</span>    ]
+<span style="color:#66746E">16</span>  }</pre>
+    <div style="padding:14px 28px; border-top:1px solid rgba(127,214,194,.14); font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E; display:flex; gap:16px">
+      <span style="color:#35F1C3">✓ spec valide</span><span>expander: 0 Fehler</span><span style="margin-left:auto; color:#F1D75C">2 Annahmen offen</span>
+    </div>
+  </div>
+
+  <div data-screen-label="Liveview" style="display:flex; flex-direction:column">
+    <div style="display:flex; align-items:center; gap:12px; padding:10px 24px; border-bottom:1px solid rgba(127,214,194,.14); font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">
+      <span>LIVEVIEW</span><span style="color:#35F1C3">echter Expander · echte Runtime</span>
+      <button type="button" disabled="disabled" style="margin-left:auto; font:inherit; font-size:12px; padding:7px 14px; border-radius:6px; border:1px solid rgba(127,214,194,.25); background:transparent; color:#66746E; cursor:not-allowed">Export gesperrt — 2 Annahmen offen 🔒</button>
+    </div>
+    <div style="flex:1; padding:32px; background:#0A140F; overflow:auto">
+      <div style="max-width:480px; margin:0 auto; background:#FAFBF9; border-radius:8px; padding:32px; color:#0E1A15">
+        <h2 style="margin:0 0 24px; font-size:20px; font-weight:650">Kontakt</h2>
+        <div style="margin-bottom:18px; position:relative">
+          <label style="display:block; font-size:14px; font-weight:600; margin-bottom:6px">Name <span style="color:#A02015">*</span>
+            <span style="display:inline-flex; align-items:center; gap:5px; margin-left:8px; font-size:11px; font-weight:600; font-family:'Geist Mono', ui-monospace, monospace; background:#FBF3E0; color:#7A5200; border:1px dashed #7A5200; border-radius:4px; padding:2px 8px; vertical-align:middle; cursor:pointer" style-hover="background:#F1D75C">ANNAHME · Pflichtfeld? ✓</span>
+          </label>
+          <input type="text" style="font:inherit; width:100%; box-sizing:border-box; padding:9px 12px; border-radius:4px; border:1px solid #33413B; background:#FFFFFF" style-focus="outline:3px solid #10836C; outline-offset:1px">
+        </div>
+        <div style="margin-bottom:18px">
+          <label style="display:block; font-size:14px; font-weight:600; margin-bottom:6px">E-Mail-Adresse <span style="color:#A02015">*</span></label>
+          <input type="email" style="font:inherit; width:100%; box-sizing:border-box; padding:9px 12px; border-radius:4px; border:1px solid #33413B; background:#FFFFFF" style-focus="outline:3px solid #10836C; outline-offset:1px">
+        </div>
+        <div style="margin-bottom:24px">
+          <label style="display:block; font-size:14px; font-weight:600; margin-bottom:6px">Nachricht</label>
+          <p style="margin:0 0 6px; font-size:13px; color:#33413B">Wir antworten in 1–2 Tagen. <span style="display:inline-flex; align-items:center; gap:5px; margin-left:4px; font-size:11px; font-weight:600; font-family:'Geist Mono', ui-monospace, monospace; background:#FBF3E0; color:#7A5200; border:1px dashed #7A5200; border-radius:4px; padding:2px 8px; cursor:pointer" style-hover="background:#F1D75C">ANNAHME · Hint erfunden ✓</span></p>
+          <textarea rows="4" style="font:inherit; width:100%; box-sizing:border-box; padding:9px 12px; border-radius:4px; border:1px solid #33413B; background:#FFFFFF; resize:vertical"></textarea>
+        </div>
+        <div style="display:flex; justify-content:center; margin:0 0 16px">
+          <button type="button" style="font:inherit; font-size:13px; width:28px; height:28px; border-radius:50%; border:1px dashed #10836C; background:#E7F2EF; color:#0A5F4F; cursor:pointer" style-hover="background:#C9E7DF; box-shadow:0 0 12px rgba(16,131,108,.4)" title="Pattern einfügen — Palette aus children.allowed">+</button>
+        </div>
+        <button type="button" style="font:inherit; font-weight:650; padding:11px 22px; border-radius:4px; border:2px solid transparent; cursor:pointer; background:#0C7A64; color:#FFFFFF" style-hover="background:#0A5F4F">Senden</button>
+      </div>
+    </div>
+    <div data-screen-label="Readback" style="border-top:1px solid rgba(53,241,195,.25); background:#0E1A15; padding:20px 24px">
+      <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:12px">
+        <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; letter-spacing:.1em; color:#35F1C3">READBACK</span>
+        <span style="font-size:13px; color:#66746E">Alltagssprache, nie JSON — Aussagen vs. Annahmen</span>
+      </div>
+      <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:14.5px">
+        <li style="display:flex; gap:10px; align-items:baseline"><span style="color:#35F1C3">●</span><span>Ein Formular „Kontakt" mit drei Feldern und dem Knopf „Senden".</span><span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#66746E">AUSSAGE</span></li>
+        <li style="display:flex; gap:10px; align-items:baseline"><span style="color:#35F1C3">●</span><span>Eingabefeld „E-Mail-Adresse" — Pflicht, prüft das E-Mail-Format.</span><span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#66746E">AUSSAGE</span></li>
+        <li style="display:flex; gap:10px; align-items:baseline"><span style="color:#F1D75C">◐</span><span>Eingabefeld „Name" als <strong style="color:#F1D75C">Pflichtfeld</strong> — dein Satz sagt das nicht.</span><span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#F1D75C">ANNAHME · quittieren</span></li>
+        <li style="display:flex; gap:10px; align-items:baseline"><span style="color:#F1D75C">◐</span><span>Hinweis „Wir antworten in 1–2 Tagen." — <strong style="color:#F1D75C">erfunden</strong>, bitte prüfen.</span><span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#F1D75C">ANNAHME · quittieren</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer style="border-top:1px solid rgba(127,214,194,.14); padding:16px 32px; display:flex; gap:24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">
+  <span>touch = verify · Export erst nach der letzten Annahme</span>
+  <a href="AXDS Landing.dc.html" style="margin-left:auto; color:#7FD6C2; text-decoration:none" style-hover="color:#35F1C3">← zurück zur Landing</a>
+</footer>
+</div>
+</x-dc>
+</body>
+</html>

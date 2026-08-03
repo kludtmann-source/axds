@@ -10,6 +10,14 @@
           "ultra"
         ],
         "default": "mega"
+      },
+      "tone": {
+        "enum": [
+          "ink",
+          "accent",
+          "warm"
+        ],
+        "default": "ink"
       }
     },
     "slots": {
@@ -47,7 +55,8 @@
   "expansion": {
     "el": "p",
     "attrs": {
-      "ds-statement": "{attrs.size}"
+      "ds-statement": "{attrs.size}",
+      "ds-tone": "{attrs.tone}"
     },
     "text": "{slots.text}"
   }

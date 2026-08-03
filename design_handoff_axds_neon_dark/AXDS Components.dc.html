@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/GeistMono-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Geist'; src: url('assets/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
+body { margin: 0; background: #070E0B; color: #EAF4EE; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+a { color: #7FD6C2; } a:hover { color: #35F1C3; }
+::selection { background: rgba(53,241,195,.28); }
+</style>
+</helmet>
+<div style="min-height:100vh">
+<nav style="display:flex; align-items:center; gap:32px; padding:20px 64px; border-bottom:1px solid rgba(127,214,194,.14); position:sticky; top:0; background:rgba(7,14,11,.88); backdrop-filter:blur(8px); z-index:10">
+  <a href="AXDS Landing.dc.html" style="display:flex; text-decoration:none" aria-label="axds">
+    <svg width="76" height="42" viewBox="-6 -6 258 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
+      <text x="0" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">a</text>
+      <line x1="64" y1="46" x2="116" y2="100" stroke="#35F1C3" stroke-width="14.5" stroke-linecap="butt" stroke-dasharray="14.5 5.66"></line>
+      <line x1="64" y1="100" x2="116" y2="46" stroke="#FF7A5C" stroke-width="14.5" stroke-linecap="butt"></line>
+      <text x="120" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">ds</text>
+      <line x1="64" y1="120" x2="116" y2="120" stroke="#EAF4EE" stroke-width="11.2" stroke-linecap="butt"></line>
+    </svg>
+  </a>
+  <div style="display:flex; gap:24px; margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.04em">
+    <a href="AXDS Components.dc.html" style="text-decoration:none; color:#35F1C3">komponenten</a>
+    <a href="AXDS Tokens.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">tokens · dtcg</a>
+    <a href="AXDS Studio.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">studio</a>
+  </div>
+</nav>
+
+<header style="max-width:1024px; margin:0 auto; padding:72px 64px 24px">
+  <p style="margin:0 0 16px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#35F1C3; text-shadow:0 0 18px rgba(53,241,195,.45)">Kanonisches Markup</p>
+  <h1 style="margin:0; font-size:56px; line-height:1.1; letter-spacing:-.015em; font-weight:750">Komponenten</h1>
+  <p style="margin:20px 0 0; max-width:34rem; font-size:18px; color:#B8CCC2">Selektiert über <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">ds-*</code>-Attribute und Struktur, nie über Klassen. Alles hier ist Expander-Output — Neon-Skin obendrauf, Markup unverändert.</p>
+</header>
+
+<main data-screen-label="Komponenten dunkel" style="max-width:1024px; margin:0 auto; padding:48px 64px; display:flex; flex-direction:column; gap:56px">
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">ds-button</h2>
+    <div style="background:#0E1A15; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:32px; display:flex; gap:20px; align-items:center; flex-wrap:wrap">
+      <button type="button" style="font:inherit; font-weight:650; padding:12px 22px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:#35F1C3; color:#04110C; box-shadow:0 0 20px rgba(53,241,195,.3)" style-hover="box-shadow:0 0 40px rgba(53,241,195,.6); background:#5CF6D2">Absenden</button>
+      <button type="button" style="font:inherit; font-weight:550; padding:12px 22px; border-radius:6px; border:2px solid #35F1C3; cursor:pointer; background:transparent; color:#35F1C3" style-hover="box-shadow:0 0 24px rgba(53,241,195,.3); background:rgba(53,241,195,.08)">Abbrechen</button>
+      <button type="button" style="font:inherit; font-weight:550; padding:12px 22px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:transparent; color:#7FD6C2" style-hover="color:#35F1C3; background:rgba(53,241,195,.06)">Ghost</button>
+      <button type="button" disabled="disabled" style="font:inherit; font-weight:650; padding:12px 22px; border-radius:6px; border:2px solid transparent; cursor:not-allowed; opacity:.45; background:#35F1C3; color:#04110C">Disabled</button>
+      <span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">primary · secondary · ghost · :disabled</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">ds-text-field · idle + invalid</h2>
+    <div style="background:#0E1A15; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:32px; display:grid; grid-template-columns:1fr 1fr; gap:32px">
+      <div>
+        <label for="f-name" style="display:block; font-size:14px; font-weight:600; margin-bottom:8px">Vollständiger Name</label>
+        <p style="margin:0 0 8px; font-size:14px; color:#9BB0A6">Wie im Ausweis angegeben.</p>
+        <input id="f-name" type="text" placeholder="Ada Lovelace" style="font:inherit; width:100%; box-sizing:border-box; padding:10px 14px; border-radius:6px; border:1px solid rgba(127,214,194,.4); background:#070E0B; color:#EAF4EE; outline:none" style-focus="border-color:#35F1C3; box-shadow:0 0 0 3px rgba(53,241,195,.35)">
+      </div>
+      <div>
+        <label for="f-iban" style="display:block; font-size:14px; font-weight:600; margin-bottom:8px">IBAN</label>
+        <p style="margin:0 0 8px; font-size:14px; color:#9BB0A6">22 Zeichen, ohne Leerzeichen.</p>
+        <input id="f-iban" type="text" value="DE44 5001 0517" aria-invalid="true" style="font:inherit; width:100%; box-sizing:border-box; padding:10px 14px; border-radius:6px; border:1px solid #FF7A5C; background:#070E0B; color:#EAF4EE; outline:none; box-shadow:0 0 16px rgba(255,122,92,.2)" style-focus="box-shadow:0 0 0 3px rgba(255,122,92,.4)">
+        <p style="margin:8px 0 0; font-size:14px; font-weight:600; color:#FF7A5C">Diese IBAN ist ungültig.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">ds-select · ds-checkbox · ds-radio-group</h2>
+    <div style="background:#0E1A15; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:32px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:32px; align-items:start">
+      <div>
+        <label for="f-land" style="display:block; font-size:14px; font-weight:600; margin-bottom:8px">Land</label>
+        <select id="f-land" style="font:inherit; width:100%; box-sizing:border-box; padding:10px 14px; border-radius:6px; border:1px solid rgba(127,214,194,.4); background:#070E0B; color:#EAF4EE" style-focus="border-color:#35F1C3; box-shadow:0 0 0 3px rgba(53,241,195,.35)">
+          <option>Deutschland</option><option>Österreich</option><option>Schweiz</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <label style="display:flex; gap:10px; align-items:start; cursor:pointer"><input type="checkbox" checked="checked" style="width:18px; height:18px; margin-top:3px; accent-color:#35F1C3"><span>Newsletter — max. einmal im Monat</span></label>
+        <label style="display:flex; gap:10px; align-items:start; cursor:pointer"><input type="checkbox" style="width:18px; height:18px; margin-top:3px; accent-color:#35F1C3"><span>AGB gelesen und akzeptiert</span></label>
+      </div>
+      <fieldset style="border:1px solid rgba(127,214,194,.3); border-radius:6px; padding:16px; margin:0; display:flex; flex-direction:column; gap:10px">
+        <legend style="font-size:14px; font-weight:600; padding:0 6px">Kontaktweg</legend>
+        <label style="display:flex; gap:10px; align-items:center; cursor:pointer"><input type="radio" name="kontakt" checked="checked" style="width:16px; height:16px; accent-color:#35F1C3"><span>E-Mail</span></label>
+        <label style="display:flex; gap:10px; align-items:center; cursor:pointer"><input type="radio" name="kontakt" style="width:16px; height:16px; accent-color:#35F1C3"><span>Telefon</span></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#FF7A5C; font-weight:600">ds-combobox — der eine Carve-out <span style="font-size:11px; border:1px dashed rgba(255,122,92,.5); border-radius:4px; padding:2px 8px; margin-left:8px; letter-spacing:.06em">ARIA-CARVE-OUT</span></h2>
+    <div style="background:#0E1A15; border:1px solid rgba(255,122,92,.3); border-radius:16px; padding:32px; display:grid; grid-template-columns:340px 1fr; gap:40px; align-items:start">
+      <div style="position:relative">
+        <label for="f-stadt" style="display:block; font-size:14px; font-weight:600; margin-bottom:8px">Stadt</label>
+        <input id="f-stadt" type="text" value="ber" role="combobox" aria-expanded="true" style="font:inherit; width:100%; box-sizing:border-box; padding:10px 14px; border-radius:6px 6px 0 0; border:1px solid #35F1C3; background:#070E0B; color:#EAF4EE; outline:none; box-shadow:0 0 0 3px rgba(53,241,195,.35)">
+        <ul role="listbox" style="list-style:none; margin:0; padding:6px; border:1px solid rgba(127,214,194,.4); border-top:none; border-radius:0 0 6px 6px; background:#0A140F; box-shadow:0 12px 32px rgba(0,0,0,.5)">
+          <li role="option" aria-selected="true" style="padding:9px 12px; border-radius:4px; background:rgba(53,241,195,.16); color:#35F1C3; font-weight:600">Berlin</li>
+          <li role="option" style="padding:9px 12px; border-radius:4px" style-hover="background:rgba(53,241,195,.08)">Bern</li>
+          <li role="option" style="padding:9px 12px; border-radius:4px" style-hover="background:rgba(53,241,195,.08)">Bergisch Gladbach</li>
+        </ul>
+      </div>
+      <div style="font-size:14.5px; color:#9BB0A6; max-width:34rem">
+        <p style="margin:0 0 12px">Kein natives Äquivalent — als solches in der Registry <em style="font-style:normal; color:#F2A08F">markiert</em>: <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">a11y.native: null</code> + <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">a11y.carveOut</code> mit Begründung und No-JS-Fallback.</p>
+        <p style="margin:0">Die Runtime managt nur den dynamischen Teil: <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">aria-expanded</code>, <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">aria-activedescendant</code>, Filterung, Tastatur nach W3C APG. Ohne JS: ein bedienbares Textfeld.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">ds-alert · tone→role als Registry-Daten</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+      <div role="status" style="display:flex; gap:12px; padding:16px 20px; border-radius:8px; background:rgba(53,178,241,.1); border:1px solid rgba(53,178,241,.4); color:#7CC7F2"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">INFO</strong><span style="font-size:15px">Der Entwurf wurde automatisch gespeichert.</span></div>
+      <div role="status" style="display:flex; gap:12px; padding:16px 20px; border-radius:8px; background:rgba(53,241,195,.1); border:1px solid rgba(53,241,195,.4); color:#5CF6D2"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">SUCCESS</strong><span style="font-size:15px">Alle fünf Gates sind grün.</span></div>
+      <div role="status" style="display:flex; gap:12px; padding:16px 20px; border-radius:8px; background:rgba(241,199,53,.1); border:1px solid rgba(241,199,53,.4); color:#F1D75C"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">WARNING</strong><span style="font-size:15px">2 Annahmen sind noch nicht quittiert.</span></div>
+      <div role="alert" style="display:flex; gap:12px; padding:16px 20px; border-radius:8px; background:rgba(255,122,92,.12); border:1px solid rgba(255,122,92,.5); color:#FF9B82; box-shadow:0 0 20px rgba(255,122,92,.12)"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">DANGER</strong><span style="font-size:15px">Spec ungültig — der Liveview friert auf dem letzten gültigen Stand ein.</span></div>
+    </div>
+    <p style="margin:14px 0 0; font-size:14px; color:#66746E"><code style="font-family:'Geist Mono', ui-monospace, monospace">tone: danger → role="alert"</code> · <code style="font-family:'Geist Mono', ui-monospace, monospace">info → role="status"</code> — das LLM trifft diese Entscheidung nie.</p>
+  </section>
+
+  <section data-screen-label="Komponenten hell">
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">Helle Variante — dieselben Tokens, andere Semantics</h2>
+    <div style="background:#FAFBF9; border-radius:16px; padding:40px; color:#0E1A15">
+      <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:32px">
+        <button type="button" style="font:inherit; font-weight:650; padding:12px 22px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:#0C7A64; color:#FFFFFF" style-hover="background:#0A5F4F">Absenden</button>
+        <button type="button" style="font:inherit; font-weight:550; padding:12px 22px; border-radius:6px; border:2px solid #0C7A64; cursor:pointer; background:#FFFFFF; color:#0A5F4F" style-hover="background:#E7F2EF">Abbrechen</button>
+        <button type="button" style="font:inherit; font-weight:550; padding:12px 22px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:transparent; color:#0A5F4F" style-hover="background:#E7F2EF">Ghost</button>
+        <span style="margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">surface.page = paper · action = teal 600</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px">
+        <div style="background:#FFFFFF; border:1px solid #D7DED9; border-radius:8px; padding:24px">
+          <label for="l-mail" style="display:block; font-size:14px; font-weight:600; margin-bottom:8px">E-Mail-Adresse</label>
+          <input id="l-mail" type="email" placeholder="ada@example.org" style="font:inherit; width:100%; box-sizing:border-box; padding:10px 14px; border-radius:6px; border:1px solid #33413B; background:#FFFFFF; color:#0E1A15; outline:none" style-focus="box-shadow:0 0 0 3px rgba(16,131,108,.45)">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; justify-content:center">
+          <div role="status" style="display:flex; gap:12px; padding:14px 18px; border-radius:8px; background:#E7F4EA; color:#1D6431"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">SUCCESS</strong><span style="font-size:15px">Gesendet — wir melden uns.</span></div>
+          <div role="alert" style="display:flex; gap:12px; padding:14px 18px; border-radius:8px; background:#FBE9E7; color:#A02015"><strong style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; margin-top:2px">DANGER</strong><span style="font-size:15px">Diese IBAN ist ungültig.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="border-top:1px solid rgba(127,214,194,.14); padding:32px 64px; display:flex; gap:24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">
+  <span>axds — kanonisches Markup, Neon-Skin</span>
+  <a href="AXDS Tokens.dc.html" style="margin-left:auto; color:#7FD6C2; text-decoration:none" style-hover="color:#35F1C3">weiter zu den Tokens →</a>
+</footer>
+</div>
+</x-dc>
+</body>
+</html>

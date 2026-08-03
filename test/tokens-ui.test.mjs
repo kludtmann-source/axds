@@ -13,12 +13,23 @@ let passed = 0;
 function test(name, fn) { fn(); passed++; console.log(`ok   ${name}`); }
 
 test("Sammeln: jede Custom Property aus tokens.css hat genau einen Listeneintrag", () => {
-  const cssVars = [...tokensCss.matchAll(/^\s{2}(--ax-[\w-]+):/gm)].map(m => m[1]);
+  /* Theming-Vertrag: der :root-Block entspricht der Liste OHNE dark-Zweig;
+     der dark-Zweig wird als [data-theme=dark]-Block mit DENSELBEN Namen
+     emittiert (das dark-Segment faellt aus dem Namen) - components.css
+     kennt keine Themes, es konsumiert nur Semantics. */
+  const rootBlock = tokensCss.slice(0, tokensCss.indexOf("}"));
+  const cssVars = [...rootBlock.matchAll(/^\s{2}(--ax-[\w-]+):/gm)].map(m => m[1]);
   assert.ok(cssVars.length >= 90, `zu wenige Vars in tokens.css (${cssVars.length})`);
-  const listVars = list.map(t => t.varName);
+  const listVars = list.filter(t => t.layer === "primitive" || t.path[1] !== "dark").map(t => t.varName);
   assert.deepEqual([...listVars].sort(), [...cssVars].sort(),
     "Editor-Namensregel und build-css muessen deckungsgleich sein");
   assert.equal(new Set(listVars).size, listVars.length, "keine doppelten var-Namen");
+  const darkStart = tokensCss.indexOf('[data-theme="dark"]');
+  assert.ok(darkStart !== -1, "Dark-Block vorhanden");
+  const darkBlock = tokensCss.slice(darkStart);
+  assert.ok(!/--ax-\w+-dark-/.test(darkBlock), "Dark-Block nutzt DIESELBEN Variablennamen wie Light");
+  const darkList = list.filter(t => t.layer === "semantic" && t.path[1] === "dark");
+  assert.ok(darkList.length >= 30, "dark-Zweig vollstaendig in der Liste (Kontrast-Gate braucht ihn)");
 });
 
 test("Namensregel: Primitives --ax-p-, Semantics --ax-, volle Pfade erhalten", () => {

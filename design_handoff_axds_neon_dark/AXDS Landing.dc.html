@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/GeistMono-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Geist'; src: url('assets/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
+body { margin: 0; background: #070E0B; color: #EAF4EE; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+a { color: #7FD6C2; } a:hover { color: #35F1C3; }
+::selection { background: rgba(53,241,195,.28); }
+@keyframes axDraw { to { stroke-dashoffset: 0; } }
+@keyframes axPop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes axFade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</helmet>
+<div style="min-height:100vh">
+<nav style="display:flex; align-items:center; gap:32px; padding:20px 64px; border-bottom:1px solid rgba(127,214,194,.14); position:sticky; top:0; background:rgba(7,14,11,.88); backdrop-filter:blur(8px); z-index:10">
+  <a href="AXDS Landing.dc.html" style="display:flex; text-decoration:none" aria-label="axds">
+    <svg width="76" height="42" viewBox="-6 -6 258 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
+      <text x="0" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">a</text>
+      <line x1="64" y1="46" x2="116" y2="100" stroke="#35F1C3" stroke-width="14.5" stroke-linecap="butt" stroke-dasharray="14.5 5.66"></line>
+      <line x1="64" y1="100" x2="116" y2="46" stroke="#FF7A5C" stroke-width="14.5" stroke-linecap="butt"></line>
+      <text x="120" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">ds</text>
+      <line x1="64" y1="120" x2="116" y2="120" stroke="#EAF4EE" stroke-width="11.2" stroke-linecap="butt"></line>
+    </svg>
+  </a>
+  <div style="display:flex; gap:24px; margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.04em">
+    <a href="AXDS Components.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">komponenten</a>
+    <a href="AXDS Tokens.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">tokens · dtcg</a>
+    <a href="AXDS Studio.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">studio</a>
+  </div>
+</nav>
+
+<header data-screen-label="Hero" style="max-width:1024px; margin:0 auto; padding:96px 64px 64px; display:grid; grid-template-columns:1fr 340px; gap:48px; align-items:center">
+  <div>
+    <p style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#35F1C3; text-shadow:0 0 18px rgba(53,241,195,.45)">axds · a11y-first, ai-ready</p>
+    <h1 style="margin:0; font-size:clamp(56px, 8vw, 118px); line-height:1.02; letter-spacing:-.02em; font-weight:750">Gesagt.<br>Geprüft.<br>Gebaut.</h1>
+    <p style="margin:28px 0 0; max-width:34rem; font-size:22px; line-height:1.5; color:#B8CCC2">Ein Satz wird Spec. Die Spec wird deterministisch barrierefreies HTML. Und du bestätigst, was das System <em style="font-style:normal; color:#F2A08F">angenommen</em> hat — nicht, was es behauptet.</p>
+    <div style="display:flex; gap:16px; margin-top:36px; align-items:center">
+      <a href="AXDS Studio.dc.html" style="text-decoration:none; background:#35F1C3; color:#04110C; font-weight:650; padding:14px 26px; border-radius:6px; box-shadow:0 0 24px rgba(53,241,195,.35)" style-hover="box-shadow:0 0 44px rgba(53,241,195,.65); background:#5CF6D2; color:#04110C">Studio öffnen</a>
+      <a href="AXDS Components.dc.html" style="text-decoration:none; color:#7FD6C2; padding:14px 10px; border-bottom:1px dashed rgba(127,214,194,.5)" style-hover="color:#35F1C3; border-bottom-color:#35F1C3">Ohne JavaScript ansehen</a>
+    </div>
+  </div>
+  <div aria-hidden="true" style="display:flex; justify-content:center">
+    <svg width="300" height="300" viewBox="0 0 64 64" style="filter:drop-shadow(0 0 22px rgba(53,241,195,.3)) drop-shadow(0 0 30px rgba(255,122,92,.18)); overflow:visible">
+      <line x1="10" y1="4" x2="19.5" y2="13.5" stroke="#35F1C3" stroke-width="12" stroke-linecap="butt" style="opacity:0; animation:axFade .01s linear .15s forwards"></line>
+      <line x1="21.7" y1="15.7" x2="31.2" y2="25.2" stroke="#35F1C3" stroke-width="12" stroke-linecap="butt" style="opacity:0; animation:axFade .01s linear .45s forwards"></line>
+      <line x1="33.4" y1="27.4" x2="42.9" y2="36.9" stroke="#35F1C3" stroke-width="12" stroke-linecap="butt" style="opacity:0; animation:axFade .01s linear .75s forwards"></line>
+      <line x1="45.1" y1="39.1" x2="54.6" y2="48.6" stroke="#35F1C3" stroke-width="12" stroke-linecap="butt" style="opacity:0; animation:axFade .01s linear 1.05s forwards"></line>
+      <line x1="10" y1="48" x2="54" y2="4" stroke="#FF7A5C" stroke-width="12" stroke-linecap="butt" stroke-dasharray="62.3" stroke-dashoffset="62.3" style="animation:axDraw 1.1s cubic-bezier(.6,0,.2,1) 1.35s forwards"></line>
+      <line x1="10" y1="58" x2="54" y2="58" stroke="#EAF4EE" stroke-width="9" stroke-linecap="butt" stroke-dasharray="44" stroke-dashoffset="44" style="animation:axDraw .5s ease-out 2.5s forwards"></line>
+    </svg>
+  </div>
+</header>
+
+<div style="max-width:1024px; margin:0 auto; padding:0 64px 40px">
+  <div style="display:flex; gap:32px; flex-wrap:wrap; border-top:1px solid rgba(127,214,194,.14); padding-top:32px; font-family:'Geist Mono', ui-monospace, monospace">
+    <div style="flex:1; min-width:150px"><div style="font-size:36px; color:#35F1C3; text-shadow:0 0 20px rgba(53,241,195,.4)">26</div><div style="font-size:13px; color:#9BB0A6">Patterns, alle als Daten</div></div>
+    <div style="flex:1; min-width:150px"><div style="font-size:36px; color:#35F1C3; text-shadow:0 0 20px rgba(53,241,195,.4)">96</div><div style="font-size:13px; color:#9BB0A6">DTCG-Tokens, kontrast-gated</div></div>
+    <div style="flex:1; min-width:150px"><div style="font-size:36px; color:#FF7A5C; text-shadow:0 0 20px rgba(255,122,92,.4)">1</div><div style="font-size:13px; color:#9BB0A6">markierter ARIA-Carve-out</div></div>
+    <div style="flex:1; min-width:150px"><div style="font-size:36px; color:#EAF4EE">0</div><div style="font-size:13px; color:#9BB0A6">Byte Runtime-JS auf dieser Seite</div></div>
+  </div>
+</div>
+
+<section data-screen-label="Gedanke" style="max-width:1024px; margin:0 auto; padding:96px 64px 48px">
+  <p style="margin:0 0 16px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#7FD6C2">Der ganze Gedanke</p>
+  <h2 style="margin:0; font-size:44px; line-height:1.15; letter-spacing:-.01em; font-weight:700">Ein Satz. Eine Prüfung. Ein Markup.</h2>
+  <p style="margin:20px 0 0; max-width:34rem; font-size:18px; color:#B8CCC2">Das Modell darf genau einmal kreativ sein: bei der Frage, <em style="font-style:normal; color:#35F1C3">was</em> das Interface enthält. Alles danach ist eine Funktion — gleiche Spec, gleiche Registry, gleicher Byte-String.</p>
+</section>
+
+<section style="max-width:1024px; margin:0 auto; padding:0 64px; display:grid; grid-template-columns:1fr 1fr; gap:32px">
+  <figure style="margin:0; background:#0E1A15; border:1px solid rgba(127,214,194,.18); border-radius:16px; overflow:hidden">
+    <figcaption style="padding:14px 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; color:#7FD6C2; border-bottom:1px solid rgba(127,214,194,.14)">WAS EIN PRODUZENT SCHREIBT — SPEC</figcaption>
+    <pre style="margin:0; padding:28px 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13.5px; line-height:1.65; color:#C9E7DF; overflow:auto">{
+  "pattern": "text-field",
+  "attrs": { "name": "iban", "required": true },
+  "slots": {
+    "label": "IBAN",
+    "description": "22 Zeichen, ohne Leerzeichen.",
+    "error": "Diese IBAN ist ungültig."
+  }
+}</pre>
+  </figure>
+  <figure style="margin:0; background:#050A08; border:1px solid rgba(53,241,195,.35); border-radius:16px; overflow:hidden; box-shadow:0 0 32px rgba(53,241,195,.12)">
+    <figcaption style="padding:14px 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.08em; color:#35F1C3; border-bottom:1px solid rgba(53,241,195,.25)">WAS DER EXPANDER LIEFERT — BYTE-GENAU</figcaption>
+    <pre style="margin:0; padding:28px 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13.5px; line-height:1.65; color:#EAF4EE; overflow:auto">&lt;div <span style="color:#35F1C3">ds-text-field</span> <span style="color:#FF7A5C">invalid</span>&gt;
+  &lt;label for="ds-text-field-1-input"&gt;IBAN&lt;/label&gt;
+  &lt;p <span style="color:#35F1C3">ds-hint</span> id="ds-text-field-1-hint"&gt;
+    22 Zeichen, ohne Leerzeichen.&lt;/p&gt;
+  &lt;input id="ds-text-field-1-input" name="iban"
+    type="text" required <span style="color:#FF7A5C">aria-invalid="true"</span>
+    aria-describedby="ds-text-field-1-hint ds-text-field-1-err"&gt;
+  &lt;p <span style="color:#FF7A5C">ds-error</span> id="ds-text-field-1-err"&gt;
+    Diese IBAN ist ungültig.&lt;/p&gt;
+&lt;/div&gt;</pre>
+  </figure>
+</section>
+<p style="max-width:1024px; margin:16px auto 0; padding:0 64px; font-size:14px; color:#9BB0A6; box-sizing:border-box">Verdrahtung, Rollen, Escaping — nie von Hand. <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">label[for]</code>, <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">aria-describedby</code>, <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">aria-invalid</code> kann der Konsument nicht vergessen, weil er sie nie schreibt.</p>
+
+<section data-screen-label="Statement" style="padding:140px 64px; text-align:left">
+  <p style="max-width:1024px; margin:0 auto; font-size:clamp(48px, 7vw, 96px); line-height:1.05; letter-spacing:-.02em; font-weight:750; color:#EAF4EE">Markup ist die<br><span style="color:#35F1C3; text-shadow:0 0 40px rgba(53,241,195,.5)">lingua franca</span>.</p>
+  <p style="max-width:1024px; margin:28px auto 0; font-size:18px; color:#9BB0A6; max-width:34rem; margin-left:auto; margin-right:auto">Ein Artefakt, vier Konsumenten: Designerin, Browser, Server, Modell. Keiner braucht eine Brücke, weil alle dieselbe Sprache sprechen.</p>
+</section>
+
+<section data-screen-label="Gates" style="background:#0E1A15; border-top:1px solid rgba(127,214,194,.14); border-bottom:1px solid rgba(127,214,194,.14); padding:96px 64px">
+  <div style="max-width:1024px; margin:0 auto">
+    <p style="margin:0 0 16px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#7FD6C2">Erzwungen, nicht empfohlen</p>
+    <h2 style="margin:0 0 48px; font-size:44px; line-height:1.15; font-weight:700">Fünf Gates stoppen den Build.</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px">
+      <div style="background:#070E0B; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:28px" style-hover="border-color:rgba(53,241,195,.6); box-shadow:0 0 28px rgba(53,241,195,.15)">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#35F1C3; margin-bottom:12px">check:contrast</div>
+        <h3 style="margin:0 0 8px; font-size:19px; font-weight:650">Kontrast als Mathematik</h3>
+        <p style="margin:0; font-size:15px; color:#9BB0A6">WCAG-Verhältnisse über Token-Werten — die Prüfpaare stehen als Daten in der Registry. Kein Rendering nötig.</p>
+      </div>
+      <div style="background:#070E0B; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:28px" style-hover="border-color:rgba(53,241,195,.6); box-shadow:0 0 28px rgba(53,241,195,.15)">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#35F1C3; margin-bottom:12px">check:a11y</div>
+        <h3 style="margin:0 0 8px; font-size:19px; font-weight:650">axe über jedem Pattern</h3>
+        <p style="margin:0; font-size:15px; color:#9BB0A6">Sample-Specs deterministisch aus dem Vertrag generiert — ein neues Pattern ist automatisch im Gate.</p>
+      </div>
+      <div style="background:#070E0B; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:28px" style-hover="border-color:rgba(53,241,195,.6); box-shadow:0 0 28px rgba(53,241,195,.15)">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#35F1C3; margin-bottom:12px">check:schema</div>
+        <h3 style="margin:0 0 8px; font-size:19px; font-weight:650">Soundness</h3>
+        <p style="margin:0; font-size:15px; color:#9BB0A6">Schema-valide ⇒ expandiert fehlerfrei. Ein Modell im Constrained Decoding kann keine ungültige Spec emittieren.</p>
+      </div>
+      <div style="background:#070E0B; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:28px" style-hover="border-color:rgba(255,122,92,.6); box-shadow:0 0 28px rgba(255,122,92,.15)">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#FF7A5C; margin-bottom:12px">test:apg</div>
+        <h3 style="margin:0 0 8px; font-size:19px; font-weight:650">Echte Tastatur, echtes Chromium</h3>
+        <p style="margin:0; font-size:15px; color:#9BB0A6">Der eine Carve-out wird gegen das W3C-APG-Protokoll getestet — tippen, filtern, Pfeiltasten, Escape.</p>
+      </div>
+      <div style="background:#070E0B; border:1px solid rgba(127,214,194,.18); border-radius:16px; padding:28px" style-hover="border-color:rgba(53,241,195,.6); box-shadow:0 0 28px rgba(53,241,195,.15)">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#35F1C3; margin-bottom:12px">test:golden</div>
+        <h3 style="margin:0 0 8px; font-size:19px; font-weight:650">Byte-genaue Referenzen</h3>
+        <p style="margin:0; font-size:15px; color:#9BB0A6">Golden-Files machen jede Markup-Drift zum Review-Diff. Determinismus über Maschinen- und Node-Grenzen.</p>
+      </div>
+      <div style="border:1px dashed rgba(255,122,92,.4); border-radius:16px; padding:28px">
+        <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#F2A08F; margin-bottom:12px">warum das zählt</div>
+        <p style="margin:0; font-size:15px; color:#B8CCC2">Eine Richtlinie, die sich überspringen lässt, wird übersprungen — um 17 Uhr, vor dem Release. Diese hier lassen sich nicht überspringen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="CTA" style="padding:120px 64px; text-align:center">
+  <p style="margin:0 0 12px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#F2A08F">Anfassen statt glauben</p>
+  <p style="margin:0 auto; max-width:15em; font-size:clamp(36px, 5vw, 64px); line-height:1.1; font-weight:750">Diese Seite ist selbst <span style="color:#FF7A5C; text-shadow:0 0 32px rgba(255,122,92,.5)">Expander-Output</span>.</p>
+  <div style="display:flex; gap:16px; justify-content:center; margin-top:40px">
+    <a href="AXDS Studio.dc.html" style="text-decoration:none; background:#35F1C3; color:#04110C; font-weight:650; padding:14px 26px; border-radius:6px; box-shadow:0 0 24px rgba(53,241,195,.35)" style-hover="box-shadow:0 0 44px rgba(53,241,195,.65); background:#5CF6D2; color:#04110C">Studio öffnen und Intent ausprobieren</a>
+    <a href="AXDS Tokens.dc.html" style="text-decoration:none; color:#7FD6C2; border:1px solid rgba(127,214,194,.4); padding:14px 26px; border-radius:6px" style-hover="border-color:#35F1C3; color:#35F1C3">96 Tokens ansehen</a>
+  </div>
+</section>
+
+<footer style="border-top:1px solid rgba(127,214,194,.14); padding:32px 64px; display:flex; align-items:center; gap:24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">
+  <span>axds — walking skeleton</span>
+  <span style="margin-left:auto">Geist Mono · OFL · null Dependencies zur Laufzeit</span>
+</footer>
+</div>
+</x-dc>
+</body>
+</html>

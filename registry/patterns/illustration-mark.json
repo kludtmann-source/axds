@@ -1,0 +1,87 @@
+{
+  "pattern": "illustration-mark",
+  "version": "1.0.0",
+  "description": "Die Bildmarke als Illustration: das freigestellte x mit Achse im Favicon-Raster (viewBox 64, Strich 12, butt) - vier Teal-Punktsegmente, die solide Coral-Linie, die Ink-Achse. Dekorativ (aria-hidden). Die Landing choreografiert die Pfade per CSS (Segmente erscheinen, Coral zeichnet sich, Achse folgt) - null Runtime-JS, reduced-motion-bewacht. Segmentkoordinaten entsprechen der Favicon-Geometrie aus src/brand/mark.mjs.",
+  "spec": {
+    "attrs": {},
+    "slots": {},
+    "children": {
+      "allowed": false
+    },
+    "parent": [
+      "hero",
+      "section",
+      "aside"
+    ]
+  },
+  "a11y": {
+    "native": "svg[aria-hidden] (dekorativ, nie alleiniger Bedeutungstraeger)",
+    "constraints": []
+  },
+  "expansion": {
+    "el": "svg",
+    "attrs": {
+      "ds-illustration-mark": "",
+      "viewBox": "0 0 64 64",
+      "fill": "none",
+      "aria-hidden": "true",
+      "focusable": "false"
+    },
+    "children": [
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "accent",
+          "d": "M10 4 L19.5 13.5",
+          "stroke-width": "12",
+          "stroke-linecap": "butt"
+        }
+      },
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "accent",
+          "d": "M21.7 15.7 L31.2 25.2",
+          "stroke-width": "12",
+          "stroke-linecap": "butt"
+        }
+      },
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "accent",
+          "d": "M33.4 27.4 L42.9 36.9",
+          "stroke-width": "12",
+          "stroke-linecap": "butt"
+        }
+      },
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "accent",
+          "d": "M45.1 39.1 L54.6 48.6",
+          "stroke-width": "12",
+          "stroke-linecap": "butt"
+        }
+      },
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "coral",
+          "d": "M10 48 L54 4",
+          "stroke-width": "12",
+          "stroke-linecap": "butt"
+        }
+      },
+      {
+        "el": "path",
+        "attrs": {
+          "ds-stroke": "ink",
+          "d": "M10 58 L54 58",
+          "stroke-width": "9",
+          "stroke-linecap": "butt"
+        }
+      }
+    ]
+  }
+}

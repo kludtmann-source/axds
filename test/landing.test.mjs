@@ -75,7 +75,7 @@ await test("Landing: genau eine h1, Ueberschriftenebenen ohne Sprung", async () 
 
 await test("Landing: jeder Abschnitt ist eine benannte Region", async () => {
   const sections = [...doc.querySelectorAll("section[ds-section]")];
-  assert.equal(sections.length, 1, "EIN aussagekraeftiger Artikel - keine ausgefransten Abschnitte");
+  assert.equal(sections.length, 3, "Gedanke, Gates, CTA - die kondensierte Neon-Struktur");
   for (const s of sections) {
     const id = s.getAttribute("aria-labelledby");
     assert.ok(id, "section ohne aria-labelledby");
@@ -122,13 +122,38 @@ await test("Landing: Statement ist XXL-<p>, kein Heading – Outline bleibt saub
   assert.match(st.textContent, /lingua franca/);
 });
 
-await test("Landing: Aside ist role=note, KEINE geschachtelte Landmark", async () => {
-  const aside = doc.querySelector("[ds-aside]");
-  assert.ok(aside, "Aside vorhanden");
-  assert.equal(aside.getAttribute("role"), "note");
-  assert.equal(aside.tagName, "DIV");
-  assert.equal(doc.querySelectorAll("main aside").length, 0, "kein <aside>-Element in Sections");
-  assert.ok(aside.querySelector("[ds-illustration-spark]"), "emotionales Motiv im Aside");
+await test("Landing: Neon-Dark ist Default - Theme als Attribut, Semantics unveraendert", async () => {
+  assert.equal(doc.documentElement.getAttribute("data-theme"), "dark");
+  assert.ok(html.includes('[data-theme="dark"]'), "Dark-Block aus build:css eingebettet");
+  assert.ok(html.includes("--ax-color-action-primary-bg-idle: var(--ax-p-color-teal-neon)"),
+    "Neon-Aktion kommt als Alias aus der Registry");
+});
+
+await test("Landing: Gates als Grid - fuenf Gates plus die Begruendung", async () => {
+  const feats = [...doc.querySelectorAll("[ds-feature]")];
+  assert.equal(feats.length, 6, "5 Gates + Warum-Karte");
+  const titles = feats.map(f => f.querySelector("[ds-title]").textContent).join(" | ");
+  for (const g of ["Kontrast", "axe", "Soundness", "Tastatur", "Byte-genaue"]) {
+    assert.ok(titles.includes(g), "Gate fehlt: " + g);
+  }
+});
+
+await test("Landing: Hero traegt die animierte Bildmarke - CSS-Choreografie, 0 Byte JS", async () => {
+  const mark = doc.querySelector('[ds-hero="plakat"] > [ds-illustration-mark]');
+  assert.ok(mark, "illustration-mark im Plakat-Hero");
+  assert.equal(mark.getAttribute("aria-hidden"), "true", "dekorativ");
+  assert.equal(mark.querySelectorAll('[ds-stroke="accent"]').length, 4, "vier Punktsegmente");
+  assert.ok(html.includes("ax-mark-draw"), "Zeichnen-Choreografie vorhanden");
+  const guard = html.indexOf("@media (prefers-reduced-motion: no-preference)");
+  assert.ok(guard !== -1 && guard < html.indexOf("ax-mark-dot"), "Choreografie reduced-motion-bewacht");
+  assert.equal(doc.querySelectorAll("script").length, 0, "weiterhin 0 Byte JS");
+});
+
+await test("Landing: Stat-Row aus der Registry, Statement-Akzent rationiert", async () => {
+  const werte = [...doc.querySelectorAll("[ds-stat] > [ds-value]")].map(e => e.textContent);
+  assert.ok(werte.includes(String(Object.keys(registry.patterns).length)), "Pattern-Zahl aus der Registry");
+  assert.equal(doc.querySelectorAll('[ds-statement][ds-tone="accent"]').length, 1, "genau EIN Akzent-Statement");
+  assert.equal(doc.querySelectorAll('[ds-statement][ds-tone="warm"]').length, 1, "genau EIN warmes Statement");
 });
 
 await test("Landing: Scroll-Reveal doppelt bewacht, weiterhin 0 Byte JS", async () => {

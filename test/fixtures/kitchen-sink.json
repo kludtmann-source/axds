@@ -353,6 +353,9 @@
                   "pattern": "illustration-spark"
                 },
                 {
+                  "pattern": "illustration-mark"
+                },
+                {
                   "pattern": "prose",
                   "slots": {
                     "text": "Seitenkasten mit Motiv – role=note, keine Landmark."

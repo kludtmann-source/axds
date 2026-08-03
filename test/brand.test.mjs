@@ -58,12 +58,12 @@ test("Favicon: optisch ausgeglichen bold, Kreuzung faellt in die Luecke", () => 
   assert.ok(gap * 16 / 64 >= 1, "Luecke bei 16px noch sichtbar");
 });
 
-test("Favicon: reagiert auf dunkle Tab-Leisten mit den OnDark-Markenfarben", () => {
+test("Favicon: reagiert auf dunkle Tab-Leisten mit den NEON-Markenfarben", () => {
   const svg = faviconSvg();
   assert.match(svg, /@media \(prefers-color-scheme: dark\)/);
-  assert.ok(svg.includes(BRAND.tealOnDark) && svg.includes(BRAND.coralOnDark),
-    "OnDark-Farben kommen aus der Marke, nicht aus dem Bauch");
-  assert.ok(svg.includes("#FAFBF9"), "die Achse wird Paper");
+  assert.ok(svg.includes(BRAND.tealNeon) && svg.includes(BRAND.coralNeon),
+    "Neon-Farben kommen aus der Marke, nicht aus dem Bauch");
+  assert.ok(svg.includes(BRAND.inkOnDark), "die Achse wird helles Dark-Ink");
 });
 
 test("Favicon-data-URI: self-contained, kein Netz-Request", () => {
@@ -80,6 +80,9 @@ test("Token-Triade: die Marke IST die Palette - byte-gleich, nicht aehnlich", ()
   assert.equal(pc.neutral["900"].$value, BRAND.ink, "Ink-Achse = primitive.neutral.900");
   assert.equal(pc.coral["300"].$value, BRAND.coralOnDark, "OnDark-Coral = primitive.coral.300");
   assert.equal(pc.teal["300"].$value, BRAND.tealOnDark, "OnDark-Teal = primitive.teal.300");
+  assert.equal(pc.teal["neon"].$value, BRAND.tealNeon, "Neon-Teal = primitive.teal.neon");
+  assert.equal(pc.coral["neon"].$value, BRAND.coralNeon, "Neon-Coral = primitive.coral.neon");
+  assert.equal(pc.neutral["25"].$value, BRAND.inkOnDark, "Dark-Ink = primitive.neutral.25");
 });
 
 test("Determinismus: gleiche Parameter, byte-gleiche Marke", () => {

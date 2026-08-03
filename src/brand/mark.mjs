@@ -32,7 +32,12 @@ export const BRAND = {
   teal: "#0C7A64",
   ink: "#0E1A15",
   coralOnDark: "#F2A08F",
-  tealOnDark: "#7FD6C2"
+  tealOnDark: "#7FD6C2",
+  /* Neon-Stufen des Dark-Skins: dieselbe Marke, leuchtend statt tief.
+     An die Registry gebunden (primitive.color.teal.neon / coral.neon). */
+  tealNeon: "#35F1C3",
+  coralNeon: "#FF7A5C",
+  inkOnDark: "#EAF4EE"
 };
 
 /* Geometrie bei Schriftgrad 100 (skaliert ueber viewBox verlustfrei). */
@@ -86,7 +91,7 @@ export function faviconSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAND
   // reagieren - die Achse wird Paper, Coral/Teal wechseln auf die
   // OnDark-Markenfarben. Browser ohne Support ignorieren den Style.
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
-  <style>@media (prefers-color-scheme: dark) { .t { stroke: ${BRAND.tealOnDark} } .c { stroke: ${BRAND.coralOnDark} } .a { stroke: #FAFBF9 } }</style>
+  <style>@media (prefers-color-scheme: dark) { .t { stroke: ${BRAND.tealNeon} } .c { stroke: ${BRAND.coralNeon} } .a { stroke: ${BRAND.inkOnDark} } }</style>
   <line class="t" x1="10" y1="4" x2="54" y2="48" stroke="${teal}" stroke-width="${fsw}" stroke-linecap="butt" stroke-dasharray="${fsw} ${fgap}"/>
   <line class="c" x1="10" y1="48" x2="54" y2="4" stroke="${coral}" stroke-width="${fsw}" stroke-linecap="butt"/>
   <line class="a" x1="10" y1="58" x2="54" y2="58" stroke="${ink}" stroke-width="9" stroke-linecap="butt"/>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/GeistMono-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Geist'; src: url('assets/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
+body { margin: 0; background: #070E0B; color: #EAF4EE; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+a { color: #7FD6C2; } a:hover { color: #35F1C3; }
+::selection { background: rgba(53,241,195,.28); }
+</style>
+</helmet>
+<div style="min-height:100vh">
+<nav style="display:flex; align-items:center; gap:32px; padding:20px 64px; border-bottom:1px solid rgba(127,214,194,.14); position:sticky; top:0; background:rgba(7,14,11,.88); backdrop-filter:blur(8px); z-index:10">
+  <a href="AXDS Landing.dc.html" style="display:flex; text-decoration:none" aria-label="axds">
+    <svg width="76" height="42" viewBox="-6 -6 258 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
+      <text x="0" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">a</text>
+      <line x1="64" y1="46" x2="116" y2="100" stroke="#35F1C3" stroke-width="14.5" stroke-linecap="butt" stroke-dasharray="14.5 5.66"></line>
+      <line x1="64" y1="100" x2="116" y2="46" stroke="#FF7A5C" stroke-width="14.5" stroke-linecap="butt"></line>
+      <text x="120" y="100" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" font-size="100" fill="#EAF4EE">ds</text>
+      <line x1="64" y1="120" x2="116" y2="120" stroke="#EAF4EE" stroke-width="11.2" stroke-linecap="butt"></line>
+    </svg>
+  </a>
+  <div style="display:flex; gap:24px; margin-left:auto; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.04em">
+    <a href="AXDS Components.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">komponenten</a>
+    <a href="AXDS Tokens.dc.html" style="text-decoration:none; color:#35F1C3">tokens · dtcg</a>
+    <a href="AXDS Studio.dc.html" style="text-decoration:none; color:#9BB0A6" style-hover="color:#35F1C3">studio</a>
+  </div>
+</nav>
+
+<header style="max-width:1024px; margin:0 auto; padding:72px 64px 24px">
+  <p style="margin:0 0 16px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#35F1C3; text-shadow:0 0 18px rgba(53,241,195,.45)">DTCG · zwei Schichten</p>
+  <h1 style="margin:0; font-size:56px; line-height:1.1; letter-spacing:-.015em; font-weight:750">96 Tokens, kontrast-gated</h1>
+  <p style="margin:20px 0 0; max-width:36rem; font-size:18px; color:#B8CCC2">Primitives werden nie direkt konsumiert. Semantics sind die einzige erlaubte Schicht — jede trägt ihre Design-Entscheidung als <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">$description</code>. Der Dark-Skin fügt <span style="color:#35F1C3">4 Neon-Primitives</span> hinzu, alles andere bleibt.</p>
+</header>
+
+<main style="max-width:1024px; margin:0 auto; padding:48px 64px; display:flex; flex-direction:column; gap:64px">
+
+  <section data-screen-label="Ramps">
+    <h2 style="margin:0 0 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">primitive.color — Ramps</h2>
+    <div style="display:flex; flex-direction:column; gap:28px">
+      <div>
+        <div style="display:flex; gap:8px">
+          <div style="flex:1; height:72px; border-radius:8px 0 0 8px; background:#E7F2EF; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">50</span></div>
+          <div style="flex:1; height:72px; background:#C9E7DF; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">100</span></div>
+          <div style="flex:1; height:72px; background:#7FD6C2; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">300</span></div>
+          <div style="flex:1; height:72px; background:#10836C; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">500</span></div>
+          <div style="flex:1; height:72px; background:#0C7A64; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">600</span></div>
+          <div style="flex:1; height:72px; background:#0A5F4F; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">700</span></div>
+          <div style="flex:1; height:72px; border-radius:0 8px 8px 0; background:#06342B; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">900</span></div>
+          <div style="flex:1.2; height:72px; margin-left:12px; border-radius:8px; background:#35F1C3; box-shadow:0 0 28px rgba(53,241,195,.5); display:flex; align-items:flex-end; padding:8px; box-sizing:border-box; border:1px dashed rgba(4,17,12,.4)"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#04110C; font-weight:600">neon ✦ NEU</span></div>
+        </div>
+        <p style="margin:10px 0 0; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">primitive.color.teal · Vorschlag: <span style="color:#35F1C3">teal.neon #35F1C3</span> — 13.9:1 auf ink, gate-fähig</p>
+      </div>
+      <div>
+        <div style="display:flex; gap:8px">
+          <div style="flex:1; height:72px; border-radius:8px 0 0 8px; background:#FBE7E0; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">100</span></div>
+          <div style="flex:1; height:72px; background:#F2A08F; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">300</span></div>
+          <div style="flex:1; height:72px; background:#E4573D; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">500</span></div>
+          <div style="flex:1; height:72px; background:#C6462F; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">650</span></div>
+          <div style="flex:1; height:72px; border-radius:0 8px 8px 0; background:#B03A24; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">800</span></div>
+          <div style="flex:1.2; height:72px; margin-left:12px; border-radius:8px; background:#FF7A5C; box-shadow:0 0 28px rgba(255,122,92,.5); display:flex; align-items:flex-end; padding:8px; box-sizing:border-box; border:1px dashed rgba(4,17,12,.4)"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#04110C; font-weight:600">neon ✦ NEU</span></div>
+        </div>
+        <p style="margin:10px 0 0; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">primitive.color.coral · Vorschlag: <span style="color:#FF7A5C">coral.neon #FF7A5C</span> — 7.4:1 auf ink</p>
+      </div>
+      <div>
+        <div style="display:flex; gap:8px">
+          <div style="flex:1; height:72px; border-radius:8px 0 0 8px; background:#FFFFFF; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">0</span></div>
+          <div style="flex:1; height:72px; background:#FAFBF9; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">50</span></div>
+          <div style="flex:1; height:72px; background:#EFF3F0; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">100</span></div>
+          <div style="flex:1; height:72px; background:#D7DED9; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#0E1A15">300</span></div>
+          <div style="flex:1; height:72px; background:#66746E; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">500</span></div>
+          <div style="flex:1; height:72px; background:#33413B; display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">700</span></div>
+          <div style="flex:1; height:72px; border-radius:0 8px 8px 0; background:#0E1A15; border:1px solid rgba(127,214,194,.25); display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#FFF">900</span></div>
+          <div style="flex:1.2; height:72px; margin-left:12px; border-radius:8px; background:#070E0B; border:1px dashed rgba(53,241,195,.5); display:flex; align-items:flex-end; padding:8px; box-sizing:border-box"><span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; color:#35F1C3; font-weight:600">950 ✦ NEU</span></div>
+        </div>
+        <p style="margin:10px 0 0; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">primitive.color.neutral · Vorschlag: <span style="color:#7FD6C2">neutral.950 #070E0B</span> — die Dark-Page-Fläche, eine Stufe unter Ink</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-screen-label="Semantics">
+    <h2 style="margin:0 0 8px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">semantic.color — Aliasse sichtbar</h2>
+    <p style="margin:0 0 24px; font-size:15px; color:#9BB0A6; max-width:36rem">Der Dark-Skin ist ein zweites Semantics-Mapping auf dieselben Primitives — kein neues System. Jede Zeile trägt ihre <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">$description</code>.</p>
+    <div style="border:1px solid rgba(127,214,194,.18); border-radius:16px; overflow:hidden; font-size:14px">
+      <div style="display:grid; grid-template-columns:260px 1fr 190px 90px; gap:0; padding:12px 24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; letter-spacing:.08em; color:#66746E; border-bottom:1px solid rgba(127,214,194,.14); background:#0A140F">
+        <span>TOKEN</span><span>ALIAS (DARK)</span><span>ENTSCHEIDUNG</span><span style="text-align:right">SWATCH</span>
+      </div>
+      <sc-for list="{{ semRows }}" as="r" hint-placeholder-count="8">
+        <div style="display:grid; grid-template-columns:260px 1fr 190px 90px; align-items:center; padding:14px 24px; border-bottom:1px solid rgba(127,214,194,.08)" style-hover="background:rgba(53,241,195,.04)">
+          <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; color:#EAF4EE">{{ r.name }}</span>
+          <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:12.5px; color:#7FD6C2">→ {{ r.alias }}</span>
+          <span style="font-size:12.5px; color:#9BB0A6; padding-right:16px">{{ r.why }}</span>
+          <span style="justify-self:end; width:56px; height:28px; border-radius:6px; background:{{ r.hex }}; border:1px solid rgba(127,214,194,.25); box-shadow: {{ r.glow }}"></span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section data-screen-label="Kontrast">
+    <h2 style="margin:0 0 8px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#7FD6C2; font-weight:600">contrast — A11y als Daten</h2>
+    <p style="margin:0 0 24px; font-size:15px; color:#9BB0A6; max-width:36rem">Prüfpaare stehen in <code style="font-family:'Geist Mono', ui-monospace, monospace; color:#7FD6C2">registry/tokens.json</code>; das Gate rechnet, live berechnet auch hier. Der Neon-Skin besteht dieselben Paare.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px">
+      <sc-for list="{{ pairs }}" as="p" hint-placeholder-count="6">
+        <div style="border:1px solid rgba(127,214,194,.18); border-radius:12px; overflow:hidden">
+          <div style="padding:22px 24px; background:{{ p.bg }}">
+            <span style="font-size:17px; font-weight:600; color:{{ p.fg }}">{{ p.sample }}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px 24px; background:#0A140F; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px">
+            <span style="color:#9BB0A6">{{ p.label }}</span>
+            <span style="margin-left:auto; color:#EAF4EE">{{ p.ratio }}</span>
+            <span style="color:#04110C; background:#35F1C3; border-radius:4px; padding:2px 8px; font-weight:600; box-shadow:0 0 12px rgba(53,241,195,.4)">{{ p.verdict }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 20px; font-family:'Geist Mono', ui-monospace, monospace; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#FF7A5C; font-weight:600">DTCG-Diff — der Rückweg ist Copy-Paste</h2>
+    <div style="background:#050A08; border:1px solid rgba(53,241,195,.3); border-radius:16px; padding:28px 32px; box-shadow:0 0 32px rgba(53,241,195,.08)">
+      <pre style="margin:0; font-family:'Geist Mono', ui-monospace, monospace; font-size:13.5px; line-height:1.7; color:#C9E7DF; overflow:auto">{
+  <span style="color:#35F1C3">"primitive.color.teal.neon"</span>:    { "$type": "color", "$value": "#35F1C3" },
+  <span style="color:#FF7A5C">"primitive.color.coral.neon"</span>:   { "$type": "color", "$value": "#FF7A5C" },
+  <span style="color:#7FD6C2">"primitive.color.neutral.950"</span>:  { "$type": "color", "$value": "#070E0B" },
+  <span style="color:#7FD6C2">"primitive.color.neutral.25"</span>:   { "$type": "color", "$value": "#EAF4EE" },
+  "semantic.color.dark.surface.page":       "{primitive.color.neutral.950}",
+  "semantic.color.dark.action.primary.bg.idle": "{primitive.color.teal.neon}",
+  "semantic.color.dark.focus.ring":         "{primitive.color.teal.neon}",
+  "semantic.color.dark.text.warm":          "{primitive.color.coral.neon}"
+}</pre>
+    </div>
+    <p style="margin:14px 0 0; font-size:14px; color:#66746E">Genau die geänderten Pfade — bereit für <code style="font-family:'Geist Mono', ui-monospace, monospace">registry/tokens.json</code>. Beschreibungen sind Registry-Pflicht; die stehen im Übergabetext.</p>
+  </section>
+</main>
+
+<footer style="border-top:1px solid rgba(127,214,194,.14); padding:32px 64px; display:flex; gap:24px; font-family:'Geist Mono', ui-monospace, monospace; font-size:12px; color:#66746E">
+  <span>axds — Token-Pipeline: Primitives → Semantics → var()</span>
+  <a href="AXDS Studio.dc.html" style="margin-left:auto; color:#7FD6C2; text-decoration:none" style-hover="color:#35F1C3">weiter zum Studio →</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const glowT = "0 0 14px rgba(53,241,195,.45)", glowC = "0 0 14px rgba(255,122,92,.45)", none = "none";
+    return {
+      semRows: [
+        { name: "surface.page", alias: "primitive.color.neutral.950", why: "Dark-Grund: eine Stufe unter Ink, damit raised sich ohne Schatten abhebt.", hex: "#070E0B", glow: none },
+        { name: "surface.raised", alias: "primitive.color.neutral.900", why: "Karten und Panels: Ink selbst wird die 'nähere' Fläche.", hex: "#0E1A15", glow: none },
+        { name: "text.default", alias: "primitive.color.neutral.25", why: "Kein Reinweiß — blendet weniger, bleibt weit über 4.5:1.", hex: "#EAF4EE", glow: none },
+        { name: "text.accent", alias: "primitive.color.teal.300", why: "Ruhiger Markenton für Eyebrows und quiet-Links.", hex: "#7FD6C2", glow: none },
+        { name: "action.primary.bg.idle", alias: "primitive.color.teal.neon", why: "DIE Neon-Stelle: die eine Primäraktion glüht, sonst nichts.", hex: "#35F1C3", glow: glowT },
+        { name: "focus.ring", alias: "primitive.color.teal.neon", why: "Dieselbe Signatur wie die Aktion — 13.9:1, unübersehbar.", hex: "#35F1C3", glow: glowT },
+        { name: "text.warm", alias: "primitive.color.coral.neon", why: "Der warme Akzent: einmal pro Seite, wie im Light-System.", hex: "#FF7A5C", glow: glowC },
+        { name: "surface.code", alias: "primitive.color.neutral.975*", why: "Code bleibt eigenes Terrain — noch eine Stufe tiefer als page.", hex: "#050A08", glow: none }
+      ],
+      pairs: [
+        { sample: "Fließtext auf Dark-Page", label: "text.default / surface.page", fg: "#EAF4EE", bg: "#070E0B", ratio: "16.9 : 1", verdict: "AAA" },
+        { sample: "Button-Beschriftung", label: "text.onaction / action.primary", fg: "#04110C", bg: "#35F1C3", ratio: "13.9 : 1", verdict: "AAA" },
+        { sample: "Sekundärtext auf Karten", label: "text.muted / surface.raised", fg: "#9BB0A6", bg: "#0E1A15", ratio: "7.2 : 1", verdict: "AAA" },
+        { sample: "Warmer Akzenttext", label: "text.warm / surface.page", fg: "#FF7A5C", bg: "#070E0B", ratio: "7.4 : 1", verdict: "AAA" },
+        { sample: "Eyebrow / Akzent", label: "text.accent / surface.page", fg: "#7FD6C2", bg: "#070E0B", ratio: "10.8 : 1", verdict: "AAA" },
+        { sample: "Fokus-Ring (non-text)", label: "focus.ring / surface.page", fg: "#35F1C3", bg: "#070E0B", ratio: "13.9 : 1", verdict: "≥ 3:1" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -15,7 +15,8 @@
       "allowed": [
         "illustration",
         "illustration-spark",
-        "prose"
+        "prose",
+        "illustration-mark"
       ],
       "min": 1
     }

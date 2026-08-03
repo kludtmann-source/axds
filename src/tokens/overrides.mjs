@@ -71,6 +71,10 @@ export function validateTokenValue(type, value) {
   if (type === "color") return RE_HEX6.test(v) ? null : "Farbe im Format #RRGGBB erwartet.";
   if (type === "dimension") return RE_DIMENSION.test(v) ? null : "Maß mit Einheit erwartet (z. B. 1rem, 12px, 50%).";
   if (type === "number") return RE_NUMBER.test(v) ? null : "Zahl erwartet (z. B. 1.5).";
+  if (type === "shadow") {
+    return v === "none" || /^([0-9.]+px\s+){2,3}rgba\([0-9.,\s]+\)$/.test(v)
+      ? null : "Schatten erwartet (none oder z. B. 0 0 24px rgba(53,241,195,.35)).";
+  }
   return null;
 }
 

@@ -1507,7 +1507,7 @@ for (const ex of DEMO_EXAMPLES) {
 const PATTERN_CATEGORIES = [
   { title: "Seite & Struktur", why: "Das Gerüst, bevor Inhalt kommt: Seiten, Abschnitte, Spalten, Rhythmus.", patterns: ["page", "section", "stack", "split"] },
   { title: "Eingeben & Absenden", why: "Alles, was Daten entgegennimmt – Labels, Fehlerpfade und Submit erzwungen.", patterns: ["form", "text-field", "textarea", "select", "radio-group", "checkbox", "combobox", "actions", "button"] },
-  { title: "Erzählen & Überzeugen", why: "Landing-Bausteine: Aussagen, Belege, Kennzahlen, Bildwelt.", patterns: ["hero", "statement", "aside", "prose", "feature-grid", "feature", "step-flow", "step", "stat-row", "stat", "illustration", "illustration-spark"] },
+  { title: "Erzählen & Überzeugen", why: "Landing-Bausteine: Aussagen, Belege, Kennzahlen, Bildwelt.", patterns: ["hero", "statement", "aside", "prose", "feature-grid", "feature", "step-flow", "step", "stat-row", "stat", "illustration", "illustration-spark", "illustration-mark"] },
   { title: "Hinweisen & Verweisen", why: "Status, Code-Beispiele, Wege weiter.", patterns: ["alert", "code-sample", "link", "icon"] }
 ];
 function wrapInContext(name) {

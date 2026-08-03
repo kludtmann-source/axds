@@ -33,12 +33,25 @@ function resolveRef(value) {
   return { css: `var(${primName(target.path)})`, raw: target.value };
 }
 
+/* Der dark.-Zweig (semantic.<gruppe>.dark.*) ist ein zweites Mapping auf
+   dieselben Primitives: er wird als [data-theme="dark"]-Block mit DENSELBEN
+   Variablennamen emittiert (das "dark"-Segment faellt aus dem Namen) -
+   components.css bleibt byte-identisch, es konsumiert nur Semantics. */
+const light = sem.filter(t => t.path[1] !== "dark");
+const dark = sem.filter(t => t.path[1] === "dark")
+  .map(t => ({ ...t, path: [t.path[0], ...t.path.slice(2)] }));
+
 let css = `/* AXDS Tokens – generiert aus registry/tokens.json. Nicht von Hand editieren. */\n:root {\n`;
 css += `  /* Schicht 1: Primitives (nur von Semantics referenziert) */\n`;
 for (const t of prim) css += `  ${primName(t.path)}: ${t.value};\n`;
 css += `\n  /* Schicht 2: Semantics (einzige Konsum-Schicht fuer Komponenten) */\n`;
-for (const t of sem) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
+for (const t of light) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
 css += `}\n`;
+if (dark.length) {
+  css += `\n/* Neon-Dark-Skin: zweites Semantics-Mapping, gleiche Namen, gleiche Primitives */\n[data-theme="dark"] {\n`;
+  for (const t of dark) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
+  css += `}\n`;
+}
 
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/tokens.css", css);

@@ -23,7 +23,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
-import { faviconDataUri, wordmarkSvg } from "../src/brand/mark.mjs";
+import { BRAND, faviconDataUri, wordmarkSvg } from "../src/brand/mark.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
@@ -41,6 +41,17 @@ const DESCRIPTION =
 const countPatterns = () => String(Object.keys(registry.patterns).length);
 const countCarveOuts = () =>
   String(Object.values(registry.patterns).filter(d => d.a11y?.native === null).length);
+const countTokens = () => {
+  let n = 0;
+  (function walk(node) {
+    for (const [k, v] of Object.entries(node)) {
+      if (k.startsWith("$")) continue;
+      if (v && typeof v === "object" && "$value" in v) n++;
+      else if (v && typeof v === "object") walk(v);
+    }
+  })(registry.tokens);
+  return String(n);
+};
 
 function resolveInclude(value) {
   if (typeof value !== "string") return value;
@@ -60,11 +71,14 @@ function resolveInclude(value) {
 
   if (value === "@count:patterns") return countPatterns();
   if (value === "@count:carveouts") return countCarveOuts();
+  if (value === "@count:tokens") return countTokens();
 
   /* Inline-Zaehler in Fliesstext: die Kennzahl kommt aus der Registry,
      nicht aus einer gepflegten Zahl im Artikel. */
   if (value.includes("@count:")) {
-    return value.replace(/@count:patterns/g, countPatterns()).replace(/@count:carveouts/g, countCarveOuts());
+    return value.replace(/@count:patterns/g, countPatterns())
+      .replace(/@count:carveouts/g, countCarveOuts())
+      .replace(/@count:tokens/g, countTokens());
   }
 
   if (value.startsWith("@")) throw new Error(`Unbekannte Build-Time-Direktive: ${value}`);
@@ -113,13 +127,56 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 main { display: block; }
-/* Masthead: die Wortmarke gross, in der Inhaltsspur der Sektionen */
+/* Masthead: sticky Nav auf der Dark-Page - Wortmarke plus drei ruhige Wege */
 .masthead {
-  display: grid;
+  position: sticky; inset-block-start: 0; z-index: 30;
+  display: grid; align-items: center; column-gap: var(--ax-space-gap-grid);
   grid-template-columns: 1fr min(var(--ax-font-measure-page), calc(100% - 2 * var(--ax-space-inset-region))) 1fr;
-  padding-block: var(--ax-space-stack-section) 0;
+  padding-block: 0.65rem;
+  background: rgba(7, 14, 11, 0.88);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-block-end: 1px solid var(--ax-color-border-subtle);
 }
-.masthead svg { grid-column: 2; display: block; }
+.masthead svg { grid-column: 2; grid-row: 1; display: block; }
+.masthead nav {
+  grid-column: 2; grid-row: 1; justify-self: end;
+  display: flex; gap: 1.4rem;
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.8125rem; letter-spacing: 0.04em;
+}
+.masthead nav a { color: var(--ax-color-text-muted); text-decoration: none; }
+.masthead nav a:hover, .masthead nav a:focus-visible { color: var(--ax-color-focus-ring); }
+
+/* Neon fuer das Hero-x: die eine Aktion, der eine warme Akzent - die Marke
+   darf beides tragen. Overrides nur hier in der Shell, Semantics bleiben rein. */
+[ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"] { stroke: var(--ax-color-action-primary-bg-idle); }
+[ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="coral"]  { stroke: var(--ax-color-text-warm); }
+[ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="ink"]    { stroke: var(--ax-color-text-default); }
+[ds-hero="plakat"] > [ds-illustration-mark] {
+  filter: drop-shadow(0 0 22px rgba(53, 241, 195, 0.3)) drop-shadow(0 0 30px rgba(255, 122, 92, 0.18));
+}
+
+/* Hero-Choreografie (einmal beim Laden, 0 Byte JS): vier Punktsegmente
+   erscheinen einzeln, die Coral-Linie zeichnet sich, die Achse folgt. */
+@media (prefers-reduced-motion: no-preference) {
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"] {
+    opacity: 0;
+    animation: ax-mark-dot 0.01s linear forwards;
+  }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"]:nth-of-type(1) { animation-delay: 0.15s; }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"]:nth-of-type(2) { animation-delay: 0.45s; }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"]:nth-of-type(3) { animation-delay: 0.75s; }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="accent"]:nth-of-type(4) { animation-delay: 1.05s; }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="coral"] {
+    stroke-dasharray: 62.3; stroke-dashoffset: 62.3;
+    animation: ax-mark-draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) 1.35s forwards;
+  }
+  [ds-hero="plakat"] > [ds-illustration-mark] [ds-stroke="ink"] {
+    stroke-dasharray: 44; stroke-dashoffset: 44;
+    animation: ax-mark-draw 0.5s ease-out 2.5s forwards;
+  }
+}
+@keyframes ax-mark-dot { to { opacity: 1; } }
+@keyframes ax-mark-draw { to { stroke-dashoffset: 0; } }
 :focus-visible { outline-color: var(--ax-color-focus-ring); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -150,7 +207,7 @@ main { display: block; }
 `.trim();
 
 const html = `<!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -167,7 +224,14 @@ ${shellCss}
 </style>
 </head>
 <body>
-<header class="masthead">${wordmarkSvg({ height: 64 })}</header>
+<header class="masthead">
+  ${wordmarkSvg({ height: 42, coral: BRAND.coralNeon, teal: BRAND.tealNeon, ink: BRAND.inkOnDark })}
+  <nav aria-label="Bereiche">
+    <a href="./ssr.html">komponenten</a>
+    <a href="./studio.html">tokens · dtcg</a>
+    <a href="./studio.html">studio</a>
+  </nav>
+</header>
 <main>
 ${markup}
 </main>

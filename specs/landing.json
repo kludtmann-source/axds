@@ -7,11 +7,14 @@
         "tone": "plakat"
       },
       "slots": {
-        "eyebrow": "AXDS · A11y-first, AI-ready Design System",
+        "eyebrow": "axds · a11y-first, ai-ready",
         "title": "Gesagt. Geprüft. Gebaut.",
-        "lede": "Aus einem Satz wird eine geprüfte Spezifikation. Aus der Spezifikation wird deterministisch barrierefreies HTML. Und du bestätigst, was das System angenommen hat — nicht, was es behauptet."
+        "lede": "Ein Satz wird Spec. Die Spec wird deterministisch barrierefreies HTML. Und du bestätigst, was das System angenommen hat — nicht, was es behauptet."
       },
       "children": [
+        {
+          "pattern": "illustration-mark"
+        },
         {
           "pattern": "actions",
           "children": [
@@ -22,7 +25,7 @@
                 "variant": "primary"
               },
               "slots": {
-                "label": "Studio öffnen und Intent ausprobieren"
+                "label": "Studio öffnen"
               }
             },
             {
@@ -36,6 +39,39 @@
               }
             }
           ]
+        },
+        {
+          "pattern": "stat-row",
+          "children": [
+            {
+              "pattern": "stat",
+              "slots": {
+                "value": "@count:patterns",
+                "label": "Patterns, alle als Daten"
+              }
+            },
+            {
+              "pattern": "stat",
+              "slots": {
+                "value": "@count:tokens",
+                "label": "DTCG-Tokens, kontrast-gated"
+              }
+            },
+            {
+              "pattern": "stat",
+              "slots": {
+                "value": "@count:carveouts",
+                "label": "markierter ARIA-Carve-out"
+              }
+            },
+            {
+              "pattern": "stat",
+              "slots": {
+                "value": "0",
+                "label": "Byte Runtime-JS auf dieser Seite"
+              }
+            }
+          ]
         }
       ]
     },
@@ -46,50 +82,17 @@
       },
       "slots": {
         "eyebrow": "Der ganze Gedanke",
-        "title": "Ein Satz, eine Prüfung, ein Markup",
-        "lede": "Warum axds so gebaut ist, wie es gebaut ist — in einem Text statt zehn Abschnitten."
+        "title": "Ein Satz. Eine Prüfung. Ein Markup.",
+        "lede": "Das Modell darf genau einmal kreativ sein: bei der Frage, was das Interface enthält. Alles danach ist eine Funktion — gleiche Spec, gleiche Registry, gleicher Byte-String."
       },
       "children": [
-        {
-          "pattern": "prose",
-          "slots": {
-            "text": "Jedes Interface beginnt als Satz. „Kontaktformular mit E-Mail und Nachricht“ — mehr braucht es nicht, um anzufangen. axds nimmt diesen Satz und macht daraus eine flache, deklarative Spezifikation: reine Daten, kein Template, keine Meinung über Farben oder Klassen. Das Modell darf dabei genau einmal kreativ sein, nämlich bei der Frage, was das Interface enthalten soll. Alles danach ist eine Funktion."
-          }
-        },
-        {
-          "pattern": "prose",
-          "slots": {
-            "text": "Die Registry liefert für jedes Pattern einen Vertrag — Spec-Schema, A11y-Constraints, Expansions-Template — und der Expander interpretiert sie deterministisch: gleiche Spec plus gleiche Registry ergibt denselben Byte-String. Keine Heuristik, kein Fallback. Was das System dabei verstanden hat, liest du als Sätze in Alltagssprache, nie als JSON. Und was dein Satz nicht belegt, wird nicht behauptet, sondern als Annahme markiert — direkt im Prototyp: der geratene Titel an der Überschrift, das vermutete Pflichtfeld am Label. Bestätigt wird an der Stelle des Urteils, exportiert erst, wenn die letzte Annahme quittiert ist."
-          }
-        },
-        {
-          "pattern": "statement",
-          "attrs": {
-            "size": "ultra"
-          },
-          "slots": {
-            "text": "Markup ist die lingua franca."
-          }
-        },
-        {
-          "pattern": "prose",
-          "slots": {
-            "text": "Ein Artefakt, vier Konsumenten: Die Designerin liest das Markup wie ein APG-Beispiel, der Browser braucht kein JavaScript, ein Server rendert es unverändert, und ein Modell kann nichts Falsches lernen — es sieht nur Markup, das bereits korrekt ist. Keiner braucht eine Brücke, weil alle dieselbe Sprache sprechen: schlichtes, semantisches HTML mit ds-Attributen."
-          }
-        },
-        {
-          "pattern": "prose",
-          "slots": {
-            "text": "Die Registry ist dabei kein Framework, sondern Daten — @count:patterns Patterns, und die Governance wirkt in beide Richtungen: Ein Formular nimmt keine freien Buttons an, und ein Listenelement steht nie ohne Liste. Was das Schema nicht erlaubt, ist nicht verboten, sondern unausdrückbar. So sieht das aus:"
-          }
-        },
         {
           "pattern": "code-sample",
           "attrs": {
             "tone": "light"
           },
           "slots": {
-            "caption": "Was ein Produzent schreibt",
+            "caption": "Was ein Produzent schreibt — Spec",
             "code": "@spec:specs/landing-demo.json"
           }
         },
@@ -106,36 +109,110 @@
         {
           "pattern": "prose",
           "slots": {
-            "text": "Erzwungen, nicht empfohlen: Fünf Gates stoppen den Build. Kontrast ist WCAG-Mathematik über Token-Werten, geprüft ganz ohne Rendering. Tastaturprotokolle laufen als echte Chromium-Tests gegen die W3C-APG. Golden-Files machen jede Drift zum Review-Diff. Eine Richtlinie, die sich überspringen lässt, wird übersprungen — um 17 Uhr, vor dem Release. Diese hier lassen sich nicht überspringen."
+            "text": "Verdrahtung, Rollen, Escaping — nie von Hand. label[for], aria-describedby und aria-invalid kann der Konsument nicht vergessen, weil er sie nie schreibt. Die Registry zählt @count:patterns Patterns — als Daten, nicht als Code."
           }
         },
         {
-          "pattern": "aside",
-          "slots": {
-            "title": "Warum das zählt"
+          "pattern": "statement",
+          "attrs": {
+            "size": "ultra",
+            "tone": "accent"
           },
+          "slots": {
+            "text": "Markup ist die lingua franca."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Ein Artefakt, vier Konsumenten: Designerin, Browser, Server, Modell. Keiner braucht eine Brücke, weil alle dieselbe Sprache sprechen."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "sunken"
+      },
+      "slots": {
+        "eyebrow": "Erzwungen, nicht empfohlen",
+        "title": "Fünf Gates stoppen den Build."
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
           "children": [
             {
-              "pattern": "illustration-spark"
+              "pattern": "feature",
+              "slots": {
+                "title": "Kontrast als Mathematik",
+                "text": "check:contrast — WCAG-Verhältnisse über Token-Werten, die Prüfpaare stehen als Daten in der Registry. Kein Rendering nötig."
+              }
             },
             {
-              "pattern": "prose",
+              "pattern": "feature",
               "slots": {
-                "text": "Jakob Nielsen nennt es intent-based outcome specification — und seinen blinden Fleck gleich mit: Sichtbarkeit. Genau dort setzt das Readback an. Der Funke springt, wenn der Satz und das Verstandene sich decken."
+                "title": "axe über jedem Pattern",
+                "text": "check:a11y — Sample-Specs deterministisch aus dem Vertrag generiert. Ein neues Pattern ist automatisch im Gate."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Soundness",
+                "text": "check:schema — Schema-valide heißt: expandiert fehlerfrei. Ein Modell im Constrained Decoding kann keine ungültige Spec emittieren."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Echte Tastatur, echtes Chromium",
+                "text": "test:apg — der eine Carve-out wird gegen das W3C-APG-Protokoll getestet: tippen, filtern, Pfeiltasten, Escape."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Byte-genaue Referenzen",
+                "text": "test:golden — Golden-Files machen jede Markup-Drift zum Review-Diff. Determinismus über Maschinen- und Node-Grenzen."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Warum das zählt",
+                "text": "Eine Richtlinie, die sich überspringen lässt, wird übersprungen — um 17 Uhr, vor dem Release. Diese hier lassen sich nicht überspringen."
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "Anfassen statt glauben",
+        "title": "Diese Seite ist selbst Expander-Output."
+      },
+      "children": [
         {
-          "pattern": "prose",
+          "pattern": "statement",
+          "attrs": {
+            "size": "mega",
+            "tone": "warm"
+          },
           "slots": {
-            "text": "Und wenn ein Pattern nativ nicht baubar ist — die Combobox etwa —, dann ist ARIA kein Unfall, sondern eine dokumentierte Ausnahme: ein Carve-out mit W3C-Referenz, getestet mit echter Tastatur. Design Systems erodieren am Widget, das keiner nativ bauen kann. axds beantwortet diese Frage einmal, in Daten, statt immer wieder im Code."
+            "text": "Anfassen statt glauben."
           }
         },
         {
           "pattern": "prose",
           "slots": {
-            "text": "Das alles kannst du anfassen: Diese Seite ist selbst Expander-Output. Jedes Element stammt aus einem Pattern, null Byte JavaScript — und das Studio versteht deinen Satz, zeigt seine Annahmen und exportiert erst, wenn du bestätigt hast."
+            "text": "Jedes Element dieser Seite stammt aus einem Pattern. Null Byte JavaScript — der Quelltext ist der Beweis."
           }
         },
         {
@@ -148,7 +225,17 @@
                 "variant": "primary"
               },
               "slots": {
-                "label": "Jetzt im Studio ausprobieren"
+                "label": "Studio öffnen und Intent ausprobieren"
+              }
+            },
+            {
+              "pattern": "link",
+              "attrs": {
+                "href": "./studio.html",
+                "variant": "quiet"
+              },
+              "slots": {
+                "label": "Tokens im Studio ansehen"
               }
             }
           ]

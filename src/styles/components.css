@@ -22,9 +22,14 @@
 [ds-button="primary"] {
   background: var(--ax-color-action-primary-bg-idle);
   color: var(--ax-color-text-onaction);
+  /* Glow ist ein Effekt-Token: Light "none", der Dark-Skin laesst die eine
+     Primaeraktion gluehen - Neon ist rationiert. */
+  box-shadow: var(--ax-effect-glow-action);
+  transition: box-shadow 150ms ease, background 150ms ease;
 }
 [ds-button="primary"]:hover:not(:disabled) {
   background: var(--ax-color-action-primary-bg-hover);
+  box-shadow: var(--ax-effect-glow-action-hover);
 }
 [ds-button="secondary"] {
   background: var(--ax-color-surface-raised);
@@ -499,17 +504,17 @@ ds-combobox [role="option"][aria-selected="true"] {
    ds-fill/ds-stroke sind Attribut-Hooks wie alle anderen ds-Marker: kein
    Inline-Fill, keine Klassen – die Illustration erbt das Theming der Seite. */
 [ds-illustration] { display: block; }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="tint"]    { fill: var(--ax-color-surface-tint); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="raised"]  { fill: var(--ax-color-surface-raised); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="ink"]     { fill: var(--ax-color-text-default); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="accent"]  { fill: var(--ax-color-text-accent); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="warm"]    { fill: var(--ax-color-feedback-warning-fg); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="info"]    { fill: var(--ax-color-feedback-info-fg); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="ink"]    { stroke: var(--ax-color-text-default); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="accent"] { stroke: var(--ax-color-text-accent); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="soft"]   { stroke: var(--ax-color-border-accent); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="warm"]   { stroke: var(--ax-color-feedback-warning-fg); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="info"]   { stroke: var(--ax-color-feedback-info-fg); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="tint"]    { fill: var(--ax-color-surface-tint); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="raised"]  { fill: var(--ax-color-surface-raised); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="ink"]     { fill: var(--ax-color-text-default); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="accent"]  { fill: var(--ax-color-text-accent); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="warm"]    { fill: var(--ax-color-feedback-warning-fg); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="info"]    { fill: var(--ax-color-feedback-info-fg); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="ink"]    { stroke: var(--ax-color-text-default); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="accent"] { stroke: var(--ax-color-text-accent); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="soft"]   { stroke: var(--ax-color-border-accent); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="warm"]   { stroke: var(--ax-color-feedback-warning-fg); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="info"]   { stroke: var(--ax-color-feedback-info-fg); }
 
 /* Platzierung: rechts NEBEN Eyebrow/Headline/Lede, ohne Wrapper-Element.
    Enthaelt ein Abschnitt eine Illustration, teilt sich die Inhaltsspur in
@@ -569,8 +574,8 @@ ds-combobox [role="option"][aria-selected="true"] {
    ============================================================ */
 
 /* ---- Clay-Hooks für Illustrationen ---- */
-:is([ds-illustration], [ds-illustration-spark]) [ds-fill="coral"]   { fill: var(--ax-color-text-warm); }
-:is([ds-illustration], [ds-illustration-spark]) [ds-stroke="coral"] { stroke: var(--ax-color-text-warm); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-fill="coral"]   { fill: var(--ax-color-text-warm); }
+:is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) [ds-stroke="coral"] { stroke: var(--ax-color-text-warm); }
 
 /* ---- Statement: XXL-Aussage, kein Heading ---- */
 [ds-statement] {
@@ -636,7 +641,7 @@ ds-combobox [role="option"][aria-selected="true"] {
   color: var(--ax-color-text-muted);
   max-inline-size: none;
 }
-[ds-aside] :is([ds-illustration], [ds-illustration-spark]) {
+[ds-aside] :is([ds-illustration], [ds-illustration-spark], [ds-illustration-mark]) {
   inline-size: min(13rem, 100%);
   justify-self: center;
 }
@@ -658,3 +663,25 @@ ds-combobox [role="option"][aria-selected="true"] {
     margin-block-start: var(--ax-space-stack-control);
   }
 }
+
+/* ---- Statement-Toene: der eine Akzent bzw. der eine warme Satz pro Seite.
+        Glow ist ein Effekt-Token - Light "none", der Dark-Skin laesst leuchten. ---- */
+[ds-statement][ds-tone="accent"] {
+  color: var(--ax-color-text-accent);
+  text-shadow: var(--ax-effect-glow-statement);
+}
+[ds-statement][ds-tone="warm"] {
+  color: var(--ax-color-text-warm);
+  text-shadow: var(--ax-effect-glow-warm);
+}
+
+/* ---- Bildmarke im Plakat-Hero: rechts neben der Headline, ueber ihr im
+        Stapel auf schmalen Viewports ausgeblendet (dekorativ). ---- */
+[ds-hero="plakat"] { position: relative; }
+[ds-hero="plakat"] > [ds-illustration-mark] {
+  position: absolute;
+  inline-size: min(300px, 22vw);
+  inset-block-start: var(--ax-space-stack-band);
+  inset-inline-end: max(var(--ax-space-inset-region), calc((100% - var(--ax-font-measure-page)) / 2));
+}
+@media (max-width: 64rem) { [ds-hero="plakat"] > [ds-illustration-mark] { display: none; } }
