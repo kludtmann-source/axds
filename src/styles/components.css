@@ -244,6 +244,17 @@ ds-combobox [role="option"][aria-selected="true"] {
   letter-spacing: -0.02em;
   max-inline-size: 18ch;
 }
+
+/* ---- Plakat-Hero: die eine XXXXXXL-Stufe der Startseite ---- */
+[ds-hero="plakat"] { padding-block: var(--ax-space-stack-section) var(--ax-space-stack-band); }
+[ds-hero="plakat"] > h1 {
+  font-size: clamp(3.75rem, 13vw, var(--ax-font-size-giga));
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-inline-size: none;
+}
+[ds-hero="plakat"] > [ds-lede] { max-inline-size: 44rem; }
+
 [ds-section] > h2 {
   margin: 0;
   font-size: clamp(var(--ax-font-size-title), 4vw, var(--ax-font-size-headline));

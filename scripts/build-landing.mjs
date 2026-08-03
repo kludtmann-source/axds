@@ -23,14 +23,15 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
-import { faviconDataUri } from "../src/brand/mark.mjs";
+import { faviconDataUri, wordmarkSvg } from "../src/brand/mark.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
 const componentsCss = readFileSync("src/styles/components.css", "utf8");
 const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
+const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
 
-const TITLE = "AXDS — Sag, was du brauchst.";
+const TITLE = "axds — Gesagt. Geprüft. Gebaut.";
 const DESCRIPTION =
   "A11y-first, AI-ready: Aus einem Satz wird eine geprüfte Spezifikation, daraus " +
   "deterministisch barrierefreies HTML. Registry + Expander, fünf Gates, null Runtime-JS.";
@@ -59,6 +60,12 @@ function resolveInclude(value) {
 
   if (value === "@count:patterns") return countPatterns();
   if (value === "@count:carveouts") return countCarveOuts();
+
+  /* Inline-Zaehler in Fliesstext: die Kennzahl kommt aus der Registry,
+     nicht aus einer gepflegten Zahl im Artikel. */
+  if (value.includes("@count:")) {
+    return value.replace(/@count:patterns/g, countPatterns()).replace(/@count:carveouts/g, countCarveOuts());
+  }
 
   if (value.startsWith("@")) throw new Error(`Unbekannte Build-Time-Direktive: ${value}`);
   return value;
@@ -106,6 +113,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 main { display: block; }
+/* Masthead: die Wortmarke gross, in der Inhaltsspur der Sektionen */
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr min(var(--ax-font-measure-page), calc(100% - 2 * var(--ax-space-inset-region))) 1fr;
+  padding-block: var(--ax-space-stack-section) 0;
+}
+.masthead svg { grid-column: 2; display: block; }
 :focus-visible { outline-color: var(--ax-color-focus-ring); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -146,12 +160,14 @@ const html = `<!doctype html>
 <link rel="icon" href="${faviconDataUri()}">
 <style>
 @font-face { font-family: "Geist"; font-weight: 100 900; src: url(data:font/woff2;base64,${geistSans}) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 600; src: url(data:font/woff2;base64,${geistMono600}) format("woff2"); }
 ${tokensCss}
 ${componentsCss}
 ${shellCss}
 </style>
 </head>
 <body>
+<header class="masthead">${wordmarkSvg({ height: 64 })}</header>
 <main>
 ${markup}
 </main>

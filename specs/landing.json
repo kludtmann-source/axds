@@ -3,354 +3,155 @@
   "children": [
     {
       "pattern": "hero",
-      "attrs": { "tone": "warm" },
+      "attrs": {
+        "tone": "plakat"
+      },
       "slots": {
         "eyebrow": "AXDS · A11y-first, AI-ready Design System",
-        "title": "Sag, was du brauchst.",
+        "title": "Gesagt. Geprüft. Gebaut.",
         "lede": "Aus einem Satz wird eine geprüfte Spezifikation. Aus der Spezifikation wird deterministisch barrierefreies HTML. Und du bestätigst, was das System angenommen hat — nicht, was es behauptet."
       },
       "children": [
         {
           "pattern": "actions",
           "children": [
-            { "pattern": "link", "attrs": { "href": "./studio.html", "variant": "primary" }, "slots": { "label": "Studio öffnen und Intent ausprobieren" } },
-            { "pattern": "link", "attrs": { "href": "./ssr.html", "variant": "quiet" }, "slots": { "label": "Ohne JavaScript ansehen" } }
-          ]
-        },
-        {
-          "pattern": "stat-row",
-          "children": [
-            { "pattern": "stat", "slots": { "value": "@count:patterns", "label": "Patterns — jedes reine Registry-Daten" } },
-            { "pattern": "stat", "slots": { "value": "@count:carveouts", "label": "Custom Element, markiert und testgesichert" } },
-            { "pattern": "stat", "slots": { "value": "0", "label": "Runtime-Dependencies" } },
-            { "pattern": "stat", "slots": { "value": "5", "label": "Gates, die den Build stoppen" } }
-          ]
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "plain" },
-      "slots": {
-        "eyebrow": "Intent → Interface",
-        "title": "Der Weg deines Satzes",
-        "lede": "Das Modell darf genau einmal kreativ sein: bei der Frage, was das Interface enthalten soll. Alles danach ist eine Funktion."
-      },
-      "children": [
-        {
-          "pattern": "step-flow",
-          "children": [
             {
-              "pattern": "step",
-              "slots": { "title": "Intent", "text": "Prosa von einem Menschen. Die einzige mehrdeutige Eingabe der ganzen Kette." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "bolt" } }]
+              "pattern": "link",
+              "attrs": {
+                "href": "./studio.html",
+                "variant": "primary"
+              },
+              "slots": {
+                "label": "Studio öffnen und Intent ausprobieren"
+              }
             },
             {
-              "pattern": "step",
-              "slots": { "title": "Spec", "text": "Eine flache, deklarative JSON-Struktur. Das Modell schreibt sie — und sieht nie ein Template." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "spec" } }]
-            },
-            {
-              "pattern": "step",
-              "slots": { "title": "Prüfung", "text": "Verträge, Governance, A11y-Constraints. Fehler sind strukturiert: Code, Pfad, Meldung." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
-            },
-            {
-              "pattern": "step",
-              "slots": { "title": "Expansion", "text": "Die Registry liefert die Templates, der Expander interpretiert sie. Keine Heuristik, kein Fallback." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "layers" } }]
-            },
-            {
-              "pattern": "step",
-              "slots": { "title": "Plain HTML", "text": "Native Elemente mit ds-Attributen. Derselbe String, auf jeder Maschine." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "code" } }]
+              "pattern": "link",
+              "attrs": {
+                "href": "./ssr.html",
+                "variant": "quiet"
+              },
+              "slots": {
+                "label": "Ohne JavaScript ansehen"
+              }
             }
           ]
         }
       ]
     },
-
     {
       "pattern": "section",
-      "attrs": { "tone": "tint" },
+      "attrs": {
+        "tone": "plain"
+      },
       "slots": {
-        "eyebrow": "Verifikation am Intentgeber",
-        "title": "Du bestätigst Annahmen — keine Behauptungen",
-        "lede": "Das bekannte Problem intent-basierter Systeme: Man sieht erst am fertigen Ergebnis, was verstanden wurde. Hier nicht."
+        "eyebrow": "Der ganze Gedanke",
+        "title": "Ein Satz, eine Prüfung, ein Markup",
+        "lede": "Warum axds so gebaut ist, wie es gebaut ist — in einem Text statt zehn Abschnitten."
       },
       "children": [
         {
           "pattern": "prose",
-          "slots": { "text": "Was das System verstanden hat, liest du als Sätze in Alltagssprache — „Eingabefeld ‚E-Mail-Adresse‘, Pflicht“ — nie als JSON. Das Readback entsteht deterministisch aus Spezifikation und Registry-Verträgen." }
+          "slots": {
+            "text": "Jedes Interface beginnt als Satz. „Kontaktformular mit E-Mail und Nachricht“ — mehr braucht es nicht, um anzufangen. axds nimmt diesen Satz und macht daraus eine flache, deklarative Spezifikation: reine Daten, kein Template, keine Meinung über Farben oder Klassen. Das Modell darf dabei genau einmal kreativ sein, nämlich bei der Frage, was das Interface enthalten soll. Alles danach ist eine Funktion."
+          }
         },
         {
           "pattern": "prose",
-          "slots": { "text": "Annahmen werden berechnet, nicht behauptet: Alles, was dein Satz nicht belegt, wird markiert und einzeln quittierbar. Ein Modell kann seine Annahmen nicht verschweigen — der Annotator liest deinen Intent, nicht die Ausrede des Produzenten." }
+          "slots": {
+            "text": "Die Registry liefert für jedes Pattern einen Vertrag — Spec-Schema, A11y-Constraints, Expansions-Template — und der Expander interpretiert sie deterministisch: gleiche Spec plus gleiche Registry ergibt denselben Byte-String. Keine Heuristik, kein Fallback. Was das System dabei verstanden hat, liest du als Sätze in Alltagssprache, nie als JSON. Und was dein Satz nicht belegt, wird nicht behauptet, sondern als Annahme markiert — direkt im Prototyp: der geratene Titel an der Überschrift, das vermutete Pflichtfeld am Label. Bestätigt wird an der Stelle des Urteils, exportiert erst, wenn die letzte Annahme quittiert ist."
+          }
         },
-        {
-          "pattern": "prose",
-          "slots": { "text": "Die Vorschau rendert sofort, aber unbestätigte Elemente schweben, und exportiert wird erst nach der letzten Quittung. Verifizieren musst du nur die Intent-Ebene: Verdrahtung, Rollen und Escaping können nicht falsch sein — die erzwingt der Expander." }
-        },
-        {
-          "pattern": "aside",
-          "slots": { "title": "Warum das zählt" },
-          "children": [
-            { "pattern": "illustration-spark" },
-            {
-              "pattern": "prose",
-              "slots": { "text": "Jakob Nielsen nennt es intent-based outcome specification — und seinen blinden Fleck gleich mit: Sichtbarkeit. Genau dort setzt das Readback an. Der Funke springt, wenn der Satz und das Verstandene sich decken." }
-            }
-          ]
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "warm" },
-      "slots": {
-        "eyebrow": "Das Manifest",
-        "title": "Warum das alles trägt",
-        "lede": "Ein Artefakt, vier Konsumenten — Designer, Browser, Server, Modell. Keiner braucht eine Brücke."
-      },
-      "children": [
         {
           "pattern": "statement",
-          "attrs": { "size": "ultra" },
-          "slots": { "text": "Markup ist die lingua franca." }
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "plain" },
-      "slots": {
-        "eyebrow": "Die These im Detail",
-        "title": "Vier Konsumenten, null Übersetzung",
-        "lede": "Jede Schicht spricht die Sprache ihres Konsumenten. Was alle teilen, ist das Markup — und weil es plain HTML ist, braucht niemand einen Adapter."
-      },
-      "children": [
-        { "pattern": "illustration", "attrs": { "name": "happy-duo" } },
-        {
-          "pattern": "feature-grid",
-          "attrs": { "columns": "2" },
-          "children": [
-            {
-              "pattern": "feature",
-              "slots": {
-                "title": "Die Designerin liest es wie ein APG-Beispiel",
-                "text": "Kein Shadow DOM, kein Klassen-Nebel. Pen öffnen, Tokens editieren, echten Fokus-Ring im echten Browser sehen. Die Struktur steht nicht zur Debatte — genau das macht die Fläche sicher zum Gestalten."
-              },
-              "children": [{ "pattern": "icon", "attrs": { "name": "eye" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": {
-                "title": "Der Browser braucht kein JavaScript",
-                "text": "Native Elemente, korrekt verdrahtet. Die Runtime ist Event-Delegation als Progressive Enhancement — schalte sie ab, und das Formular sendet trotzdem. Eine statisch expandierte Seite liegt als Beweis bei."
-              },
-              "children": [{ "pattern": "icon", "attrs": { "name": "browser" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": {
-                "title": "Ein Backend rendert es serverseitig",
-                "text": "Der Expander ist dependency-freies ES-Modul und läuft identisch in Node und Browser. Gleiche Spec, gleiche Registry, byte-identischer Output — Server- und Client-Rendering können sich nicht widersprechen."
-              },
-              "children": [{ "pattern": "icon", "attrs": { "name": "server" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": {
-                "title": "Ein Modell kann nichts Falsches lernen",
-                "text": "Der Teil, der sonst der Hoffnung überlassen bleibt: Das Markup, das ein Modell je sieht, ist bereits das korrekte — und das, was es produzieren soll, ist gar kein Markup, sondern eine Spec gegen ein exportiertes Schema."
-              },
-              "children": [{ "pattern": "icon", "attrs": { "name": "model" } }]
-            }
-          ]
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "tint" },
-      "slots": {
-        "eyebrow": "Deterministisch ab Schritt zwei",
-        "title": "Was du schreibst, was die Maschine liefert",
-        "lede": "Beide Blöcke entstanden beim Build dieser Seite — keiner wurde abgetippt, keiner kann driften."
-      },
-      "children": [
-        {
-          "pattern": "split",
-          "children": [
-            {
-              "pattern": "code-sample",
-              "attrs": { "tone": "light" },
-              "slots": { "caption": "Was ein Produzent schreibt", "code": "@spec:specs/landing-demo.json" }
-            },
-            {
-              "pattern": "code-sample",
-              "attrs": { "tone": "dark" },
-              "slots": { "caption": "Was der Expander liefert", "code": "@markup:specs/landing-demo.json" }
-            }
-          ]
+          "attrs": {
+            "size": "ultra"
+          },
+          "slots": {
+            "text": "Markup ist die lingua franca."
+          }
         },
         {
           "pattern": "prose",
-          "slots": { "text": "Links eine Datei aus dem Repository, rechts wörtlich das, was der Expander dafür zurückgab. Ein Test vergleicht den gezeigten Block byte-genau mit expand() — Beispiel und Wahrheit sind dieselbe Sache." }
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "sunken" },
-      "slots": {
-        "eyebrow": "Durchsetzung",
-        "title": "Erzwungen, nicht empfohlen",
-        "lede": "Eine Richtlinie, die sich überspringen lässt, wird übersprungen — um 17 Uhr, vor dem Release. Diese hier lassen sich nicht überspringen."
-      },
-      "children": [
-        {
-          "pattern": "feature-grid",
-          "attrs": { "columns": "3" },
-          "children": [
-            {
-              "pattern": "feature",
-              "slots": { "title": "Labels sind nicht optional", "text": "Ein Textfeld ohne Label erzeugt kein Warning — es erzeugt gar kein Markup." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "check" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Verdrahtung, die niemand tippt", "text": "label[for], aria-describedby über Hint und Fehler, aria-invalid. Was du nie schreibst, kannst du nicht vergessen." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Semantik aus Daten", "text": "Ein danger-Alert bekommt role=alert, ein info-Alert role=status. Die Zuordnung wohnt in der Registry — die Entscheidung fällt nie zweimal." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "layers" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Governance in beide Richtungen", "text": "Ein Formular nimmt keine freien Buttons, und ein Listenelement steht nie ohne Liste — das Schema macht beides strukturell unausdrückbar." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "lock" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Escaping, immer", "text": "Slot-Text kann kein Markup injizieren, ein Link kein javascript:-Schema tragen. Das ist Registry-Daten, keine Review-Disziplin." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Determinismus, geprüft", "text": "Gleiche Spec plus gleiche Registry ergibt denselben Byte-String. Eingecheckte Golden-Files machen jede Drift zum Review-Diff." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "puzzle" } }]
-            }
-          ]
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "accent" },
-      "slots": {
-        "eyebrow": "Die Carve-out-Disziplin",
-        "title": "Design Systems erodieren am Widget, das keiner nativ bauen kann",
-        "lede": "Irgendwann kommt die Combobox. Jemand greift zum Custom Element, dann noch jemand — und zwei Jahre später ist das Plain-HTML-Versprechen eine Erinnerung."
-      },
-      "children": [
+          "slots": {
+            "text": "Ein Artefakt, vier Konsumenten: Die Designerin liest das Markup wie ein APG-Beispiel, der Browser braucht kein JavaScript, ein Server rendert es unverändert, und ein Modell kann nichts Falsches lernen — es sieht nur Markup, das bereits korrekt ist. Keiner braucht eine Brücke, weil alle dieselbe Sprache sprechen: schlichtes, semantisches HTML mit ds-Attributen."
+          }
+        },
         {
           "pattern": "prose",
-          "slots": { "text": "AXDS beantwortet die Frage einmal, in Daten: Genau ein Pattern hat kein natives Fundament und sagt das über sich selbst — mit Begründung, den runtime-gemanagten ARIA-Zuständen, dem No-JS-Fallback und dem W3C-APG-Verweis. Ein Test erzwingt, dass es das einzige bleibt, und ein Tastaturprotokoll im echten Browser prüft es dort, wo es weh tut." }
+          "slots": {
+            "text": "Die Registry ist dabei kein Framework, sondern Daten — @count:patterns Patterns, und die Governance wirkt in beide Richtungen: Ein Formular nimmt keine freien Buttons an, und ein Listenelement steht nie ohne Liste. Was das Schema nicht erlaubt, ist nicht verboten, sondern unausdrückbar. So sieht das aus:"
+          }
         },
         {
           "pattern": "code-sample",
-          "attrs": { "tone": "dark" },
-          "slots": { "caption": "registry/patterns/combobox.json — die Markierung selbst", "code": "@carveout:combobox" }
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "plain" },
-      "slots": {
-        "eyebrow": "Beweis",
-        "title": "Fünf Tore. Ein rotes stoppt alles.",
-        "lede": "Behauptungen über Barrierefreiheit altern schlecht. Diese hier laufen bei jedem Build — auch bei dem, der diese Seite veröffentlicht hat."
-      },
-      "children": [
+          "attrs": {
+            "tone": "light"
+          },
+          "slots": {
+            "caption": "Was ein Produzent schreibt",
+            "code": "@spec:specs/landing-demo.json"
+          }
+        },
         {
-          "pattern": "feature-grid",
-          "attrs": { "columns": "3" },
+          "pattern": "code-sample",
+          "attrs": {
+            "tone": "dark"
+          },
+          "slots": {
+            "caption": "Was der Expander liefert — byte-genau, ein Test vergleicht diesen Block mit expand()",
+            "code": "@markup:specs/landing-demo.json"
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Erzwungen, nicht empfohlen: Fünf Gates stoppen den Build. Kontrast ist WCAG-Mathematik über Token-Werten, geprüft ganz ohne Rendering. Tastaturprotokolle laufen als echte Chromium-Tests gegen die W3C-APG. Golden-Files machen jede Drift zum Review-Diff. Eine Richtlinie, die sich überspringen lässt, wird übersprungen — um 17 Uhr, vor dem Release. Diese hier lassen sich nicht überspringen."
+          }
+        },
+        {
+          "pattern": "aside",
+          "slots": {
+            "title": "Warum das zählt"
+          },
           "children": [
             {
-              "pattern": "feature",
-              "slots": { "title": "A11y-Gate", "text": "axe-core über dem expandierten Markup. Die Prüf-Specs entstehen aus den Registry-Verträgen — ein neues Pattern ist abgedeckt, sobald es existiert." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "shield" } }]
+              "pattern": "illustration-spark"
             },
             {
-              "pattern": "feature",
-              "slots": { "title": "Soundness-Gate", "text": "Beweist schema-valide ⇒ expandiert fehlerfrei, inklusive Mutations-Sweep. Das exportierte Schema kann nicht still schwächer werden als der Expander." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "check" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Kontrast-Gate", "text": "WCAG-Kontraste als Mathematik über Token-Werten, deklariert als Prüfpaare in der Registry. Kein Rendering nötig — und live im Token-Editor." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "eye" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Golden-Files", "text": "Byte-exakte Markup-Referenzen, eingecheckt. Determinismus über Prozesse, Maschinen und Node-Versionen hinweg." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "target" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "APG-Tastaturprotokoll", "text": "Der einzige Carve-out, geprüft im echten Chromium: tippen, filtern, Pfeiltasten, Enter, Escape — und der No-JS-Fallback." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "bolt" } }]
-            },
-            {
-              "pattern": "feature",
-              "slots": { "title": "Beschriebene Entscheidungen", "text": "Jedes semantische Token trägt seine Design-Entscheidung als DTCG-Beschreibung — erzwungen beim Build, lesbar im Studio, exportiert nach Figma." },
-              "children": [{ "pattern": "icon", "attrs": { "name": "spec" } }]
+              "pattern": "prose",
+              "slots": {
+                "text": "Jakob Nielsen nennt es intent-based outcome specification — und seinen blinden Fleck gleich mit: Sichtbarkeit. Genau dort setzt das Readback an. Der Funke springt, wenn der Satz und das Verstandene sich decken."
+              }
             }
           ]
         },
         {
-          "pattern": "alert",
-          "attrs": { "tone": "info" },
+          "pattern": "prose",
           "slots": {
-            "title": "Ein Walking Skeleton, und er sagt es",
-            "content": "Die Architektur ist vollständig, die Breite nicht. Fokus-Reihenfolge prüft erst der Browser-Test, ein Migrationspfad für Vertragsbrüche fehlt noch, und die Figma-Pipeline ist erst in der ersten Ausbaustufe. Bekannte Grenzen schlagen angenehme Überraschungen."
+            "text": "Und wenn ein Pattern nativ nicht baubar ist — die Combobox etwa —, dann ist ARIA kein Unfall, sondern eine dokumentierte Ausnahme: ein Carve-out mit W3C-Referenz, getestet mit echter Tastatur. Design Systems erodieren am Widget, das keiner nativ bauen kann. axds beantwortet diese Frage einmal, in Daten, statt immer wieder im Code."
           }
-        }
-      ]
-    },
-
-    {
-      "pattern": "section",
-      "attrs": { "tone": "tint" },
-      "slots": {
-        "eyebrow": "Probier es aus",
-        "title": "Alles hier unten ist echt — kein Screenshot",
-        "lede": "Dieselbe Registry, derselbe Expander, dieselbe Runtime, die auch diese Seite erzeugt haben."
-      },
-      "children": [
-        {
-          "pattern": "actions",
-          "children": [
-            { "pattern": "link", "attrs": { "href": "./studio.html", "variant": "primary" }, "slots": { "label": "Studio — Intent, Spec und Liveview" } },
-            { "pattern": "link", "attrs": { "href": "./pen.html", "variant": "secondary" }, "slots": { "label": "Pen — Tokens zum Editieren" } },
-            { "pattern": "link", "attrs": { "href": "./ssr.html", "variant": "secondary" }, "slots": { "label": "Serverseitig, ohne Runtime-JS" } },
-            { "pattern": "link", "attrs": { "href": "./demo.html", "variant": "quiet" }, "slots": { "label": "Playground öffnen" } }
-          ]
         },
         {
           "pattern": "prose",
-          "slots": { "text": "Diese Seite beschreibt das Design System nicht. Sie ist sein Output: eine Spezifikation im Repository, expandiert über denselben Code-Pfad wie jedes Formular, gestylt von denselben Tokens, geprüft von denselben Gates — erst dann durfte sie online." }
+          "slots": {
+            "text": "Das alles kannst du anfassen: Diese Seite ist selbst Expander-Output. Jedes Element stammt aus einem Pattern, null Byte JavaScript — und das Studio versteht deinen Satz, zeigt seine Annahmen und exportiert erst, wenn du bestätigt hast."
+          }
+        },
+        {
+          "pattern": "actions",
+          "children": [
+            {
+              "pattern": "link",
+              "attrs": {
+                "href": "./studio.html",
+                "variant": "primary"
+              },
+              "slots": {
+                "label": "Jetzt im Studio ausprobieren"
+              }
+            }
+          ]
         }
       ]
     }

@@ -8,7 +8,8 @@
         "enum": [
           "plain",
           "accent",
-          "warm"
+          "warm",
+          "plakat"
         ],
         "default": "plain"
       }

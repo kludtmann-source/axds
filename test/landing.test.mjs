@@ -54,8 +54,8 @@ await test("Landing: Build-Time-Includes sind aufgeloest, nicht durchgereicht", 
   assert.ok(!html.includes("@carveout:"), "@carveout: nicht aufgeloest");
   assert.ok(!html.includes("@count:"), "@count: nicht aufgeloest");
   // Die Kennzahl stammt aus der Registry, nicht aus einer gepflegten Zahl im Text.
-  const werte = [...doc.querySelectorAll("[ds-stat] > [ds-value]")].map(e => e.textContent);
-  assert.ok(werte.includes(String(Object.keys(registry.patterns).length)), "Pattern-Anzahl kommt aus der Registry");
+  const n = String(Object.keys(registry.patterns).length);
+  assert.ok(doc.querySelector("main").textContent.includes(n + " Patterns"), "Pattern-Anzahl kommt aus der Registry in den Artikeltext");
 });
 
 await test("Landing: gezeigtes Markup ist echtes Expander-Ergebnis, nicht abgetippt", async () => {
@@ -75,7 +75,7 @@ await test("Landing: genau eine h1, Ueberschriftenebenen ohne Sprung", async () 
 
 await test("Landing: jeder Abschnitt ist eine benannte Region", async () => {
   const sections = [...doc.querySelectorAll("section[ds-section]")];
-  assert.ok(sections.length >= 5);
+  assert.equal(sections.length, 1, "EIN aussagekraeftiger Artikel - keine ausgefransten Abschnitte");
   for (const s of sections) {
     const id = s.getAttribute("aria-labelledby");
     assert.ok(id, "section ohne aria-labelledby");
@@ -109,7 +109,9 @@ await test("Landing: axe-core sauber ueber der fertigen Seite", async () => {
 
 await test("Landing: deutsch, Intent-first – h1 fuehrt mit dem Satz", async () => {
   assert.equal(doc.documentElement.getAttribute("lang"), "de");
-  assert.match(doc.querySelector("main h1").textContent, /Sag, was du brauchst/);
+  assert.match(doc.querySelector("main h1").textContent, /Gesagt\. Geprüft\. Gebaut\./);
+  assert.equal(doc.querySelector("[ds-hero]").getAttribute("ds-hero"), "plakat", "Plakat-Hero traegt die XXXXXXL-Stufe");
+  assert.ok(doc.querySelector("body > header.masthead svg[aria-label='axds']"), "Wortmarke gross im Masthead");
 });
 
 await test("Landing: Statement ist XXL-<p>, kein Heading – Outline bleibt sauber", async () => {
