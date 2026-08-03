@@ -2,7 +2,7 @@
 
 ## Overview
 
-Ein kompletter Dark-Skin „Neon auf Ink" für das AXDS-Design-System (Repo: `axds`), plus Redesign der Landingpage. **Kein neues System** — der Skin ist ein zweites Semantics-Mapping auf dieselben DTCG-Primitives, umgesetzt durch die bestehende AXDS-Pipeline (Registry → build:css → components.css). Neon ist rationiert: Nur die eine Primäraktion, der Fokus-Ring und der eine warme Akzent pro Seite glühen — alles andere bleibt ruhige Ink-Fläche.
+Ein kompletter Dark-Skin „Neon auf Ink" für das AXDS-Design-System (Repo: `axds`), plus Redesign der Landingpage. **Die vier Referenz-Screens werden 1:1 übernommen** — als vier Build-Targets: `dist/index.html` (Landing), `dist/components.html` (NEU: Komponentenblatt), `dist/tokens.html` (NEU: DTCG-Seite) und `dist/studio.html` (Dark-Chrome + Fullwidth). Alle vier tragen die gemeinsame sticky Nav (Wortmarke + komponenten · tokens · dtcg · studio) und Dark als Default. **Kein neues System** — der Skin ist ein zweites Semantics-Mapping auf dieselben DTCG-Primitives, umgesetzt durch die bestehende AXDS-Pipeline (Registry → build:css → components.css). Neon ist rationiert: Nur die eine Primäraktion, der Fokus-Ring und der eine warme Akzent pro Seite glühen — alles andere bleibt ruhige Ink-Fläche.
 
 ## About the Design Files
 
@@ -110,7 +110,25 @@ Fokus-Ring unverändert (3px, `focus.ring`) — er ist durch die Neon-Farbe auto
   - Pflicht: `@media (prefers-reduced-motion: reduce)` → alle Animationen aus, Endzustand sofort
   - Einbau als statischer `<style>`-Block in der Dokument-Shell von `build-landing.mjs`, das SVG als `illustration`-Pattern oder Hero-Slot
 
-### Commit 5 · Landing-Copy: `specs/landing.json`
+### Commit 5 · Zwei neue Seiten: `dist/components.html` + `dist/tokens.html`
+
+Beide entstehen wie die Landing: **Spec + Expander + Dokument-Shell**, kein handgeschriebenes Markup.
+
+- **`specs/components.json` → `build:components`** (Kopie von `build-landing.mjs`, andere Spec): `page` mit einer `section` pro Pattern-Gruppe (Buttons, Felder idle+invalid, Select/Checkbox/Radio, Combobox-Carve-out mit `@carveout:combobox`-Direktive, Alerts alle vier Tones). Jede Sektion zeigt das echte expandierte Pattern — dieselbe Anti-Drift-Garantie wie die Landing-Codeblöcke. Das Light-Panel unten: ein Abschnitt mit `data-theme="light"`-Override auf dem Sektions-Wrapper (die Shell erlaubt pro `section` ein `theme`-Attribut) — Beleg „ein System, zwei Mappings".
+- **`specs/tokens-page.json` → `build:tokens-page`**: Ramps, Semantics-Tabelle und Kontrast-Karten werden **aus `registry/tokens.json` generiert**, nicht abgetippt — Build-Time-Direktiven analog `@spec:`/`@count:`: `@ramps:primitive.color`, `@semantics:semantic.color.dark`, `@contrast:dark`. Neue Tokens (✦ NEU) markiert der Generator über einen Vergleich gegen die letzte Registry-Version oder ein `$extensions.axds.since`-Feld. Die Kontrast-Ratios rechnet dieselbe Funktion wie `check:contrast` — die Seite kann nie etwas anderes behaupten als das Gate. Der DTCG-Diff-Block unten ist der echte Diff-Export.
+- Beide Seiten laufen automatisch durchs A11y-Gate (expandiertes Markup) und in `pages.yml` mit ins Deployment.
+
+### Commit 6 · Studio: Dark-Chrome + Fullwidth (`build-studio.mjs`)
+
+Das Studio übernimmt den Dark-Skin **auch im Chrome**, nicht nur im Liveview:
+
+- `data-theme="dark"` auf `<html>` der Studio-Shell; alles Chrome (Nav, Intent-Leiste, Tabs, Statuszeile, Readback-Panel) konsumiert die `dark.`-Semantics — Werte siehe Screen 4.
+- **Fullwidth:** Der Splitscreen füllt den Viewport — `body { margin:0 }`, Wrapper `min-height:100vh; display:flex; flex-direction:column`, das Grid `flex:1; grid-template-columns: 1fr 1.1fr` ohne `measure.page`-Begrenzung (die 64rem-Spur gilt für Inhaltsseiten, nicht fürs Werkzeug). Kein horizontales Max-Width, kein Zentrieren.
+- Der **Liveview-Inhalt bleibt Light** (Paper-Karte auf dunklem `#0A140F`-Grund): Der Designer sieht das Artefakt, wie es ausgeliefert wird — das Dark-Chrome tritt zurück. Ein Theme-Toggle im Liveview-Header (light/dark) schaltet nur das Artefakt, per `data-theme` auf dem Preview-Wrapper.
+- Monaco-Theme: eigenes Theme aus den `dark.`-Semantics (bg `#050A08`, Strings `#F2A08F`, Keys/ds-Werte `#35F1C3`, Zeilennummern `#66746E`, Annahme-Ranges als Decoration `rgba(241,199,53,.18)` + gestrichelte Unterkante).
+- Intent-Leiste, Export-Sperre, ANNAHME-Badges, Readback: exakt wie Screen 4 beschrieben.
+
+### Commit 7 · Landing-Copy: `specs/landing.json`
 
 Struktur und Patterns bleiben; nur Slots kürzen (Zielbild in `AXDS Landing.dc.html`):
 
@@ -195,7 +213,9 @@ Typo: Geist Variable (Body, weights 400–750), Geist Mono SemiBold (Eyebrows/Co
 
 ## Files
 
-- `AXDS Landing.dc.html` — Landingpage-Referenz (Hero-Animation, Gates, CTA)
-- `AXDS Components.dc.html` — Komponentenblatt dark + Light-Panel
-- `AXDS Tokens.dc.html` — Token-/DTCG-Referenz inkl. Diff-JSON
-- `AXDS Studio.dc.html` — Studio-Splitscreen mit Intent/Readback
+Referenz → Build-Target, 1:1 zu übernehmen:
+
+- `AXDS Landing.dc.html` → `dist/index.html` — Landingpage (Hero-Animation, Gates, CTA)
+- `AXDS Components.dc.html` → `dist/components.html` (NEU) — Komponentenblatt dark + Light-Panel
+- `AXDS Tokens.dc.html` → `dist/tokens.html` (NEU) — DTCG-Seite, aus der Registry generiert, inkl. Diff-JSON
+- `AXDS Studio.dc.html` → `dist/studio.html` — Dark-Chrome, Fullwidth-Splitscreen, Intent/Readback

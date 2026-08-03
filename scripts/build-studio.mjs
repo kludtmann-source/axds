@@ -17,7 +17,7 @@
  * Textarea zurueck (derselbe Pfad, ueber den auch die jsdom-Tests laufen).
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { wordmarkSvg, faviconDataUri } from "../src/brand/mark.mjs";
+import { BRAND, wordmarkSvg, faviconDataUri } from "../src/brand/mark.mjs";
 
 const noScriptEnd = s => s.replaceAll("</script", "<\\/script");
 
@@ -64,7 +64,7 @@ const examples = exampleCatalog.map(e => ({
 const examplesJson = JSON.stringify(examples).replaceAll("</", "<\\/");
 
 const html = `<!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -92,10 +92,14 @@ header {
 h1 { margin: 0; font-size: 1.1rem; margin-inline-end: 0.5rem; }
 h1.brand { display: flex; align-items: center; gap: 0.55rem; }
 h1.brand svg { display: block; }
+.site-nav { display: flex; gap: 1.1rem; margin-inline-start: 0.6rem;
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.78rem; letter-spacing: 0.04em; }
+.site-nav a { color: var(--ax-color-text-muted); text-decoration: none; }
+.site-nav a:hover, .site-nav a:focus-visible { color: var(--ax-color-focus-ring); }
 #status { font-size: var(--ax-font-size-label); color: var(--ax-color-text-muted); }
 #status[data-invalid] { color: var(--ax-color-danger-text); font-weight: 600; }
 .studio {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: var(--ax-space-stack-control); padding: var(--ax-space-inset-region);
   align-items: start; /* fullwidth: das Werkzeug waechst mit dem Bildschirm */
 }
@@ -132,7 +136,18 @@ h1.brand svg { display: block; }
 #spec-ta[data-hidden] { display: none; }
 
 /* Liveview */
-#canvas { min-block-size: 12rem; }
+/* Der Liveview-Inhalt bleibt LIGHT (Paper-Karte auf dunklem Chrome):
+   der Designer sieht das Artefakt, wie es ausgeliefert wird. Der Toggle
+   schaltet nur das Artefakt (data-theme auf dem Canvas), nie das Chrome. */
+#canvas {
+  min-block-size: 12rem;
+  background: var(--ax-color-surface-page);
+  color: var(--ax-color-text-default);
+  border: 1px solid var(--ax-color-border-subtle);
+  border-radius: var(--ax-radius-region);
+  padding: var(--ax-space-inset-control);
+}
+.lv-bar { display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end; margin-block-end: var(--ax-space-inline-control); }
 #canvas [data-ax-path]:hover { outline: 1px dashed var(--ax-color-border-strong); outline-offset: 3px; cursor: pointer; }
 #canvas [data-ax-selected] { outline: 2px solid var(--ax-color-focus-ring); outline-offset: 3px; }
 .ax-plus {
@@ -397,7 +412,12 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
 </head>
 <body>
 <header>
-  <h1 class="brand">${wordmarkSvg({ height: 26 })}<span>Studio</span></h1>
+  <h1 class="brand">${wordmarkSvg({ height: 26, coral: BRAND.coralNeon, teal: BRAND.tealNeon, ink: BRAND.inkOnDark })}<span>Studio</span></h1>
+  <nav class="site-nav" aria-label="Bereiche">
+    <a href="./index.html">landing</a>
+    <a href="./components.html">komponenten</a>
+    <a href="./tokens.html">tokens · dtcg</a>
+  </nav>
   <span id="status" role="status">bereit</span>
   <span style="flex:1"></span>
   <button ds-button="ghost" type="button" id="btn-new">Neu</button>
@@ -488,7 +508,11 @@ button[disabled][id^="btn-export"] { opacity: 0.45; cursor: not-allowed; }
     <h2>Liveview – klick springt zur Spec-Zeile, (+) fügt ein</h2>
     <p id="apg-anchor" class="muted">Klick auf ein Element zeigt sein Fundament: natives HTML oder W3C-APG-Pattern (Carve-out). Weitere APG-Kandidaten – Tree, Grid, Tabs – folgen demselben Mechanismus.</p>
     <div id="stale-note"><div ds-alert="warning"><p>Spec aktuell ungültig – der Liveview zeigt den letzten gültigen Stand. Details unten.</p></div></div>
-    <div id="canvas" aria-label="Vorschau"></div>
+    <div class="lv-bar">
+      <span class="muted">Artefakt-Theme:</span>
+      <button ds-button="ghost" type="button" id="btn-artifact-theme" aria-pressed="false">dark ansehen</button>
+    </div>
+    <div id="canvas" data-theme="light" aria-label="Vorschau"></div>
     <div class="panel" id="error-panel" aria-live="polite">
       <h2>Validierung – harter Fail vor jedem Rendering</h2>
       <div ds-alert="danger"><div id="error-list"></div></div>
@@ -747,9 +771,27 @@ const MONACO_BASE = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0
       $("spec-ta").setAttribute("data-hidden", "");
       editor.model = window.monaco.editor.createModel($("spec-ta").value, "json");
       editor.markupModel = window.monaco.editor.createModel(editor.markupText, "html");
+      /* Monaco-Theme aus den dark.-Semantics des Dokuments - per
+         getComputedStyle gelesen, nie als Roh-Hex im Chrome. */
+      const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace("#", "");
+      window.monaco.editor.defineTheme("axds-dark", {
+        base: "vs-dark", inherit: true,
+        rules: [
+          { token: "string", foreground: cssVar("--ax-p-color-coral-300") },
+          { token: "key", foreground: cssVar("--ax-p-color-teal-neon") },
+          { token: "type", foreground: cssVar("--ax-p-color-teal-neon") },
+          { token: "number", foreground: cssVar("--ax-p-color-teal-300") }
+        ],
+        colors: {
+          "editor.background": "#" + cssVar("--ax-color-surface-code"),
+          "editor.foreground": "#" + cssVar("--ax-color-text-oncode"),
+          "editorLineNumber.foreground": "#" + cssVar("--ax-p-color-neutral-500")
+        }
+      });
       editor.ed = window.monaco.editor.create($("monaco-host"), {
         model: editor.model, minimap: { enabled: false }, automaticLayout: true,
-        fontSize: 12, scrollBeyondLastLine: false, fixedOverflowWidgets: true
+        fontSize: 12, scrollBeyondLastLine: false, fixedOverflowWidgets: true,
+        theme: "axds-dark"
       });
       let debounce = null;
       editor.model.onDidChangeContent(() => {
@@ -1476,6 +1518,15 @@ function collapseIntent() {
   setTimeout(finish, 300); /* Fallback: reduced motion oder ohne Transition */
 }
 $("btn-new").addEventListener("click", () => { expandIntent(); $("intent-input").focus(); });
+/* Artefakt-Theme: der Liveview zeigt das Artefakt wie ausgeliefert (light);
+   der Toggle prueft es im Dark-Mapping - das Chrome bleibt unberuehrt. */
+$("btn-artifact-theme").addEventListener("click", () => {
+  const canvas = $("canvas");
+  const dark = canvas.getAttribute("data-theme") === "dark";
+  canvas.setAttribute("data-theme", dark ? "light" : "dark");
+  $("btn-artifact-theme").setAttribute("aria-pressed", String(!dark));
+  $("btn-artifact-theme").textContent = dark ? "dark ansehen" : "light ansehen";
+});
 $("intent-input").addEventListener("focus", expandIntent);
 $("intent-backdrop").addEventListener("click", collapseIntent);
 document.addEventListener("keydown", e => {

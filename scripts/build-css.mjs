@@ -51,6 +51,12 @@ if (dark.length) {
   css += `\n/* Neon-Dark-Skin: zweites Semantics-Mapping, gleiche Namen, gleiche Primitives */\n[data-theme="dark"] {\n`;
   for (const t of dark) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
   css += `}\n`;
+  /* Light-Inseln IN dunklen Seiten (Komponentenblatt-Beleg, Studio-Liveview):
+     dieselben Light-Werte noch einmal als Attribut-Block, damit ein Wrapper
+     mit data-theme="light" die Kaskade unterhalb von [data-theme=dark] dreht. */
+  css += `\n/* Light-Insel: dreht die Kaskade innerhalb dunkler Seiten zurueck */\n[data-theme="light"] {\n`;
+  for (const t of light) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
+  css += `}\n`;
 }
 
 mkdirSync("dist", { recursive: true });

@@ -1,7 +1,7 @@
 {
   "name": "axds",
   "version": "0.4.0",
-  "description": "AXDS \u2013 A11y-first, AI-ready Design System. Walking Skeleton: Registry + Expander + plain semantisches HTML (ds-Attribute), Custom Elements nur als Carve-out. Die Landingpage ist selbst Expander-Output.",
+  "description": "AXDS – A11y-first, AI-ready Design System. Walking Skeleton: Registry + Expander + plain semantisches HTML (ds-Attribute), Custom Elements nur als Carve-out. Die Landingpage ist selbst Expander-Output.",
   "type": "module",
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
@@ -18,12 +18,14 @@
     "check:schema": "node scripts/check-schema-conformance.mjs",
     "golden:update": "node scripts/update-golden.mjs",
     "demo:repair": "node scripts/demo-repair.mjs",
-    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run check:contrast && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && npm run build:figma && node test/studio.test.mjs && node test/landing.test.mjs",
+    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run check:contrast && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && npm run build:components && npm run build:tokens-page && npm run build:figma && node test/studio.test.mjs && node test/landing.test.mjs && node test/components.test.mjs && node test/tokens-page.test.mjs",
     "build:landing": "node scripts/build-landing.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "build:figma": "node scripts/build-figma.mjs",
     "test:apg": "node test/apg.test.mjs",
-    "eval:intent": "node --env-file-if-exists=.env scripts/eval-intent.mjs"
+    "eval:intent": "node --env-file-if-exists=.env scripts/eval-intent.mjs",
+    "build:components": "node scripts/build-components.mjs",
+    "build:tokens-page": "node scripts/build-tokens-page.mjs"
   },
   "license": "MIT",
   "engines": {

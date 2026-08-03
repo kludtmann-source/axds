@@ -1,0 +1,327 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "Komponenten",
+        "title": "Aktionen",
+        "lede": "Eine Primäraktion pro Ansicht — sie glüht im Dark-Skin. Alles andere bleibt ruhig."
+      },
+      "children": [
+        {
+          "pattern": "stack",
+          "attrs": {
+            "gap": "control"
+          },
+          "children": [
+            {
+              "pattern": "button",
+              "attrs": {
+                "variant": "primary"
+              },
+              "slots": {
+                "label": "Primäraktion"
+              }
+            },
+            {
+              "pattern": "button",
+              "attrs": {
+                "variant": "secondary"
+              },
+              "slots": {
+                "label": "Sekundär"
+              }
+            },
+            {
+              "pattern": "button",
+              "attrs": {
+                "variant": "ghost"
+              },
+              "slots": {
+                "label": "Ghost"
+              }
+            },
+            {
+              "pattern": "button",
+              "attrs": {
+                "variant": "primary",
+                "disabled": true
+              },
+              "slots": {
+                "label": "Primär, disabled"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "Komponenten",
+        "title": "Felder — idle und invalid",
+        "lede": "Labels, Hints und Fehlerpfade sind erzwungen: ein Feld ohne Label erzeugt kein Markup."
+      },
+      "children": [
+        {
+          "pattern": "form",
+          "attrs": {
+            "name": "blatt-felder"
+          },
+          "slots": {
+            "title": "Alle Feldtypen",
+            "submitLabel": "Absenden"
+          },
+          "children": [
+            {
+              "pattern": "text-field",
+              "attrs": {
+                "name": "iban",
+                "required": true
+              },
+              "slots": {
+                "label": "IBAN",
+                "description": "22 Zeichen, ohne Leerzeichen."
+              }
+            },
+            {
+              "pattern": "text-field",
+              "attrs": {
+                "name": "iban-invalid",
+                "required": true
+              },
+              "slots": {
+                "label": "IBAN (invalid)",
+                "description": "22 Zeichen, ohne Leerzeichen.",
+                "error": "Diese IBAN ist ungültig."
+              }
+            },
+            {
+              "pattern": "textarea",
+              "attrs": {
+                "name": "nachricht"
+              },
+              "slots": {
+                "label": "Nachricht",
+                "description": "So ausführlich du magst."
+              }
+            },
+            {
+              "pattern": "select",
+              "attrs": {
+                "name": "anliegen"
+              },
+              "slots": {
+                "label": "Anliegen",
+                "options": [
+                  {
+                    "value": "frage",
+                    "label": "Allgemeine Frage"
+                  },
+                  {
+                    "value": "angebot",
+                    "label": "Angebot anfordern"
+                  }
+                ]
+              }
+            },
+            {
+              "pattern": "radio-group",
+              "attrs": {
+                "name": "kontaktweg"
+              },
+              "slots": {
+                "label": "Bevorzugter Kontaktweg",
+                "options": [
+                  {
+                    "value": "email",
+                    "label": "E-Mail"
+                  },
+                  {
+                    "value": "telefon",
+                    "label": "Telefon"
+                  }
+                ]
+              }
+            },
+            {
+              "pattern": "checkbox",
+              "attrs": {
+                "name": "datenschutz",
+                "required": true
+              },
+              "slots": {
+                "label": "Ich bin mit der Verarbeitung meiner Angaben einverstanden."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "sunken"
+      },
+      "slots": {
+        "eyebrow": "ARIA-Carve-out",
+        "title": "Combobox — die dokumentierte Ausnahme",
+        "lede": "Nativ nicht baubar, deshalb W3C-APG-Pattern mit echtem Tastatur-Test. Die Ausnahme steht als Daten in der Registry:"
+      },
+      "children": [
+        {
+          "pattern": "form",
+          "attrs": {
+            "name": "blatt-combobox"
+          },
+          "slots": {
+            "title": "Adresse",
+            "submitLabel": "Übernehmen"
+          },
+          "children": [
+            {
+              "pattern": "combobox",
+              "attrs": {
+                "name": "ort"
+              },
+              "slots": {
+                "label": "Ort",
+                "description": "Tippen filtert; Pfeiltasten und Enter wählen.",
+                "options": [
+                  {
+                    "value": "berlin",
+                    "label": "Berlin"
+                  },
+                  {
+                    "value": "bremen",
+                    "label": "Bremen"
+                  },
+                  {
+                    "value": "bochum",
+                    "label": "Bochum"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "code-sample",
+          "attrs": {
+            "tone": "dark"
+          },
+          "slots": {
+            "caption": "Der Carve-out als Registry-Daten",
+            "code": "@carveout:combobox"
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "Feedback",
+        "title": "Alerts — Ton wird Rolle",
+        "lede": "Die tone→role-Zuordnung wohnt in der Registry: danger wird role=alert, info wird role=status. Die Entscheidung fällt nie zweimal."
+      },
+      "children": [
+        {
+          "pattern": "alert",
+          "attrs": {
+            "tone": "info"
+          },
+          "slots": {
+            "title": "Info",
+            "content": "Neutraler Hinweis — informiert, alarmiert nicht."
+          }
+        },
+        {
+          "pattern": "alert",
+          "attrs": {
+            "tone": "success"
+          },
+          "slots": {
+            "title": "Success",
+            "content": "Erfolg darf im Dark-Skin leuchten."
+          }
+        },
+        {
+          "pattern": "alert",
+          "attrs": {
+            "tone": "warning"
+          },
+          "slots": {
+            "title": "Warning",
+            "content": "Auch die Annahmen-Markierung des Studios spricht diesen Ton."
+          }
+        },
+        {
+          "pattern": "alert",
+          "attrs": {
+            "tone": "danger"
+          },
+          "slots": {
+            "title": "Danger",
+            "content": "Fehler sind die bestlesbare Stelle der Seite — hell auf dunkel 8.5:1."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "Beleg",
+        "title": "Ein System, zwei Mappings",
+        "lede": "Dieselben Patterns, dieselben Semantics — nur das Mapping wechselt. Dieser Abschnitt läuft im Light-Zweig:"
+      },
+      "children": [
+        {
+          "pattern": "form",
+          "attrs": {
+            "name": "blatt-light"
+          },
+          "slots": {
+            "title": "Light-Beleg",
+            "submitLabel": "Absenden"
+          },
+          "children": [
+            {
+              "pattern": "text-field",
+              "attrs": {
+                "name": "email-light",
+                "required": true
+              },
+              "slots": {
+                "label": "E-Mail-Adresse",
+                "description": "Für die Antwort — wird nicht weitergegeben."
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "alert",
+          "attrs": {
+            "tone": "success"
+          },
+          "slots": {
+            "title": "Gleiche Registry",
+            "content": "Byte-gleiches Markup wie oben — nur die Custom Properties zeigen woanders hin."
+          }
+        }
+      ]
+    }
+  ]
+}

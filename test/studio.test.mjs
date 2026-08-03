@@ -465,4 +465,17 @@ await test("Pattern-Einstieg: JEDER Chip startet eine gueltige Spec im Governanc
   }
 });
 
+await test("Dark-Chrome: Studio dunkel, Artefakt light - Toggle schaltet nur das Artefakt", async () => {
+  const d = boot(); await tick();
+  assert.equal(d.documentElement.getAttribute("data-theme"), "dark", "Chrome ist dark");
+  const canvas = d.getElementById("canvas");
+  assert.equal(canvas.getAttribute("data-theme"), "light", "Artefakt startet light - wie ausgeliefert");
+  d.getElementById("btn-artifact-theme").click();
+  assert.equal(canvas.getAttribute("data-theme"), "dark", "Toggle prueft das Dark-Mapping");
+  assert.equal(d.documentElement.getAttribute("data-theme"), "dark", "Chrome bleibt unberuehrt");
+  d.getElementById("btn-artifact-theme").click();
+  assert.equal(canvas.getAttribute("data-theme"), "light", "und zurueck");
+  assert.ok(d.querySelector(".site-nav a[href='./tokens.html']"), "gemeinsame Nav vorhanden");
+});
+
 console.log(`\n${passed} Studio-Tests gruen.`);

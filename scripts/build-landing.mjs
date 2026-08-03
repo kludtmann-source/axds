@@ -227,8 +227,8 @@ ${shellCss}
 <header class="masthead">
   ${wordmarkSvg({ height: 42, coral: BRAND.coralNeon, teal: BRAND.tealNeon, ink: BRAND.inkOnDark })}
   <nav aria-label="Bereiche">
-    <a href="./ssr.html">komponenten</a>
-    <a href="./studio.html">tokens · dtcg</a>
+    <a href="./components.html">komponenten</a>
+    <a href="./tokens.html">tokens · dtcg</a>
     <a href="./studio.html">studio</a>
   </nav>
 </header>
