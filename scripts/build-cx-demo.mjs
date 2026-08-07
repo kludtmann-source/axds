@@ -205,7 +205,8 @@ main { display: block; }
   border-block-start: 1px solid var(--ax-color-border-accent);
   font-size: var(--ax-font-size-label);
 }
-body:has(.cx-monitor[data-open="true"]) { padding-block-end: min(45vh, 22rem); }
+/* Headroom = #cx-body-Maximum plus Toggle- und Statuszeile des Drawers. */
+body:has(.cx-monitor[data-open="true"]) { padding-block-end: calc(min(45vh, 22rem) + 6rem); }
 body:has(.cx-monitor[data-open="false"]) { padding-block-end: 3.5rem; }
 .cx-monitor[data-open="false"] #cx-body { display: none; }
 .cx-toggle {
