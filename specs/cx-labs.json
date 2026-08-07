@@ -1,0 +1,247 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "hero",
+      "attrs": {
+        "tone": "plakat"
+      },
+      "slots": {
+        "eyebrow": "axds · cx labs",
+        "title": "Wer feststeckt, sendet.",
+        "lede": "Die fünf Gates sichern, dass ein Artefakt korrekt ist. Korrekt ist aber nicht erreicht: Ein Formular kann jedes Gate bestehen und trotzdem Menschen verlieren. Diese Demo zeigt, wie AXDS Reibung im Verhalten erkennt — und mit zwei verschiedenen Gesichtern antwortet."
+      },
+      "children": [
+        {
+          "pattern": "statement",
+          "attrs": {
+            "size": "mega",
+            "tone": "accent"
+          },
+          "slots": {
+            "text": "Form folgt Signal: enger Anker → inline. Diffuses Signal → Aside."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "was hier passiert",
+        "title": "Du bist die Persona",
+        "lede": "Kein Video, keine Aufzeichnung fremder Nutzer: Du löst die Reibung selbst aus und siehst, was die Detektoren daraus machen."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Jedes klassische Instrument misst die Rückkehrer: Umfragen, Bewertungen und Tickets erreichen nur, wer abgeschlossen und geantwortet hat. Wer still feststeckt und geht, fällt durch jedes Raster — dabei ist sein Verhalten die ganze Zeit ein Signal. Diese Demo liest den Ereignis-Strom der Seite und erkennt darin Signaturen von Reibung: derselbe Fehler wieder und wieder, wirkungslose Klicks, Hin- und Hernavigieren ohne Ziel."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Erkennt ein Detektor eine Signatur, erscheint eine von zwei Ausprägungen eines unterstützenden UIs — welche, entscheidet der Anker des Signals. Ist klar, WO jemand feststeckt, sitzt die Hilfe genau dort. Ist nur klar, DASS jemand nicht findet, wonach er sucht, hilft kein Feld-Hinweis, sondern Orientierung. Beide Fälle stehen unten, jeweils mit einer Anleitung, wie du sie auslöst."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Alles läuft vollständig in deinem Browser. Es wird nichts gesendet und nichts gespeichert — und der Ereignis-Strom transportiert nur Längen und Zeitpunkte, nie Eingabewerte. Das ist keine Einstellung, sondern eine Eigenschaft des Formats: Es hat kein Feld für Inhalte."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "tint"
+      },
+      "slots": {
+        "eyebrow": "fall a · enger anker",
+        "title": "Hilfe inline im Formularflow",
+        "lede": "Wenn im Kontext klar ist, was schiefgeht — etwa derselbe Fehler im selben Feld, schon wieder — gehört die Hilfe genau dorthin: unter das Feld, in den Flow."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Der Auslöser ist die Error-Loop-Signatur: Derselbe Validierungsfehler erscheint wiederholt. Die Person korrigiert — aber nicht das Richtige. Ein einzelner Fehler ist dabei noch keine Reibung; erst die Wiederholung zeigt, dass die Fehlermeldung allein nicht weiterhilft. Der Anker dieses Signals ist eindeutig: ein Feld."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Deshalb ist auch die Antwort eindeutig verortet: ein Hinweis direkt unter dem Feld, mit konkreter Hilfe statt einer lauteren Wiederholung der Fehlermeldung — beim IBAN-Feld etwa das erwartete Format an einem Beispiel. Der Hinweis verdrängt Inhalt, statt ihn zu überlagern: kein Overlay, kein Dialog, kein gestohlener Fokus. Assistive Technologien werden höflich informiert, der Formularflow wird gestützt, nicht unterbrochen."
+          }
+        },
+        {
+          "pattern": "step-flow",
+          "children": [
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Formular ausfüllen",
+                "text": "Öffne das Demo-Formular und trage in das IBAN-Feld einen ungültigen Wert ein. Sende ab — die normale Fehlermeldung erscheint. Bis hierhin passiert bewusst nichts weiter: Ein Fehler ist noch kein Feststecken."
+              }
+            },
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Denselben Fehler wiederholen",
+                "text": "Ändere den Wert so, dass derselbe Fehler erneut auftritt, und sende noch einmal ab. Mit dem zweiten identischen Fehler feuert der Error-Loop-Detektor."
+              }
+            },
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Inline-Hilfe beobachten",
+                "text": "Unter dem Feld erscheint der Hinweis mit konkreter Hilfe. Er bleibt, bis der Fehler behoben ist — und kommt in dieser Session kein zweites Mal."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "sunken"
+      },
+      "slots": {
+        "eyebrow": "fall b · diffuses signal",
+        "title": "Orientierung im Aside",
+        "lede": "Wenn niemand sagt, was fehlt, aber das Verhalten zeigt, dass etwas nicht gefunden wird — dann hilft kein Hinweis an einem Feld, sondern Überblick neben dem Inhalt."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Zwei Signaturen tragen diesen Fall. Pogo: hin- und hernavigieren zwischen Bereichen, ohne irgendwo anzukommen. Und diffuses Verweilen: lange auf einer Seite bleiben, ohne je ein Feld zu fokussieren. Beide Signale haben keinen Ort — es gibt kein Feld, unter das eine Hilfe gehören würde. Die begründete Annahme lautet: Hier wird etwas gesucht und nicht gefunden."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Die Antwort ist deshalb flächig: ein Panel im Aside, neben dem Inhalt — orientierend statt korrigierend. Es zeigt die verfügbaren Wege der Anwendung, damit die Suche ein Ziel bekommt. Auch hier gilt: Das Panel beansprucht Layout-Raum, statt Inhalt zu überdecken, es stiehlt keinen Fokus, und Schließen ist ein Klick. Das folgt dem Muster, das Nielsen Norman Group für generative UI-Hilfen beschreibt: an der Seite des Inhalts, nicht darüber."
+          }
+        },
+        {
+          "pattern": "aside",
+          "slots": {
+            "title": "So sieht die Ausprägung aus"
+          },
+          "children": [
+            {
+              "pattern": "prose",
+              "slots": {
+                "text": "Genau dieses Element hier: Ein Aside steht neben dem Inhalt und verschiebt ihn, statt ihn zu verdecken. Es kann strukturell weder den Fokus stehlen noch etwas überlagern. In der Demo erscheint an dieser Position die Orientierungshilfe — mit den Wegen, die die Anwendung anbietet."
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "step-flow",
+          "children": [
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Zwischen Bereichen pendeln",
+                "text": "Wechsle zweimal hin und zurück zwischen zwei Ansichten der Demo, ohne etwas auszufüllen. Das ist die Pogo-Signatur: Ankommen sieht anders aus."
+              }
+            },
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Oder: verweilen ohne Anker",
+                "text": "Alternativ bleib auf einer Ansicht, ohne ein Feld zu fokussieren, bis die Idle-Schwelle überschritten ist. Anwesend, aber nirgends verankert — dieselbe Aussage, anderes Signal."
+              }
+            },
+            {
+              "pattern": "step",
+              "slots": {
+                "title": "Aside beachten",
+                "text": "Neben dem Inhalt erscheint das Orientierungs-Panel. Ein Klick schließt es — und es kommt in dieser Session nicht wieder."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "accent"
+      },
+      "slots": {
+        "eyebrow": "die gegenprobe",
+        "title": "Das wichtigste Verhalten ist keins"
+      },
+      "children": [
+        {
+          "pattern": "statement",
+          "attrs": {
+            "size": "mega",
+            "tone": "ink"
+          },
+          "slots": {
+            "text": "Wer nicht feststeckt, sieht nichts."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Fülle das Formular fehlerfrei aus, navigiere zielgerichtet — die Demo bleibt stumm. Ein Hilfssystem, das ohne Reibung anspringt, wäre der Büroklammer-Assistent in neuem Gewand; Trigger-Präzision ist die eigentliche Anti-Spam-Versicherung. Deshalb gelten hier dieselben Regeln, die auch in einer echten Anwendung gelten würden: höchstens eine Intervention pro Session, Animationen respektieren die Systemeinstellung für reduzierte Bewegung, und ein Neuladen der Seite setzt alles zurück — zum Ausprobieren beider Fälle einfach neu laden."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": {
+        "tone": "plain"
+      },
+      "slots": {
+        "eyebrow": "status",
+        "title": "Diese Seite ist der Vertrag der Demo",
+        "lede": "Sie beschreibt das Verhalten, gegen das gebaut wird — im selben Geist, in dem eine Spec das Markup beschreibt, bevor es existiert."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Unter der Demo liegt dieselbe Architektur wie unter allem anderen hier: Die Detektoren sind reine Funktionen über dem Ereignis-Strom — gleiche Session, gleiche Konfiguration, gleiche Findings. Und die beiden Interventionen sind keine handgebauten Sonderfälle, sondern Specs, die der Expander deterministisch expandiert: Barrierefreiheit und Korrektheit sind geerbt, nicht neu gebaut. Die Theorie dahinter — stille Absprünge, qualifizierter Absprung, Form folgt Signal — steht im CX-Labs-Notizbuch im Repository."
+          }
+        },
+        {
+          "pattern": "actions",
+          "children": [
+            {
+              "pattern": "link",
+              "attrs": {
+                "href": "./index.html",
+                "variant": "primary"
+              },
+              "slots": {
+                "label": "Zur Landingpage"
+              }
+            },
+            {
+              "pattern": "link",
+              "attrs": {
+                "href": "https://github.com/kludtmann-source/axds",
+                "variant": "quiet"
+              },
+              "slots": {
+                "label": "Repository ansehen"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
