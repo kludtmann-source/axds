@@ -1,34 +1,32 @@
 /**
- * CX-Labs-Demoseite (interaktiv) -> dist/cx-labs-demo.html.
+ * CX-Labs-Sandbox: fiktives Kundenportal -> dist/cx-portal.html.
  *
- * Die Seite, die der Vertrag (dist/cx-labs.html) verspricht: Du bist die
- * Persona. Drei Detektoren lesen den Ereignis-Strom der Seite (nur Typen,
- * Feldnamen, Laengen, Zeitpunkte - nie Werte), zwei Auspraegungen
- * antworten: enger Anker -> Hilfe inline im Formularflow (Fall A),
- * diffuses Signal -> Orientierung im Aside (Fall B). Wer nicht feststeckt,
- * sieht nichts.
+ * Die Demo, die der Vertrag (dist/cx-labs.html) verspricht - aber als
+ * ECHTES SZENARIO statt Labor: ein Kundenportal der fiktiven "Nordwind
+ * Versicherung" mit vier Bereichen (Uebersicht, Vertraege, Erstattung,
+ * Hilfe). Im Portal selbst faellt kein Wort ueber CX, Detektoren oder
+ * Specs - die Reibung entsteht aus den Aufgaben, und wer nicht
+ * feststeckt, sieht nichts. Der CX-Monitor ist das Beobachtungsfenster:
+ * standardmaessig eingeklappt (schmale Leiste unten), aufklappbar fuer
+ * den Blick hinter die Scheibe - Sandbox mit Einwegspiegel.
  *
  * Architektur wie ueberall: Das Artefakt in <main> ist reiner
- * Expander-Output (Spec: specs/cx-labs-demo.json). Die INTERVENTIONEN sind
+ * Expander-Output (Spec: specs/cx-portal.json). Die Interventionen sind
  * ebenfalls Expander-Output - zur Build-Zeit aus specs/cx-demo/*.json in
  * inerte <template>-Elemente expandiert; die Runtime klont sie nur.
+ * Das Portal ist EIN Dokument mit Hash-Bereichen: echte Back/Forward-
+ * Navigation, aber der Ereignis-Strom bleibt in-memory und "Reload setzt
+ * alles zurueck" gilt ohne Storage.
  *
- * BEGRUENDETE AUSNAHME (Praezedenz: Studio-Panels): Der CX-Monitor unten
- * ist Demo-INSTRUMENTIERUNG, kein Artefakt. Er lebt ausserhalb von <main>,
- * darf Klassen tragen und wird von Hand geschrieben - er zeigt plakativ,
- * welcher Detektor was sieht, welche Spec zur Auspraegung gehoert (die
- * echten Quelldateien, eingebettet und im Test dateigleich geprueft) und
- * welches NN/g-Prinzip die Auspraegung begruendet. Styling ausschliesslich
- * ueber semantische Tokens; Zustand als data-Attribute.
- *
- * Runtime-JS ist hier deklarierter Bestandteil der Demo (der Vertrag
- * kuendigt Recorder und Detektoren an) - im Gegensatz zu Landing und
- * Vertragsseite, die script-frei bleiben.
+ * BEGRUENDETE AUSNAHME (Praezedenz: Studio-Panels): Monitor, Masthead und
+ * Fusszeile sind Instrumentierungs-/Portal-Chrome ausserhalb von <main>,
+ * duerfen Klassen tragen und werden von Hand geschrieben. Styling
+ * ausschliesslich ueber semantische Tokens; Zustand als data-Attribute.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
 import { DEFAULT_CONFIG } from "../src/cx/detectors.mjs";
-import { BRAND, faviconDataUri, wordmarkSvg } from "../src/brand/mark.mjs";
+import { faviconDataUri } from "../src/brand/mark.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const tokensCss = readFileSync("dist/tokens.css", "utf8");
@@ -36,11 +34,15 @@ const componentsCss = readFileSync("src/styles/components.css", "utf8");
 const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
 const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
 
-const TITLE = "axds — CX Labs Demo: Du bist die Persona.";
+const TITLE = "Nordwind Versicherung — Kundenportal · axds cx-labs-Sandbox";
 const DESCRIPTION =
-  "Interaktive CX-Labs-Demo von AXDS: Drei Struggle-Detektoren lesen den Ereignis-Strom " +
-  "der Seite. Enger Anker → Hilfe inline im Formularflow, diffuses Signal → Orientierung " +
-  "im Aside. Der CX-Monitor zeigt live, was gerade aktiv ist — und wer nicht feststeckt, sieht nichts.";
+  "Fiktives Kundenportal als CX-Labs-Sandbox von AXDS: Struggle-Detektoren lesen den " +
+  "Ereignis-Strom des Portals. Enger Anker → Hilfe inline im Formularflow, diffuses Signal → " +
+  "Orientierung im Aside. Der eingeklappte CX-Monitor ist das Beobachtungsfenster — und wer " +
+  "nicht feststeckt, sieht nichts.";
+
+const AREAS = ["uebersicht", "vertraege", "erstattung", "hilfe"];
+const AREA_LABELS = { uebersicht: "übersicht", vertraege: "verträge", erstattung: "erstattung", hilfe: "hilfe" };
 
 /* ---------- Artefakt: Spec validieren + expandieren ---------- */
 
@@ -55,7 +57,7 @@ function expandSpecFile(path) {
   return expand(spec, registry);
 }
 
-const markup = expandSpecFile("specs/cx-labs-demo.json");
+const markup = expandSpecFile("specs/cx-portal.json");
 
 /* ---------- Interventionen: build-time expandiert, inert als <template> ---------- */
 
@@ -130,14 +132,17 @@ const monitorRows = ROWS.map(row => `
     </div>`).join("\n");
 
 const monitor = `
-<aside class="cx-monitor" data-open="true" aria-label="CX-Monitor">
+<aside class="cx-monitor" data-open="false" aria-label="CX-Monitor">
   <p class="cx-status" role="status"></p>
-  <button type="button" class="cx-toggle" aria-expanded="true" aria-controls="cx-body">CX-Monitor — was die Detektoren gerade sehen</button>
+  <button type="button" class="cx-toggle" aria-expanded="false" aria-controls="cx-body">CX-Monitor — Blick hinter die Scheibe</button>
   <div id="cx-body">
+    <p class="cx-intro">Dieses Portal ist eine Sandbox: Drei Detektoren lesen den Ereignis-Strom
+    der Seite (nur Ereignistypen, Feldnamen, Längen und Zeitpunkte — nie Eingabewerte). Unten
+    siehst du live, was sie gerade sehen. Ein Reload setzt die Session zurück.</p>
 ${monitorRows}
     <p class="cx-note">Gegenprobe: Wer nicht feststeckt, sieht nichts. Proaktive Hilfe hat Kosten — jede
     Unterbrechung zahlt, wer gar nicht feststeckt (das Clippy-Problem). Deshalb feuern die Detektoren
-    erst auf wiederholte Signale, höchstens einmal pro Session; ein Reload setzt alles zurück.</p>
+    erst auf wiederholte Signale, höchstens einmal pro Session.</p>
   </div>
 </aside>`;
 
@@ -157,10 +162,10 @@ const runtimeJs = [
   "window.__cxDemo = initCxDemo(document);",
 ].join("\n");
 
-const configJson = JSON.stringify({ config: DEFAULT_CONFIG, areas: ["formular", "hilfe"] })
+const configJson = JSON.stringify({ config: DEFAULT_CONFIG, areas: AREAS })
   .replaceAll("</", "<\\/");
 
-/* ---------- Dokument-Shell (identisch zu den Schwesterseiten) ---------- */
+/* ---------- Dokument-Shell: Portal-Chrome ---------- */
 
 const shellCss = `
 *, *::before, *::after { box-sizing: border-box; }
@@ -185,15 +190,28 @@ main { display: block; }
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border-block-end: 1px solid var(--ax-color-border-subtle);
 }
-.masthead svg { grid-column: 2; grid-row: 1; display: block; }
+.masthead .brand {
+  grid-column: 2; grid-row: 1; margin: 0;
+  font-family: "Geist Mono", ui-monospace, monospace; font-weight: 600; font-size: 1rem;
+  letter-spacing: 0.06em; color: var(--ax-color-text-default);
+}
+.masthead .brand span { color: var(--ax-color-text-muted); font-size: 0.8125rem; }
 .masthead nav {
   grid-column: 2; grid-row: 1; justify-self: end;
   display: flex; gap: 1.4rem;
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.8125rem; letter-spacing: 0.04em;
 }
 .masthead nav a { color: var(--ax-color-text-muted); text-decoration: none; }
-.masthead nav a[aria-current="page"], .masthead nav a:hover, .masthead nav a:focus-visible { color: var(--ax-color-focus-ring); }
+.masthead nav a[aria-current="true"], .masthead nav a:hover, .masthead nav a:focus-visible { color: var(--ax-color-focus-ring); }
 :focus-visible { outline-color: var(--ax-color-focus-ring); }
+
+.demo-note {
+  border-block-start: 1px solid var(--ax-color-border-subtle);
+  padding: 1.2rem var(--ax-space-inset-region);
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.75rem;
+  color: var(--ax-color-text-muted);
+}
+.demo-note a { color: var(--ax-color-text-accent); }
 
 /* Fall B: der Dismiss-Stack gehoert optisch zum Aside in die Seitenspur. */
 [ds-section] > [ds-stack][data-cx-dismiss] { grid-column: side; justify-self: start; }
@@ -207,7 +225,7 @@ main { display: block; }
 }
 /* Headroom = #cx-body-Maximum plus Toggle- und Statuszeile des Drawers. */
 body:has(.cx-monitor[data-open="true"]) { padding-block-end: calc(min(45vh, 22rem) + 6rem); }
-body:has(.cx-monitor[data-open="false"]) { padding-block-end: 3.5rem; }
+body:has(.cx-monitor[data-open="false"]) { padding-block-end: 5.5rem; }
 .cx-monitor[data-open="false"] #cx-body { display: none; }
 .cx-toggle {
   display: block; inline-size: 100%; text-align: start; cursor: pointer;
@@ -215,6 +233,8 @@ body:has(.cx-monitor[data-open="false"]) { padding-block-end: 3.5rem; }
   color: var(--ax-color-text-accent); background: transparent; border: 0;
   padding: 0.6rem var(--ax-space-inset-region);
 }
+/* Nach einer Intervention macht die Leiste auf sich aufmerksam - auch eingeklappt. */
+.cx-monitor[data-fired] .cx-toggle { color: var(--ax-color-focus-ring); font-weight: 700; }
 .cx-status {
   margin: 0; padding: 0 var(--ax-space-inset-region);
   color: var(--ax-color-feedback-success-fg); font-weight: 600;
@@ -225,6 +245,7 @@ body:has(.cx-monitor[data-open="false"]) { padding-block-end: 3.5rem; }
   padding: 0 var(--ax-space-inset-region) var(--ax-space-inset-card);
   display: grid; gap: 0.5rem;
 }
+.cx-intro { margin: 0.4rem 0 0; color: var(--ax-color-text-muted); max-inline-size: var(--ax-font-measure-prose); }
 .cx-row {
   border: 1px solid var(--ax-color-border-subtle);
   border-radius: var(--ax-radius-control);
@@ -261,6 +282,10 @@ body:has(.cx-monitor[data-open="false"]) { padding-block-end: 3.5rem; }
 }
 `;
 
+const areaNav = AREAS
+  .map(area => `<a href="#${area}">${AREA_LABELS[area]}</a>`)
+  .join("\n    ");
+
 const html = `<!doctype html>
 <html lang="de" data-theme="dark">
 <head>
@@ -280,18 +305,19 @@ ${shellCss}
 </head>
 <body>
 <header class="masthead">
-  ${wordmarkSvg({ height: 42, coral: BRAND.coralNeon, teal: BRAND.tealNeon, ink: BRAND.inkOnDark })}
-  <nav aria-label="Bereiche">
-    <a href="./index.html">start</a>
-    <a href="./components.html">komponenten</a>
-    <a href="./cx-labs.html">cx labs</a>
-    <a href="./cx-labs-demo.html" aria-current="page">cx demo</a>
-    <a href="./studio.html">studio</a>
+  <p class="brand">nordwind <span>· Kundenportal</span></p>
+  <nav aria-label="Portal-Bereiche">
+    ${areaNav}
   </nav>
 </header>
 <main>
 ${markup}
 </main>
+<footer class="demo-note">
+  <p>Fiktives Demo-Portal der „Nordwind Versicherung“ — eine Sandbox aus
+  <a href="./cx-labs.html">axds · cx labs</a>. Keine echten Daten, kein Tracking:
+  Der Ereignis-Strom kennt nur Typen, Feldnamen, Längen und Zeitpunkte.</p>
+</footer>
 ${monitor}
 ${templates}
 <script type="application/json" id="cx-config">${configJson}</script>
@@ -303,5 +329,5 @@ ${runtimeJs}
 `;
 
 mkdirSync("dist", { recursive: true });
-writeFileSync("dist/cx-labs-demo.html", html);
-console.log(`cx-labs-demo.html geschrieben (${(html.length / 1024).toFixed(0)} KB)`);
+writeFileSync("dist/cx-portal.html", html);
+console.log(`cx-portal.html geschrieben (${(html.length / 1024).toFixed(0)} KB)`);

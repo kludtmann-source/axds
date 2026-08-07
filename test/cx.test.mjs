@@ -202,8 +202,8 @@ test("Spec fall-a-hint: role=status (hoefliche AT-Info, kein alert)", () => {
   assert.match(expand(spec, registry), /role="status"/);
 });
 
-test("Spec cx-labs-demo: registry-valide, IBAN-Feld mit error-Slot (Expander-Verdrahtung)", () => {
-  const spec = JSON.parse(readFileSync("specs/cx-labs-demo.json", "utf8"));
+test("Spec cx-portal: registry-valide, IBAN-Feld mit error-Slot (Expander-Verdrahtung)", () => {
+  const spec = JSON.parse(readFileSync("specs/cx-portal.json", "utf8"));
   assert.deepEqual(validate(spec, registry), []);
   const html = expand(spec, registry);
   assert.match(html, /name="iban"[^>]*aria-invalid="true"/);

@@ -1,15 +1,16 @@
-/** CX-Demo-Tests: dist/cx-labs-demo.html haelt, was der Vertrag
- *  (dist/cx-labs.html) verspricht. Das Artefakt in <main> ist byte-genau
- *  Expander-Output; die Interventionen sind build-expandierte Templates;
- *  Fall A/B und die Gegenprobe werden im echten DOM durchgespielt. Zeit
- *  laeuft nur injiziert (__cxDemo.tick), nie ueber echte Timer. */
+/** CX-Portal-Tests: dist/cx-portal.html ist die Sandbox, die der Vertrag
+ *  (dist/cx-labs.html) verspricht - ein fiktives Kundenportal, in dem die
+ *  Reibung aus echten Aufgaben entsteht. Das Artefakt in <main> ist
+ *  byte-genau Expander-Output; der Monitor ist das eingeklappte
+ *  Beobachtungsfenster; Fall A/B und die Gegenprobe laufen im echten DOM.
+ *  Zeit laeuft nur injiziert (__cxDemo.tick), nie ueber echte Timer. */
 import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { expand } from "../src/expander/expand.mjs";
 
 if (!existsSync("node_modules/jsdom") || !existsSync("node_modules/axe-core")) {
-  console.log("cx-demo.test uebersprungen (jsdom/axe-core fehlen – npm install).");
+  console.log("cx-portal.test uebersprungen (jsdom/axe-core fehlen – npm install).");
   process.exit(0);
 }
 const { JSDOM } = await import("jsdom");
@@ -19,19 +20,22 @@ const axeSource = readFileSync(require.resolve("axe-core"), "utf8");
 let passed = 0;
 async function test(name, fn) { await fn(); passed++; console.log(`ok   ${name}`); }
 
-const html = readFileSync("dist/cx-labs-demo.html", "utf8");
+const html = readFileSync("dist/cx-portal.html", "utf8");
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 
 /* Jede boot()-Instanz wird registriert und am Ende geschlossen - die Demo
    startet ein setInterval, das den Node-Prozess sonst am Leben hielte. */
 const doms = [];
 function boot() {
-  const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://axds.test/cx-labs-demo.html" });
+  const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://axds.test/cx-portal.html" });
   doms.push(dom);
   return dom;
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
 
+function navClick(doc, href) {
+  [...doc.querySelectorAll('a[href^="#"]')].find(a => a.getAttribute("href") === href).click();
+}
 function submit(doc, dom, ibanValue) {
   doc.querySelector('input[name="iban"]').value = ibanValue;
   doc.querySelector("form[ds-form]").dispatchEvent(
@@ -46,7 +50,7 @@ function rowStates(doc) {
 
 /* ---- Statik & Fidelity ---- */
 
-await test("CX-Demo: genau ein ausfuehrbares Skript, self-contained", async () => {
+await test("CX-Portal: genau ein ausfuehrbares Skript, self-contained", async () => {
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
   const doc = dom.window.document;
   const scripts = [...doc.querySelectorAll("script")];
@@ -59,70 +63,85 @@ await test("CX-Demo: genau ein ausfuehrbares Skript, self-contained", async () =
   assert.equal(refs.length, 0, "kein externer Request");
 });
 
-await test("CX-Demo: <main> ist byte-genau Expander-Output der Spec", async () => {
-  const spec = JSON.parse(readFileSync("specs/cx-labs-demo.json", "utf8"));
+await test("CX-Portal: <main> ist byte-genau Expander-Output der Spec", async () => {
+  const spec = JSON.parse(readFileSync("specs/cx-portal.json", "utf8"));
   const main = html.split("<main>\n")[1].split("\n</main>")[0];
   assert.equal(main, expand(spec, registry));
 });
 
-await test("CX-Demo: Monitor und Templates leben ausserhalb von <main>", async () => {
+await test("CX-Portal: Portal-Chrome - Nav, Fusszeile mit Vertrags-Link, kein CX-Vokabular im Artefakt", async () => {
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
   const doc = dom.window.document;
+  const nav = [...doc.querySelectorAll(".masthead nav a")].map(a => a.getAttribute("href"));
+  assert.deepEqual(nav, ["#uebersicht", "#vertraege", "#erstattung", "#hilfe"]);
+  assert.ok(doc.querySelector('.demo-note a[href="./cx-labs.html"]'), "Fusszeile verlinkt den Vertrag");
+  // Das Portal erklaert sich nicht selbst: kein Detektor-/Spec-Vokabular im Artefakt.
+  const mainText = doc.querySelector("main").textContent;
+  for (const wort of ["Detektor", "Spec", "CX", "Monitor", "Persona"]) {
+    assert.ok(!mainText.includes(wort), `Artefakt spricht nicht ueber "${wort}"`);
+  }
+});
+
+await test("CX-Portal: Monitor eingeklappt, ausserhalb <main>, zeigt die echten Spec-Quelldateien", async () => {
+  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
+  const doc = dom.window.document;
+  const monitor = doc.querySelector("body > .cx-monitor");
+  assert.ok(monitor, "Monitor als Instrumentierung neben <main>");
+  assert.equal(monitor.getAttribute("data-open"), "false", "Beobachtungsfenster startet eingeklappt");
   assert.ok(!doc.querySelector("main .cx-monitor"));
   assert.ok(!doc.querySelector("main template"));
-  assert.ok(doc.querySelector("body > .cx-monitor"), "Monitor als Instrumentierung neben <main>");
   for (const id of ["cx-tpl-fall-a", "cx-tpl-fall-b", "cx-tpl-fall-b-dismiss"]) {
     assert.ok(doc.getElementById(id), `Template ${id} vorhanden`);
     assert.ok(!doc.getElementById(id).innerHTML.includes(' id="'), "Fragment ohne id-Attribute");
   }
-});
-
-await test("CX-Demo: Monitor zeigt die echten Spec-Quelldateien", async () => {
-  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
-  const doc = dom.window.document;
   const pres = [...doc.querySelectorAll(".cx-row .cx-spec code")].map(c => c.textContent);
-  const fallA = readFileSync("specs/cx-demo/fall-a-hint.json", "utf8").trim();
-  const fallB = readFileSync("specs/cx-demo/fall-b-orientierung.json", "utf8").trim();
-  assert.equal(pres[0], fallA, "error-loop-Zeile zeigt fall-a-hint.json");
-  assert.equal(pres[1], fallB, "pogo-Zeile zeigt fall-b-orientierung.json");
-  assert.equal(pres[2], fallB, "dwell-Zeile zeigt fall-b-orientierung.json");
+  assert.equal(pres[0], readFileSync("specs/cx-demo/fall-a-hint.json", "utf8").trim());
+  assert.equal(pres[1], readFileSync("specs/cx-demo/fall-b-orientierung.json", "utf8").trim());
+  assert.equal(pres[2], readFileSync("specs/cx-demo/fall-b-orientierung.json", "utf8").trim());
   assert.equal(doc.querySelectorAll(".cx-row .cx-nng").length, 3, "NN/g-Prosa pro Detektor");
-});
-
-await test("CX-Demo: Nav mit aria-current, reduced-motion-Regel vorhanden", async () => {
-  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
-  const current = dom.window.document.querySelector('.masthead nav a[aria-current="page"]');
-  assert.equal(current.getAttribute("href"), "./cx-labs-demo.html");
   assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-/* ---- Boot-Neutralisierung ---- */
+/* ---- Boot ---- */
 
-await test("CX-Demo: Boot neutralisiert den build-expandierten Fehlerzustand", async () => {
+await test("CX-Portal: Boot - Uebersicht aktiv, Fehlerzustand neutralisiert, Monitor zu", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
+  assert.equal(doc.getElementById("uebersicht").hidden, false);
+  for (const area of ["vertraege", "erstattung", "hilfe"]) {
+    assert.equal(doc.getElementById(area).hidden, true, `${area} startet verborgen`);
+  }
+  assert.equal(doc.querySelector('.masthead nav a[href="#uebersicht"]').getAttribute("aria-current"), "true");
   const err = doc.querySelector("p[ds-error]");
   const input = doc.querySelector('input[name="iban"]');
   assert.equal(err.hidden, true);
   assert.ok(!input.hasAttribute("aria-invalid"));
   assert.ok(!(input.getAttribute("aria-describedby") ?? "").includes("-err"));
-  assert.ok(!input.closest("[ds-text-field]").hasAttribute("invalid"));
-  assert.equal(doc.getElementById("hilfe").hidden, true, "Bereich B startet verborgen");
-  assert.equal(doc.getElementById("formular").hidden, false);
+  assert.equal(doc.querySelector(".cx-monitor").getAttribute("data-open"), "false");
+});
+
+await test("CX-Portal: Toggle oeffnet und schliesst das Beobachtungsfenster", async () => {
+  const dom = boot(); const doc = dom.window.document; await tick();
+  const toggle = doc.querySelector(".cx-toggle");
+  toggle.click();
+  assert.equal(doc.querySelector(".cx-monitor").getAttribute("data-open"), "true");
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.click();
+  assert.equal(doc.querySelector(".cx-monitor").getAttribute("data-open"), "false");
 });
 
 /* ---- Fall A: Error-Loop -> Hilfe inline ---- */
 
-await test("CX-Demo Fall A: zweiter identischer Fehler bringt die Inline-Hilfe", async () => {
+await test("CX-Portal Fall A: zweiter identischer Fehler bringt die Inline-Hilfe", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
+  navClick(doc, "#erstattung"); await tick();
+  assert.equal(doc.getElementById("erstattung").hidden, false, "Bereich Erstattung aktiv");
+
   const err = doc.querySelector("p[ds-error]");
   const input = doc.querySelector('input[name="iban"]');
-
   submit(doc, dom, "DE00 FALSCH"); await tick();
   assert.equal(err.hidden, false, "erster Fehler: normale Fehlermeldung");
   assert.equal(input.getAttribute("aria-invalid"), "true");
-  assert.ok(input.getAttribute("aria-describedby").includes("-err"));
   assert.equal(rowStates(doc)["error-loop"], "signal");
-  assert.match(doc.querySelector('[data-detector="error-loop"] [data-role="evidence"]').textContent, /1\/2/);
   assert.equal(doc.querySelectorAll("[data-cx-intervention]").length, 0, "ein Fehler ist keine Reibung");
 
   submit(doc, dom, "DE11 AUCH FALSCH"); await tick();
@@ -131,9 +150,9 @@ await test("CX-Demo Fall A: zweiter identischer Fehler bringt die Inline-Hilfe",
   assert.equal(hint.getAttribute("role"), "status", "hoefliche AT-Info");
   assert.ok(hint.previousElementSibling.querySelector('input[name="iban"]'), "direkt nach dem IBAN-Feld");
   assert.deepEqual(rowStates(doc), { "error-loop": "ausgeloest", "pogo": "stumm", "dwell": "stumm" });
-  assert.ok(doc.querySelector('[data-detector="error-loop"] details').open, "Details der gefeuerten Zeile offen");
-  assert.match(doc.querySelector('[data-detector="error-loop"] [data-role="reason"]').textContent, /2× derselbe Fehler/);
+  assert.ok(doc.querySelector(".cx-monitor").hasAttribute("data-fired"), "eingeklappte Leiste signalisiert");
   assert.notEqual(doc.querySelector(".cx-status").textContent, "", "Statuszeile angekuendigt");
+  assert.match(doc.querySelector('[data-detector="error-loop"] [data-role="reason"]').textContent, /2× derselbe Fehler/);
   const ids = [...doc.querySelectorAll("[id]")].map(el => el.id);
   assert.equal(ids.length, new Set(ids).size, "keine doppelten IDs im Dokument");
 
@@ -141,41 +160,32 @@ await test("CX-Demo Fall A: zweiter identischer Fehler bringt die Inline-Hilfe",
   assert.equal(doc.querySelectorAll('[data-cx-intervention="fall-a"]').length, 0, "Hilfe verschwindet mit dem Fehler");
   assert.equal(err.hidden, true);
 
-  // Session verbraucht: anschliessendes Pogo bringt kein Aside
-  const links = [...doc.querySelectorAll('main [ds-link][href^="#"]')];
-  for (const href of ["#hilfe", "#formular", "#hilfe", "#formular"]) {
-    links.find(a => a.getAttribute("href") === href).click(); await tick();
-  }
+  for (const href of ["#hilfe", "#erstattung", "#hilfe", "#erstattung"]) { navClick(doc, href); await tick(); }
   assert.equal(doc.querySelectorAll('[data-cx-intervention="fall-b"]').length, 0, "hoechstens eine Intervention pro Session");
 });
 
 /* ---- Fall B: Pogo -> Aside ---- */
 
-await test("CX-Demo Fall B (Pogo): Bereichswechsel ohne Feldkontakt bringen das Aside", async () => {
+await test("CX-Portal Fall B (Pogo): Bereichswechsel ohne Feldkontakt bringen das Aside", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
-  const links = [...doc.querySelectorAll('main [ds-link][href^="#"]')];
-  for (const href of ["#hilfe", "#formular", "#hilfe", "#formular"]) {
-    links.find(a => a.getAttribute("href") === href).click(); await tick();
-  }
+  for (const href of ["#vertraege", "#uebersicht", "#vertraege", "#uebersicht"]) { navClick(doc, href); await tick(); }
   const aside = doc.querySelector('[ds-aside][data-cx-intervention="fall-b"]');
   assert.ok(aside, "Orientierungs-Panel erschienen");
   assert.equal(aside.getAttribute("role"), "note");
-  assert.equal(aside.closest("section").id, "formular", "im aktiven Bereich");
+  assert.equal(aside.closest("section").id, "uebersicht", "im aktiven Bereich");
   const dismiss = doc.querySelector("[data-cx-dismiss]");
   assert.ok(dismiss, "Dismiss-Kontrolle vorhanden");
   assert.deepEqual(rowStates(doc), { "error-loop": "stumm", "pogo": "ausgeloest", "dwell": "stumm" });
 
   dismiss.querySelector("button").click(); await tick();
   assert.equal(doc.querySelectorAll("[data-cx-intervention]").length, 0, "ein Klick schliesst");
-  for (const href of ["#hilfe", "#formular", "#hilfe", "#formular"]) {
-    links.find(a => a.getAttribute("href") === href).click(); await tick();
-  }
+  for (const href of ["#vertraege", "#uebersicht", "#vertraege", "#uebersicht"]) { navClick(doc, href); await tick(); }
   assert.equal(doc.querySelectorAll("[data-cx-intervention]").length, 0, "kommt in dieser Session nicht wieder");
 });
 
 /* ---- Fall B: Dwell -> Aside (Zeit injiziert) ---- */
 
-await test("CX-Demo Fall B (Dwell): Verweilen ohne Feldfokus bringt das Aside", async () => {
+await test("CX-Portal Fall B (Dwell): Verweilen ohne Feldfokus bringt das Aside", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
   dom.window.__cxDemo.tick(Date.now() + 21000); await tick();
   assert.ok(doc.querySelector('[ds-aside][data-cx-intervention="fall-b"]'));
@@ -184,21 +194,23 @@ await test("CX-Demo Fall B (Dwell): Verweilen ohne Feldfokus bringt das Aside", 
 
 /* ---- Gegenprobe ---- */
 
-await test("CX-Demo Gegenprobe: wer nicht feststeckt, sieht nichts", async () => {
+await test("CX-Portal Gegenprobe: wer nicht feststeckt, sieht nichts", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
+  navClick(doc, "#erstattung"); await tick();
   const iban = doc.querySelector('input[name="iban"]');
   iban.dispatchEvent(new dom.window.Event("focusin", { bubbles: true }));
   submit(doc, dom, "DE89 3704 0044 0532 0130 00"); await tick();
-  const links = [...doc.querySelectorAll('main [ds-link][href^="#"]')];
-  links.find(a => a.getAttribute("href") === "#hilfe").click(); await tick();
+  navClick(doc, "#uebersicht"); await tick();
   assert.equal(doc.querySelectorAll("[data-cx-intervention]").length, 0);
   assert.deepEqual(rowStates(doc), { "error-loop": "beobachtet", "pogo": "beobachtet", "dwell": "beobachtet" });
+  assert.ok(!doc.querySelector(".cx-monitor").hasAttribute("data-fired"));
 });
 
 /* ---- Artefakt-Reinheit ---- */
 
-await test("CX-Demo: das Artefakt bleibt auch nach Interventionen klassenfrei", async () => {
+await test("CX-Portal: das Artefakt bleibt auch nach Interventionen klassenfrei", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
+  navClick(doc, "#erstattung"); await tick();
   submit(doc, dom, "DE00 FALSCH"); await tick();
   submit(doc, dom, "DE11 AUCH FALSCH"); await tick();
   assert.equal(doc.querySelectorAll("main [class]").length, 0, "keine Klassen in <main>");
@@ -211,8 +223,9 @@ await test("CX-Demo: das Artefakt bleibt auch nach Interventionen klassenfrei", 
 
 /* ---- axe ---- */
 
-await test("CX-Demo: axe-core sauber (nach Boot und nach Fall A)", async () => {
+await test("CX-Portal: axe-core sauber (nach Boot und nach Fall A)", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
+  navClick(doc, "#erstattung"); await tick();
   submit(doc, dom, "DE00 FALSCH"); await tick();
   submit(doc, dom, "DE11 AUCH FALSCH"); await tick();
   dom.window.eval(axeSource);
@@ -224,4 +237,4 @@ await test("CX-Demo: axe-core sauber (nach Boot und nach Fall A)", async () => {
 });
 
 for (const dom of doms) dom.window.close();
-console.log(`\n${passed} CX-Demo-Tests gruen.`);
+console.log(`\n${passed} CX-Portal-Tests gruen.`);

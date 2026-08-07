@@ -222,7 +222,7 @@
             {
               "pattern": "link",
               "attrs": {
-                "href": "./cx-labs-demo.html",
+                "href": "./cx-portal.html",
                 "variant": "primary"
               },
               "slots": {

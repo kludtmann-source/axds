@@ -1,0 +1,177 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "hero",
+      "slots": {
+        "eyebrow": "nordwind versicherung · kundenportal",
+        "title": "Guten Tag, Alex Muster.",
+        "lede": "Hier verwalten Sie Ihre Verträge, reichen Erstattungen ein und finden Hilfe zu den häufigsten Fragen."
+      }
+    },
+    {
+      "pattern": "section",
+      "slots": {
+        "eyebrow": "übersicht",
+        "title": "Ihr Überblick"
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "3" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Verträge",
+                "text": "Zwei aktive Verträge: Hausrat Komfort und Privathaftpflicht. Alle Beiträge sind bezahlt."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Erstattung",
+                "text": "Reichen Sie Belege und Rechnungen ein — in der Regel erstatten wir innerhalb von fünf bis zehn Werktagen."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Hilfe & FAQ",
+                "text": "Antworten zu IBAN, Bearbeitungsdauer und Unterlagen — rund um die Uhr verfügbar."
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "actions",
+          "children": [
+            {
+              "pattern": "link",
+              "attrs": { "href": "#erstattung", "variant": "primary" },
+              "slots": { "label": "Erstattung beantragen" }
+            },
+            {
+              "pattern": "link",
+              "attrs": { "href": "#vertraege", "variant": "quiet" },
+              "slots": { "label": "Meine Verträge ansehen" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "verträge",
+        "title": "Meine Verträge"
+      },
+      "children": [
+        {
+          "pattern": "feature-grid",
+          "attrs": { "columns": "2" },
+          "children": [
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Hausrat Komfort",
+                "text": "Vertrag HR-2023-4411 · aktiv · 12,90 € monatlich. Versicherungssumme 65.000 €, nächste Hauptfälligkeit am 01.03.2027."
+              }
+            },
+            {
+              "pattern": "feature",
+              "slots": {
+                "title": "Privathaftpflicht",
+                "text": "Vertrag PH-2021-0187 · aktiv · 6,40 € monatlich. Deckungssumme 10 Mio. €, mitversichert: Alex und Kim Muster."
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Sie vermissen einen Vertrag? Neu abgeschlossene Verträge erscheinen hier, sobald die Police ausgestellt ist — meist am folgenden Werktag."
+          }
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "slots": {
+        "eyebrow": "erstattung",
+        "title": "Erstattung beantragen",
+        "lede": "Reichen Sie Ihren Antrag ein — wir erstatten in der Regel innerhalb von fünf bis zehn Werktagen."
+      },
+      "children": [
+        {
+          "pattern": "form",
+          "attrs": { "name": "erstattung" },
+          "slots": {
+            "title": "Antrag auf Erstattung",
+            "submitLabel": "Erstattung beantragen"
+          },
+          "children": [
+            {
+              "pattern": "stack",
+              "attrs": { "gap": "control" },
+              "children": [
+                {
+                  "pattern": "text-field",
+                  "attrs": { "name": "name" },
+                  "slots": { "label": "Name" }
+                },
+                {
+                  "pattern": "text-field",
+                  "attrs": { "name": "iban" },
+                  "slots": {
+                    "label": "IBAN",
+                    "description": "Das Konto, auf das wir erstatten.",
+                    "error": "Das ist keine gültige IBAN — Länge oder Prüfziffern stimmen nicht."
+                  }
+                },
+                {
+                  "pattern": "textarea",
+                  "attrs": { "name": "verwendungszweck" },
+                  "slots": {
+                    "label": "Wofür ist die Erstattung?",
+                    "description": "Stichpunkte genügen."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "hilfe",
+        "title": "Hilfe & FAQ",
+        "lede": "Antworten auf die häufigsten Fragen zum Erstattungsantrag."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Was ist eine IBAN? Die internationale Kontonummer identifiziert Ihr Konto eindeutig über Ländergrenzen hinweg. Sie steht auf Ihrer Bankkarte und in jedem Kontoauszug."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Wie lange dauert die Erstattung? Nach Eingang des Antrags in der Regel fünf bis zehn Werktage. Sie erhalten eine Bestätigung, sobald das Geld angewiesen ist."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Welche Unterlagen brauche ich? Für Beträge unter 200 Euro genügt der Antrag selbst. Darüber legen Sie bitte Belege bei — ein Foto genügt."
+          }
+        }
+      ]
+    }
+  ]
+}

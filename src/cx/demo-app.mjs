@@ -88,7 +88,8 @@ export function initCxDemo(doc, { now = () => Date.now() } = {}) {
   }
   function showArea(area) {
     for (const section of sections) section.hidden = section.id !== area;
-    for (const link of doc.querySelectorAll('main [ds-link][href^="#"]')) {
+    // Bereichs-Links leben in der Portal-Nav (Chrome) UND im Artefakt.
+    for (const link of doc.querySelectorAll('a[href^="#"]')) {
       if (link.getAttribute("href") === `#${area}`) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     }

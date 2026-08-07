@@ -63,6 +63,8 @@ export function markFired(doc, finding) {
       ? "Hilfe inline im Formularflow (enger Anker)."
       : "Orientierung im Aside (diffuses Signal)."}`;
   el.querySelector("details.cx-detail")?.setAttribute("open", "");
+  // Auch die eingeklappte Leiste macht auf sich aufmerksam.
+  doc.querySelector(".cx-monitor")?.setAttribute("data-fired", "");
 }
 
 /**
