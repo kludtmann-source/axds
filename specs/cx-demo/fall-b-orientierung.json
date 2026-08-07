@@ -1,0 +1,18 @@
+{
+  "pattern": "aside",
+  "slots": { "title": "Orientierung" },
+  "children": [
+    {
+      "pattern": "prose",
+      "slots": {
+        "text": "Es sieht aus, als würde etwas gesucht. Diese Demo hat zwei Bereiche: Im Formular beantragen Sie eine Erstattung; unter Hilfe & FAQ stehen Antworten zu IBAN, Bearbeitungsdauer und Unterlagen."
+      }
+    },
+    {
+      "pattern": "prose",
+      "slots": {
+        "text": "Die beiden Links oben im Kopf der Seite führen direkt dorthin. Dieses Panel schließt mit einem Klick — und kommt in dieser Session nicht wieder."
+      }
+    }
+  ]
+}

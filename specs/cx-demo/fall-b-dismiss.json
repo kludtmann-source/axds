@@ -1,0 +1,11 @@
+{
+  "pattern": "stack",
+  "attrs": { "gap": "control" },
+  "children": [
+    {
+      "pattern": "button",
+      "attrs": { "variant": "ghost" },
+      "slots": { "label": "Orientierung schließen" }
+    }
+  ]
+}

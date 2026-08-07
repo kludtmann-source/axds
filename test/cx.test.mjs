@@ -3,7 +3,9 @@
  *  Determinismus (gleicher Strom + Config + Zeit => gleiches Ergebnis),
  *  und die Vertragsregeln: ein Fehler ist keine Reibung, Feldkontakt
  *  resettet Pogo/Dwell, hoechstens eine Intervention pro Session. */
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { expand, validate } from "../src/expander/expand.mjs";
 import { createRecorder } from "../src/cx/recorder.mjs";
 import {
   DEFAULT_CONFIG, detectErrorLoop, detectPogo, detectDwell, evaluate, sessionAllows,
@@ -168,6 +170,41 @@ test("evaluate: leerer Strom - alles beobachtet, kein Finding", () => {
   assert.equal(rows.errorLoop.state, "beobachtet");
   assert.equal(rows.pogo.state, "beobachtet");
   assert.equal(rows.dwell.state, "beobachtet");
+});
+
+/* ---- Interventions-Specs: valide, ID-frei, richtige Hoeflichkeit ---- */
+
+const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
+const INTERVENTION_SPECS = [
+  "specs/cx-demo/fall-a-hint.json",
+  "specs/cx-demo/fall-b-orientierung.json",
+  "specs/cx-demo/fall-b-dismiss.json",
+];
+
+for (const path of INTERVENTION_SPECS) {
+  test(`Spec ${path}: registry-valide und expandiert ohne id-Attribute`, () => {
+    const spec = JSON.parse(readFileSync(path, "utf8"));
+    assert.deepEqual(validate(spec, registry), []);
+    // ID-Kollisionswache: Fragmente werden zur Laufzeit in die Seite geklont,
+    // deren IDs bereits vergeben sind - die gewaehlten Patterns emittieren keine.
+    assert.ok(!expand(spec, registry).includes(' id="'), "Fragment darf keine id-Attribute tragen");
+  });
+}
+
+test("Spec fall-a-hint: role=status (hoefliche AT-Info, kein alert)", () => {
+  const spec = JSON.parse(readFileSync("specs/cx-demo/fall-a-hint.json", "utf8"));
+  assert.match(expand(spec, registry), /role="status"/);
+});
+
+test("Spec cx-labs-demo: registry-valide, IBAN-Feld mit error-Slot (Expander-Verdrahtung)", () => {
+  const spec = JSON.parse(readFileSync("specs/cx-labs-demo.json", "utf8"));
+  assert.deepEqual(validate(spec, registry), []);
+  const html = expand(spec, registry);
+  assert.match(html, /name="iban"[^>]*aria-invalid="true"/);
+  assert.match(html, /<p ds-error/);
+  // Kein required im Demo-Formular: native Constraint-Validierung wuerde
+  // das submit-Event (und damit ds-submit) unterdruecken.
+  assert.ok(!html.includes(" required"), "Demo-Formular darf kein required tragen");
 });
 
 console.log(`\n${passed} CX-Tests gruen.`);

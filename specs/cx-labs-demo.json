@@ -1,0 +1,108 @@
+{
+  "pattern": "page",
+  "children": [
+    {
+      "pattern": "hero",
+      "attrs": { "tone": "plakat" },
+      "slots": {
+        "eyebrow": "axds · cx labs · demo",
+        "title": "Du bist die Persona.",
+        "lede": "Zwei Bereiche, drei Detektoren, unten der CX-Monitor. Löse die Reibung selbst aus — oder eben nicht: Wer nicht feststeckt, sieht nichts. Ein Reload setzt die Session zurück."
+      },
+      "children": [
+        {
+          "pattern": "actions",
+          "children": [
+            {
+              "pattern": "link",
+              "attrs": { "href": "#formular", "variant": "secondary" },
+              "slots": { "label": "Formular: Erstattung" }
+            },
+            {
+              "pattern": "link",
+              "attrs": { "href": "#hilfe", "variant": "quiet" },
+              "slots": { "label": "Hilfe & FAQ" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "slots": {
+        "eyebrow": "bereich · formular",
+        "title": "Erstattung beantragen",
+        "lede": "Ein gewöhnliches Formular — bis das Verhalten etwas anderes sagt. Die IBAN-Prüfung ist echt: Länge und Prüfziffern werden gerechnet."
+      },
+      "children": [
+        {
+          "pattern": "form",
+          "attrs": { "name": "erstattung" },
+          "slots": {
+            "title": "Antrag auf Erstattung",
+            "submitLabel": "Erstattung beantragen"
+          },
+          "children": [
+            {
+              "pattern": "stack",
+              "attrs": { "gap": "control" },
+              "children": [
+                {
+                  "pattern": "text-field",
+                  "attrs": { "name": "name" },
+                  "slots": { "label": "Name" }
+                },
+                {
+                  "pattern": "text-field",
+                  "attrs": { "name": "iban" },
+                  "slots": {
+                    "label": "IBAN",
+                    "description": "Das Konto, auf das wir erstatten.",
+                    "error": "Das ist keine gültige IBAN — Länge oder Prüfziffern stimmen nicht."
+                  }
+                },
+                {
+                  "pattern": "textarea",
+                  "attrs": { "name": "verwendungszweck" },
+                  "slots": {
+                    "label": "Wofür ist die Erstattung?",
+                    "description": "Stichpunkte genügen."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pattern": "section",
+      "attrs": { "tone": "tint" },
+      "slots": {
+        "eyebrow": "bereich · hilfe",
+        "title": "Hilfe & FAQ",
+        "lede": "Antworten auf die häufigsten Fragen zum Erstattungsantrag."
+      },
+      "children": [
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Was ist eine IBAN? Die internationale Kontonummer identifiziert Ihr Konto eindeutig über Ländergrenzen hinweg. Sie steht auf Ihrer Bankkarte und in jedem Kontoauszug."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Wie lange dauert die Erstattung? Nach Eingang des Antrags in der Regel fünf bis zehn Werktage. Sie erhalten eine Bestätigung, sobald das Geld angewiesen ist."
+          }
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Welche Unterlagen brauche ich? Für Beträge unter 200 Euro genügt der Antrag selbst. Darüber legen Sie bitte Belege bei — ein Foto genügt."
+          }
+        }
+      ]
+    }
+  ]
+}

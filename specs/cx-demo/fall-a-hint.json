@@ -1,0 +1,8 @@
+{
+  "pattern": "alert",
+  "attrs": { "tone": "info" },
+  "slots": {
+    "title": "Format-Hilfe",
+    "content": "Eine IBAN beginnt mit dem Länderkürzel und zwei Prüfziffern. Für ein deutsches Konto sieht sie zum Beispiel so aus: DE89 3704 0044 0532 0130 00 — 22 Stellen, Leerzeichen sind erlaubt."
+  }
+}
