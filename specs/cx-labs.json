@@ -222,8 +222,18 @@
             {
               "pattern": "link",
               "attrs": {
-                "href": "./index.html",
+                "href": "./cx-labs-demo.html",
                 "variant": "primary"
+              },
+              "slots": {
+                "label": "Demo starten"
+              }
+            },
+            {
+              "pattern": "link",
+              "attrs": {
+                "href": "./index.html",
+                "variant": "secondary"
               },
               "slots": {
                 "label": "Zur Landingpage"
