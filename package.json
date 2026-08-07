@@ -18,7 +18,7 @@
     "check:schema": "node scripts/check-schema-conformance.mjs",
     "golden:update": "node scripts/update-golden.mjs",
     "demo:repair": "node scripts/demo-repair.mjs",
-    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run check:contrast && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && npm run build:cx-labs && npm run build:components && npm run build:tokens-page && npm run build:figma && node test/studio.test.mjs && node test/landing.test.mjs && node test/components.test.mjs && node test/tokens-page.test.mjs",
+    "build": "npm run build:registry && npm run build:schema && npm run build:css && npm run lint:tokens && npm run check:contrast && npm run test && npm run check:schema && npm run check:a11y && npm run build:demo && npm run build:ssr && npm run build:pen && npm run build:studio && npm run build:landing && npm run build:cx-labs && npm run build:cx-demo && npm run build:components && npm run build:tokens-page && npm run build:figma && node test/studio.test.mjs && node test/landing.test.mjs && node test/components.test.mjs && node test/tokens-page.test.mjs",
     "build:landing": "node scripts/build-landing.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "build:figma": "node scripts/build-figma.mjs",
@@ -26,7 +26,8 @@
     "eval:intent": "node --env-file-if-exists=.env scripts/eval-intent.mjs",
     "build:components": "node scripts/build-components.mjs",
     "build:tokens-page": "node scripts/build-tokens-page.mjs",
-    "build:cx-labs": "node scripts/build-cx-labs.mjs"
+    "build:cx-labs": "node scripts/build-cx-labs.mjs",
+    "build:cx-demo": "node scripts/build-cx-demo.mjs"
   },
   "license": "MIT",
   "engines": {
