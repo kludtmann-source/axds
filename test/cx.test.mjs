@@ -84,6 +84,12 @@ function sw(t, area = "hilfe") {
   return { t, type: "area-switch", area };
 }
 
+test("Pogo: ein einzelner Wechsel ist normale Navigation (beobachtet)", () => {
+  const r = detectPogo([sw(0)], DEFAULT_CONFIG.pogo);
+  assert.equal(r.state, "beobachtet");
+  assert.equal(r.evidence.switches, 1);
+});
+
 test("Pogo: 4 Wechsel im Fenster feuern", () => {
   const r = detectPogo([sw(0), sw(1000), sw(2000), sw(3000)], DEFAULT_CONFIG.pogo);
   assert.equal(r.state, "ausgeloest");
