@@ -229,6 +229,7 @@ ${shellCss}
   <nav aria-label="Bereiche">
     <a href="./components.html">komponenten</a>
     <a href="./tokens.html">tokens · dtcg</a>
+    <a href="./cx-labs.html">cx labs</a>
     <a href="./studio.html">studio</a>
   </nav>
 </header>
