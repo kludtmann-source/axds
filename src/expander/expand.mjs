@@ -76,6 +76,42 @@ function validateOptions(v, sDef, path, errors) {
   return errors.length === before;
 }
 
+/** Herkunfts-Block: Shape-Pruefung spiegelbildlich zum Schema-Export
+ *  (PROVENANCE_SCHEMA in src/schema/schema.mjs) - beide Validatoren
+ *  muessen dieselben Specs akzeptieren, sonst bricht das Soundness-Gate. */
+export const PROVENANCE_PRODUCERS = ["llm", "human", "tool"];
+const PROVENANCE_KEYS = ["producer", "model", "promptVersion", "schemaVersion", "repairRounds", "createdAt"];
+const PROVENANCE_CREATED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+function validateProvenance(p, path, errors) {
+  if (typeof p !== "object" || p === null || Array.isArray(p)) {
+    errors.push({ code: "provenance.shape", path, message: "provenance muss ein Objekt sein." });
+    return;
+  }
+  for (const k of Object.keys(p)) {
+    if (!PROVENANCE_KEYS.includes(k)) {
+      errors.push({ code: "provenance.unknownKey", path: `${path}.${k}`, message: `provenance kennt keinen Key "${k}".` });
+    }
+  }
+  for (const k of ["producer", "schemaVersion", "createdAt"]) {
+    if (p[k] === undefined) errors.push({ code: "provenance.required", path: `${path}.${k}`, message: `provenance braucht "${k}".` });
+  }
+  if (p.producer !== undefined && !PROVENANCE_PRODUCERS.includes(p.producer)) {
+    errors.push({ code: "provenance.producer", path: `${path}.producer`, message: `producer muss einer von ${PROVENANCE_PRODUCERS.join("|")} sein.` });
+  }
+  for (const k of ["model", "promptVersion", "schemaVersion"]) {
+    if (p[k] !== undefined && typeof p[k] !== "string") {
+      errors.push({ code: "provenance.type", path: `${path}.${k}`, message: `"${k}" muss ein String sein.` });
+    }
+  }
+  if (p.repairRounds !== undefined && (!Number.isInteger(p.repairRounds) || p.repairRounds < 0)) {
+    errors.push({ code: "provenance.type", path: `${path}.repairRounds`, message: `"repairRounds" muss eine nicht-negative Ganzzahl sein.` });
+  }
+  if (p.createdAt !== undefined && (typeof p.createdAt !== "string" || !PROVENANCE_CREATED_AT.test(p.createdAt))) {
+    errors.push({ code: "provenance.type", path: `${path}.createdAt`, message: `"createdAt" muss ein ISO-8601-Zeitstempel sein.` });
+  }
+}
+
 function validateNode(spec, registry, path, errors) {
   if (typeof spec !== "object" || spec === null || Array.isArray(spec)) {
     errors.push({ code: "spec.shape", path, message: "Spec-Knoten muss ein Objekt sein." });
@@ -92,11 +128,16 @@ function validateNode(spec, registry, path, errors) {
   const children = spec.children ?? [];
 
   // Unbekannte Keys: harte Governance, kein stilles Ignorieren.
+  // "provenance" ist der einzige Nicht-Struktur-Key: Herkunft der Spec,
+  // validiert (damit Schema und Expander nicht auseinanderlaufen), aber
+  // fuer die Expansion vollstaendig irrelevant - byte-identisches Markup
+  // mit und ohne (getestet).
   for (const k of Object.keys(spec)) {
-    if (!["pattern", "attrs", "slots", "children"].includes(k)) {
+    if (!["pattern", "attrs", "slots", "children", "provenance"].includes(k)) {
       errors.push({ code: "spec.unknownKey", path, message: `Unbekannter Spec-Key "${k}".` });
     }
   }
+  if ("provenance" in spec) validateProvenance(spec.provenance, `${path}.provenance`, errors);
   for (const k of Object.keys(attrs)) {
     if (!def.spec.attrs?.[k]) {
       errors.push({ code: "attr.unknown", path: `${path}.attrs.${k}`, message: `Pattern "${def.pattern}" kennt kein Attribut "${k}".` });

@@ -86,6 +86,23 @@ function compileConstraints(def, patternName) {
   return byTarget;
 }
 
+/** Herkunfts-Block - spiegelbildlich zu validateProvenance im Expander.
+ *  Nicht expansionsrelevant: byte-identisches Markup mit und ohne. */
+const PROVENANCE_SCHEMA = {
+  type: "object",
+  description: "Erzeugungsherkunft der Spec (Audit): wer hat sie emittiert, gegen welche Schema-Version, mit wie vielen Reparaturrunden.",
+  properties: {
+    producer: { enum: ["llm", "human", "tool"] },
+    model: { type: "string" },
+    promptVersion: { type: "string" },
+    schemaVersion: { type: "string" },
+    repairRounds: { type: "integer", minimum: 0 },
+    createdAt: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}" }
+  },
+  required: ["producer", "schemaVersion", "createdAt"],
+  additionalProperties: false
+};
+
 function patternDefSchema(def, allPatternNames) {
   const constraints = compileConstraints(def, def.pattern);
   const apply = (target, schema) => {
@@ -149,6 +166,8 @@ function patternDefSchema(def, allPatternNames) {
   }
   // allowed === false: `children` taucht gar nicht auf – additionalProperties
   // verbietet den Key komplett. Strenger als der Expander (der [] toleriert), bewusst.
+
+  properties.provenance = PROVENANCE_SCHEMA;
 
   return {
     type: "object",

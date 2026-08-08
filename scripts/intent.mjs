@@ -53,7 +53,7 @@ async function llm({ system, user }) {
 console.log(`Intent: ${intent}`);
 console.log(`Modell: ${model}\n`);
 
-const result = await specFromIntent(intent, registry, schema, llm, { maxRounds: 3 });
+const result = await specFromIntent(intent, registry, schema, llm, { maxRounds: 3, model });
 
 for (const round of result.history) {
   console.log(`Runde ${round.round}: ${round.errors.length} Validierungsfehler`);

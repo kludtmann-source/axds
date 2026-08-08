@@ -68,7 +68,9 @@ for (const item of intents) {
         });
       }
     } else {
-      const r = await specFromIntent(item.text, registry, schema, llm, { maxRounds: 3 });
+      const r = await specFromIntent(item.text, registry, schema, llm, { maxRounds: 3, model });
+      // Warnung, kein Fail: LLM-erzeugte Specs sollen ihre Herkunft tragen (Audit).
+      if (r.ok && !r.spec.provenance) console.warn(`  warn ${item.id}: konvergierte Spec ohne provenance`);
       results.push({
         ...started,
         ok: r.ok,

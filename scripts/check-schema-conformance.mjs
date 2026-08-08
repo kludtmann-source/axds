@@ -42,7 +42,13 @@ const good = [
   { pattern: "combobox", attrs: { name: "ort" },
     slots: { label: "Ort", description: "Tippen oder waehlen.", options: [{ value: "x", label: "X" }] } },
   { pattern: "textarea", attrs: { name: "text", required: true },
-    slots: { label: "Text", description: "D", error: "E" } }
+    slots: { label: "Text", description: "D", error: "E" } },
+  // Provenance: Herkunft in der Spec, nicht expansionsrelevant.
+  { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "llm", model: "claude-sonnet-4-5", promptVersion: "fnv1a-00000000",
+      schemaVersion: "0.4.0+b0c703e4a5ad", repairRounds: 1, createdAt: "2026-08-08T10:00:00.000Z" } },
+  { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "human", schemaVersion: "0.4.0", createdAt: "2026-08-08T10:00" } }
 ];
 let fail = 0;
 for (const [i, spec] of good.entries()) {
@@ -64,6 +70,14 @@ const bad = [
     children: [{ pattern: "button", slots: { label: "X" } }] }],
   ["form ohne Kinder", { pattern: "form", attrs: { name: "f" }, slots: { title: "T", submitLabel: "Ok" }, children: [] }],
   ["unbekannter Spec-Key", { pattern: "button", slots: { label: "Ok" }, style: "rot" }],
+  ["provenance mit unbekanntem Feld", { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "llm", schemaVersion: "x", createdAt: "2026-08-08T10:00", geheim: true } }],
+  ["provenance mit unbekanntem Producer", { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "alien", schemaVersion: "x", createdAt: "2026-08-08T10:00" } }],
+  ["provenance ohne Pflichtfelder", { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "llm" } }],
+  ["provenance mit kaputtem Zeitstempel", { pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "llm", schemaVersion: "x", createdAt: "gestern" } }],
   ["boolean als String", { pattern: "checkbox", attrs: { name: "x", required: "ja" }, slots: { label: "L" } }],
   ["select ohne Options", { pattern: "select", attrs: { name: "s" }, slots: { label: "L" } }],
   ["Options als String", { pattern: "select", attrs: { name: "s" }, slots: { label: "L", options: "a,b" } }],

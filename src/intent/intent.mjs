@@ -53,15 +53,47 @@ export function extractJson(raw) {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
+/** FNV-1a ueber dem System-Prompt: kompakte, browser-taugliche promptVersion
+ *  (kein node:crypto - das Modul laeuft inlined im Studio). */
+export function promptVersion(system) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < system.length; i++) {
+    h ^= system.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return "fnv1a-" + h.toString(16).padStart(8, "0");
+}
+
 /**
  * Intent -> { ok, spec, html, rounds, history }.
  * Runde 0: Intent als User-Prompt. Reparatur-Runden: strukturierte Fehlerliste
  * + Vertraege als Feedback (formatErrorsForLLM via repairLoop).
+ *
+ * Die Pipeline schreibt die Herkunft automatisch in die Spec (provenance,
+ * AP Audit): producer, Modell, Prompt-Version (Hash), Schema-Version,
+ * Reparaturrunden, Zeitstempel. Nicht expansionsrelevant - der Expander
+ * liefert byte-identisches Markup mit und ohne. `now` ist injizierbar,
+ * damit Tests deterministisch bleiben.
  */
-export async function specFromIntent(intent, registry, schema, llm, { maxRounds = 3 } = {}) {
+export async function specFromIntent(intent, registry, schema, llm, { maxRounds = 3, model, now = () => new Date() } = {}) {
   const system = buildSystemPrompt(registry, schema);
   const first = extractJson(await llm({ system, user: `Intent:\n${intent}` }));
-  return repairLoop(first, registry, async ({ feedback }) => {
+  const result = await repairLoop(first, registry, async ({ feedback }) => {
     return extractJson(await llm({ system, user: feedback }));
   }, { maxRounds });
+
+  if (result.ok) {
+    result.spec = {
+      ...result.spec,
+      provenance: {
+        producer: "llm",
+        ...(model ? { model } : {}),
+        promptVersion: promptVersion(system),
+        schemaVersion: `${registry.version}+${registry.contentHash}`,
+        repairRounds: result.rounds,
+        createdAt: now().toISOString(),
+      },
+    };
+  }
+  return result;
 }

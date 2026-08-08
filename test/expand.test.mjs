@@ -284,4 +284,21 @@ test("Beispiele: jede Spec im Katalog validiert und expandiert", () => {
   assert.equal(katalog[0].id, "kontakt");
 });
 
+test("Provenance: nicht expansionsrelevant - byte-identisches Markup mit und ohne", () => {
+  const spec = { pattern: "button", slots: { label: "Ok" } };
+  const stamped = { ...spec, provenance: { producer: "llm", model: "m", promptVersion: "fnv1a-0",
+    schemaVersion: "0.4.0", repairRounds: 0, createdAt: "2026-08-08T10:00:00.000Z" } };
+  assert.equal(expand(stamped, registry), expand(spec, registry));
+});
+
+test("Provenance: kaputter Block wird strukturiert abgelehnt", () => {
+  const errs = validate({ pattern: "button", slots: { label: "Ok" },
+    provenance: { producer: "alien", createdAt: "gestern", geheim: true } }, registry);
+  const codes = errs.map(e => e.code);
+  assert.ok(codes.includes("provenance.producer"));
+  assert.ok(codes.includes("provenance.unknownKey"));
+  assert.ok(codes.includes("provenance.required"));
+  assert.ok(codes.includes("provenance.type"));
+});
+
 console.log(`\n${passed} Tests gruen.`);
