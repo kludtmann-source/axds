@@ -27,7 +27,8 @@
     "build:components": "node scripts/build-components.mjs",
     "build:tokens-page": "node scripts/build-tokens-page.mjs",
     "build:cx-labs": "node scripts/build-cx-labs.mjs",
-    "build:cx-portal": "node scripts/build-cx-portal.mjs"
+    "build:cx-portal": "node scripts/build-cx-portal.mjs",
+    "build:eval-nano": "node scripts/build-eval-nano.mjs"
   },
   "license": "MIT",
   "engines": {
