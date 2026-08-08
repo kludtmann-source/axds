@@ -2,7 +2,11 @@
 
 Walking Skeleton der Architektur: **Das Produkt ist die Registry + der Expander. Plain semantisches HTML ist deren Runtime-Target.**
 
-Grundgesetz: Jede Schicht spricht das Format ihres Konsumenten. LLMs schreiben Specs, nie Markup. Designer designen gegen das Markup, nie an der Struktur. Markup entsteht ausschließlich deterministisch.
+Grundgesetz: Jede Schicht spricht das Format ihres Konsumenten. LLMs schreiben Specs, nie Markup. Designer designen gegen das Markup, nie an der Struktur. Markup entsteht ausschließlich deterministisch. Und für alles, was entscheidet: **Harte Regeln laufen deterministisch. Interpretation läuft durchs Modell — und endet bei einem Menschen.** Nicht als Stilfrage, sondern aus Kostenrechnung: Regeln im Modell kosten Tokens, Determinismus und Testbarkeit; Interpretation in Regeln gepresst kostet die Nutzerintention.
+
+Daraus folgt die Auflösung einer Spannung, die der Diskurs um KI-Frontends unaufgelöst lässt: **Adaptiv und konsistent ist kein Widerspruch.** Personalisierung, Interventionen und Journey-Pläne wählen das *Was* — Specs. Das *Wie* — Markup — bleibt deterministisch. Weil die Grenze vor dem Markup verläuft, kann sich die Oberfläche anpassen, ohne dass zwei Nutzer zwei verschiedene Wahrheiten sehen.
+
+Und die Spec ist dabei **drei Artefakte in einem**: Prototyp (der Studio-Liveview rendert sie sofort), Spezifikation (validierbarer Vertrag gegen die Registry) und Produktionsquelle (Expander-Input). Der Handoff zwischen Design und Code — die Übersetzungsschicht, für die Dual-Track-Prozesse und Design-to-Code-Werkzeuge existieren — entfällt strukturell: Es gibt nichts zu übersetzen.
 
 ```
 LLM ──► Spec (JSON) ──► Validierung ──► Expander ──► kanonisches Markup ──► plain HTML + Delegation
@@ -41,7 +45,7 @@ Das Expansions-Target ist **natives, semantisches HTML** — zugleich die Design
 
 Damit die gezeigten Beispiele nicht abgetippt sind und deshalb auch nicht driften können, löst `build-landing` vier Build-Time-Direktiven in Slot-Texten auf: `@spec:<datei>` (die Spec als formatiertes JSON), `@markup:<datei>` (was der Expander dafür liefert), `@carveout:<pattern>` (der A11y-Block aus der Registry) und `@count:patterns`/`@count:carveouts`. Die Seite zeigt Spec und erzeugtes Markup nebeneinander — beide zur Build-Zeit erzeugt, keins von Hand gepflegt. Ein Test vergleicht den gezeigten Codeblock byte-genau mit `expand()`.
 
-Der Ausbau von 10 auf 26 Patterns hat das zentrale Versprechen getestet: **kein Expander-Code**. Die 16 Inhalts-Patterns (`page`, `hero`, `section`, `prose`, `feature-grid`/`feature`, `step-flow`/`step`, `split`, `code-sample`, `actions`, `link`, `icon`, `illustration`, `stat-row`/`stat`) sind reine JSON-Dateien plus CSS-Blöcke. Das Full-Bleed-Layout entsteht per CSS-Grid über `ds-*`-Attribute, ohne ein einziges Wrapper-Element im Markup; die Icon-Pfade sind Registry-Daten (`maps.path`), kein Font und kein Sprite-Build.
+Der Ausbau von 10 auf inzwischen 30 Patterns hat das zentrale Versprechen getestet: **kein Expander-Code**. Die 16 Inhalts-Patterns (`page`, `hero`, `section`, `prose`, `feature-grid`/`feature`, `step-flow`/`step`, `split`, `code-sample`, `actions`, `link`, `icon`, `illustration`, `stat-row`/`stat`) sind reine JSON-Dateien plus CSS-Blöcke. Das Full-Bleed-Layout entsteht per CSS-Grid über `ds-*`-Attribute, ohne ein einziges Wrapper-Element im Markup; die Icon-Pfade sind Registry-Daten (`maps.path`), kein Font und kein Sprite-Build.
 
 ## Was der Expander erzwingt (nicht empfiehlt)
 
@@ -64,7 +68,7 @@ Wiederholte Daten (Auswahloptionen) sind **Daten, keine Kind-Patterns**: Der Slo
 
 ## AI-ready konkret: Schema-Export + Repair-Loop + Intent
 
-Die Behauptung „LLMs schreiben Specs, nie Markup" hat drei technische Einlösungen:
+Die Behauptung „LLMs schreiben Specs, nie Markup" hat vier technische Einlösungen:
 
 **1 · Schema-Export (Validierung wandert vor die Generierung).** `build:schema` generiert aus der Registry ein JSON Schema (draft 2020-12) → `dist/spec.schema.json`. Als Structured-Output-/Constrained-Decoding-Schema eingesetzt, kann ein Modell keine ungültige Spec emittieren. Kompiliert wird alles: Spec-Verträge (required, enum, Typen), Governance (erlaubte Kinder als `$ref`-Listen — ein Button in `form` ist strukturell unemittierbar) und die A11y-Constraints (Dispatch `CONSTRAINT_COMPILERS` spiegelbildlich zu `CONSTRAINT_RULES`). Eine Constraint-Regel ohne Schema-Compiler failt den Build — das Schema kann nicht still schwächer werden als der Expander. Garantierte Richtung: **schema-valide ⇒ expandiert fehlerfrei** (Soundness-Gate, s. u.).
 
@@ -72,7 +76,9 @@ Die Behauptung „LLMs schreiben Specs, nie Markup" hat drei technische Einlösu
 
 **3 · Intent → UI mit echtem LLM.** `npm run intent -- "Kontaktformular mit Name, E-Mail und Nachricht"` (braucht `ANTHROPIC_API_KEY`): Prosa-Intent → Modell emittiert eine Spec gegen das Schema (nie Markup; die Expansions-Templates stehen nicht mal im Prompt) → `validate()` → ggf. Repair-Runden → Expander → `dist/pen.html` + `dist/intent-spec.json`.
 
-**Eval statt Anekdote:** `npm run eval:intent` fährt `specs/eval/intents.json` (18 realistische Intents, inkl. Governance-Fallen und Seiten-Fällen) gegen das echte Modell und misst Konvergenzrate, Reparaturrunden und Annahmen pro Intent → `dist/intent-eval.json`. `-- --demo` läuft offline gegen den deterministischen Demo-Parser (Baseline: 14/18 verstanden, Ø 4,4 Annahmen).
+**4 · Klein genug für den Browser.** Weil das Vokabular geschlossen und das Schema erzwungen ist, ist die Intent-Aufgabe Klassifikation plus Slot-Filling, nicht Generierung — und damit klein genug für On-Device-Modelle (Chrome Prompt API, `responseConstraint` = das exportierte Schema). GenUI-Ansätze brauchen immer stärkere Modelle; AXDS macht immer schwächere ausreichend. Die Enhancement-Leiter ist Konfiguration, nicht Hoffnung: On-Device-Modell → Server-Modell → kein Modell — hinter einem gemeinsamen Provider-Interface (`src/intent/providers.mjs`); die unterste Stufe ist plain HTML, das ohnehin funktioniert. `npm run build:eval-nano` baut den Mess-Harness (`dist/eval-nano.html`, Anleitung in `docs/eval-ondevice.md`).
+
+**Eval statt Anekdote:** `npm run eval:intent` fährt `specs/eval/intents.json` (18 realistische Intents, inkl. Governance-Fallen und Seiten-Fällen) gegen das echte Modell und misst Konvergenzrate, Reparaturrunden und Annahmen pro Intent → `dist/intent-eval.json`. `-- --provider=offline` (Alias `--demo`) läuft offline gegen den deterministischen Demo-Parser (Baseline: 14/18 verstanden, Ø 4,4 Annahmen); die dritte Messreihe ist Gemini Nano im Browser-Harness — dieselben Intents, dasselbe Schema, dieselben Metriken.
 
 ## Geprüfte Invarianten (statt Behauptungen)
 
@@ -94,9 +100,15 @@ Die Wortmarke ist das Wort selbst: **axds** in Geist Mono, und das natürliche x
 
 Die Marke ist Build-Asset, kein Bild: `src/brand/mark.mjs` erzeugt Wortmarke und Favicon deterministisch aus gemessener Geometrie (Strichstärke = Stammstärke von Geist Mono per Pixel-Scan, Punktkante = Strichstärke, Kreuzung fällt rechnerisch in eine Lücke). Sechs Tests halten die Invarianten fest — wer die Marke verändert, macht den Build rot. Das Favicon steckt als data-URI in Landing, SSR, Studio und Pen; Geist Mono SemiBold liegt gevendort unter `assets/fonts/` (OFL).
 
-## Intent mit Verifikation am Intentgeber
+## Intent mit Verifikation am Intentgeber — die Kontroll- und Transparenzschicht
 
-Das Studio trägt oben eine Intent-Leiste — die Umsetzung von Nielsens „intent-based outcome specification" mit den beiden NN/g-Kernproblemen (Blindflug, Artikulationsbarriere) als Designauftrag; das Konzept steht in `docs/intent-verifikation.md`. Der Flow: Intent in Prosa → Spec → **Readback in Alltagssprache** („Eingabefeld „E-Mail-Adresse" — Pflicht"), nie JSON als Verifikationsmittel. Der Annotator (`src/intent/provenance.mjs`) trennt **Aussagen von Annahmen**, berechnet aus Intent-Text und Spec statt vom Produzenten behauptet — ein Modell kann seine Annahmen nicht verschweigen. Die Vorschau rendert sofort (Sichtbarkeit), aber die Exporte bleiben gesperrt, bis jede Annahme quittiert ist — per Häkchen oder per Edit am betreffenden Spec-Pfad (*touch = verify*). Ohne API-Key läuft ein deterministischer, ehrlich gelabelter Demo-Parser (`src/intent/demo-parser.mjs`), der bei Nichtverstehen Beispiele zeigt statt zu halluzinieren; ein eingegebener Anthropic-Key (nur im Seitenspeicher) schaltet das echte Modell über die bestehende `specFromIntent`-Pipeline frei — inklusive sichtbarem Repair-Protokoll. Verifiziert werden muss nur die Intent-Ebene: Verdrahtung, Rollen und Escaping *können* nicht falsch sein, die erzwingt der Expander.
+Das Studio trägt oben eine Intent-Leiste — die Umsetzung von Nielsens „intent-based outcome specification" mit den beiden NN/g-Kernproblemen (Blindflug, Artikulationsbarriere) als Designauftrag; das Konzept steht in `docs/intent-verifikation.md`. Der Flow: Intent in Prosa → Spec → **Readback in Alltagssprache** („Eingabefeld „E-Mail-Adresse" — Pflicht"), nie JSON als Verifikationsmittel. Der Annotator (`src/intent/provenance.mjs`) trennt **Aussagen von Annahmen**, berechnet aus Intent-Text und Spec statt vom Produzenten behauptet — ein Modell kann seine Annahmen nicht verschweigen. Die Vorschau rendert sofort (Sichtbarkeit), aber die Exporte bleiben gesperrt, bis jede Annahme quittiert ist — per Häkchen oder per Edit am betreffenden Spec-Pfad (*touch = verify*). Ohne API-Key läuft ein deterministischer, ehrlich gelabelter Demo-Parser (`src/intent/demo-parser.mjs`), der bei Nichtverstehen Beispiele zeigt statt zu halluzinieren; ein eingegebener Anthropic-Key (nur im Seitenspeicher) schaltet das echte Modell über die bestehende `specFromIntent`-Pipeline frei — inklusive sichtbarem Repair-Protokoll. Verifiziert werden muss nur die Intent-Ebene: Verdrahtung, Rollen und Escaping *können* nicht falsch sein, die erzwingt der Expander. Im Diskursvokabular ist das die Kontroll- und Transparenzschicht des Sidecar-/Copilot-Paradigmas — mit der stärkeren Einlösung: Annahmen werden **berechnet** (aus Intent-Text und Spec), nicht als Vertrauens-Log vom Produzenten behauptet.
+
+## CX Labs — Reibung im Verhalten
+
+Zwei Build-Targets: `dist/cx-labs.html` ist der **Vertrag** der Demo (selbst eine Spec, 0 Byte Runtime-JS), `dist/cx-portal.html` die **Sandbox** — ein fiktives Kundenportal, in dem drei Struggle-Detektoren (`src/cx/`) den Ereignis-Strom der Seite lesen. Form folgt Signal: Error-Loop (derselbe Validierungsfehler wiederholt sich) hat einen engen Anker → Hilfe inline unterm Feld; Pogo und Dwell sind diffus → Orientierung im Aside. Und wer nicht feststeckt, sieht nichts. Detektoren sind pure Functions (gleicher Strom + gleiche Konfiguration ⇒ gleiche Findings, Zeit injiziert), der Ereignis-Strom kennt nur Ereignistypen, Feldnamen, Längen und Zeitpunkte — Eingabewerte kann er strukturell nicht aufnehmen (Whitelist pro Ereignistyp). Die Interventionen sind keine handgebauten Sonderfälle, sondern Specs (`specs/cx-demo/`), die der Expander zur Build-Zeit expandiert.
+
+Zusammen mit On-Device-Intent (Einlösung 4) ergibt das eine **vollständig gerätelokale Hilfe-Schleife**: Reibung erkennen, Intervention expandieren, anzeigen — ohne dass eine Nutzereingabe das Gerät verlässt. Für Failure-Demand-Szenarien verschiebt das die Rechtsgrundlagen-Frage substanziell, weil keine serverseitige Verarbeitung personenbezogener Freitexte stattfindet.
 
 ## AXDS Studio — Code + Liveview
 
@@ -128,6 +140,7 @@ open dist/index.html   # Die Landingpage – selbst Expander-Output, ohne eine Z
 open dist/studio.html  # Splitscreen: Spec/Markup links, Liveview mit (+)-Drop-ins rechts
 open dist/demo.html    # Standalone-Playground (Beispiel laden / Verstoß laden)
 open dist/ssr.html     # Serverseitig expandiert, ohne Runtime-JS bedienbar
+open dist/cx-portal.html # CX-Labs-Sandbox: fiktives Portal, Struggle-Detektoren, CX-Monitor
 npm run demo:repair    # Repair-Loop: kaputte Spec konvergiert über Fehler-Feedback
 ```
 
@@ -143,11 +156,12 @@ const html = expand(spec, registry); // wirft ExpansionError mit strukturierter 
 
 ## Pattern hinzufügen
 
-1 JSON-Datei in `registry/patterns/` (Spec-Vertrag + A11y-Constraints + Expansions-Template) + CSS-Block in `components.css` (nur `ds-*`-Attribut-Selektoren, nur Semantics). Kein Expander-Code — die Templates sind Daten, der Expander ist ein Interpreter. Der Ausbau von 10 auf 26 Patterns hat das bestätigt: Er brauchte keine Zeile im Expander. (Er hat allerdings einen vorbestehenden Bug darin sichtbar gemacht — die Einrückung des Pretty-Printers veränderte den Inhalt von `<pre>`, wo Whitespace der Wert ist. Behoben und per Test festgenagelt.) Alles Weitere kommt gratis: Meta-Schema-Prüfung zur Build-Zeit, Eintrag im JSON-Schema-Export, Sample-Spec im A11y-Gate, Karte in der Studio-Palette. Runtime-Code nur, wenn das Pattern ein Carve-out ist — dann als Custom Element plus `a11y.carveOut`-Markierung.
+1 JSON-Datei in `registry/patterns/` (Spec-Vertrag + A11y-Constraints + Expansions-Template) + CSS-Block in `components.css` (nur `ds-*`-Attribut-Selektoren, nur Semantics). Kein Expander-Code — die Templates sind Daten, der Expander ist ein Interpreter. Der Ausbau von 10 auf 30 Patterns hat das bestätigt: Er brauchte keine Zeile im Expander. (Er hat allerdings einen vorbestehenden Bug darin sichtbar gemacht — die Einrückung des Pretty-Printers veränderte den Inhalt von `<pre>`, wo Whitespace der Wert ist. Behoben und per Test festgenagelt.) Alles Weitere kommt gratis: Meta-Schema-Prüfung zur Build-Zeit, Eintrag im JSON-Schema-Export, Sample-Spec im A11y-Gate, Karte in der Studio-Palette. Runtime-Code nur, wenn das Pattern ein Carve-out ist — dann als Custom Element plus `a11y.carveOut`-Markierung.
 
 ## Bewusste Grenzen (Walking Skeleton)
 
-- **26 Patterns**, keine 60: 10 Formular-/Feedback-Patterns und 16 Inhalts-Patterns für Seiten (inkl. Icons und Illustrationen als Registry-Vektordaten). Die Architektur ist vollständig, die Breite nicht.
+- **30 Patterns**, keine 60: 10 Formular-/Feedback-Patterns und 20 Inhalts-Patterns für Seiten (inkl. Icons und Illustrationen als Registry-Vektordaten). Die Architektur ist vollständig, die Breite nicht.
+- **Journeys (benannt, nicht gebaut):** Mehrschritt-Ziele als validierte Pläne — eine zweite Vertragssorte in der Registry (Orchestrierung statt Markup, `expand()` lehnt sie ab), ein kleiner State-Runner oberhalb des Expanders, Übergänge als klassifizierte Daten (`rule` | `confirm`, kein Modell im Runner). Das Modell plant oder wählt eine Journey, führt sie nie aus. Der Expander lernt dafür nichts — Sequenzierung ist nicht sein Problem.
 - **Composite-Widgets:** Combobox ist als markierter Carve-out implementiert (s. o.); weitere (Tree, Grid, Tabs) folgen demselben Mechanismus: `a11y.carveOut` in der Registry, Runtime managt nur den dynamischen ARIA-Teil.
 - **SSR/No-JS:** Das kanonische Markup ist auch ohne JS bedienbar (native Elemente). `build:ssr` führt den Expander serverseitig aus und schreibt `dist/ssr.html` – eine statische Seite **ohne Runtime-JS** als Beweis; die Runtime ist reines Enhancement obendrauf.
 - **Constraint-DSL:** `nonEmptyText`, `minLength`, `maxLength`, `pattern`, required, enum, allowedChildren, min – erweiterbar über die Regel-Dispatch-Tabelle `CONSTRAINT_RULES` im Expander (mit Pflicht-Gegenstück in `CONSTRAINT_COMPILERS` für den Schema-Export). Kontrast-Checks, Fokus-Reihenfolge etc. wären weitere Regeln im selben Mechanismus.
