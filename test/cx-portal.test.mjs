@@ -32,6 +32,15 @@ function boot() {
   return dom;
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
+/* Hash-Navigation ist in jsdom asynchron und unter Last langsamer als ein
+   fester Tick - auf die Bedingung warten statt auf die Uhr. */
+async function waitFor(fn, label, tries = 50) {
+  for (let i = 0; i < tries; i++) {
+    if (fn()) return;
+    await tick();
+  }
+  throw new Error(`waitFor: ${label} nicht eingetreten`);
+}
 
 function navClick(doc, href) {
   [...doc.querySelectorAll('a[href^="#"]')].find(a => a.getAttribute("href") === href).click();
@@ -133,8 +142,8 @@ await test("CX-Portal: Toggle oeffnet und schliesst das Beobachtungsfenster", as
 
 await test("CX-Portal Fall A: zweiter identischer Fehler bringt die Inline-Hilfe", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
-  navClick(doc, "#erstattung"); await tick();
-  assert.equal(doc.getElementById("erstattung").hidden, false, "Bereich Erstattung aktiv");
+  navClick(doc, "#erstattung");
+  await waitFor(() => !doc.getElementById("erstattung").hidden, "Bereich Erstattung aktiv");
 
   const err = doc.querySelector("p[ds-error]");
   const input = doc.querySelector('input[name="iban"]');
@@ -168,7 +177,11 @@ await test("CX-Portal Fall A: zweiter identischer Fehler bringt die Inline-Hilfe
 
 await test("CX-Portal Fall B (Pogo): Bereichswechsel ohne Feldkontakt bringen das Aside", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
-  for (const href of ["#vertraege", "#uebersicht", "#vertraege", "#uebersicht"]) { navClick(doc, href); await tick(); }
+  for (const href of ["#vertraege", "#uebersicht", "#vertraege", "#uebersicht"]) {
+    navClick(doc, href);
+    await waitFor(() => !doc.getElementById(href.slice(1)).hidden, `Bereich ${href} aktiv`);
+  }
+  await waitFor(() => doc.querySelector('[ds-aside][data-cx-intervention="fall-b"]'), "Aside erschienen");
   const aside = doc.querySelector('[ds-aside][data-cx-intervention="fall-b"]');
   assert.ok(aside, "Orientierungs-Panel erschienen");
   assert.equal(aside.getAttribute("role"), "note");
@@ -196,7 +209,8 @@ await test("CX-Portal Fall B (Dwell): Verweilen ohne Feldfokus bringt das Aside"
 
 await test("CX-Portal Gegenprobe: wer nicht feststeckt, sieht nichts", async () => {
   const dom = boot(); const doc = dom.window.document; await tick();
-  navClick(doc, "#erstattung"); await tick();
+  navClick(doc, "#erstattung");
+  await waitFor(() => !doc.getElementById("erstattung").hidden, "Bereich Erstattung aktiv");
   const iban = doc.querySelector('input[name="iban"]');
   iban.dispatchEvent(new dom.window.Event("focusin", { bubbles: true }));
   submit(doc, dom, "DE89 3704 0044 0532 0130 00"); await tick();

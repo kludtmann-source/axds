@@ -62,6 +62,21 @@ function resolveInclude(value) {
   const markup = /^@markup:(.+)$/.exec(value);
   if (markup) return expand(JSON.parse(readFileSync(markup[1], "utf8")), registry);
 
+  /* Invarianten-Panel: die ECHTE Fehlerliste dieses Builds fuer eine bewusst
+     invalide Spec. Kein Bild behauptet etwas, was der Build nicht beweist -
+     und wird die Spec versehentlich gueltig, failt der Build. */
+  const errs = /^@errors:(.+)$/.exec(value);
+  if (errs) {
+    const errors = validate(JSON.parse(readFileSync(errs[1], "utf8")), registry);
+    if (errors.length === 0) {
+      throw new Error(`@errors: ${errs[1]} ist valide - das Invarianten-Panel braucht eine invalide Spec.`);
+    }
+    return [
+      "ExpansionError — es entsteht kein Markup.",
+      ...errors.map(e => `- [${e.code}] ${e.path}: ${e.message}`),
+    ].join("\n");
+  }
+
   const carve = /^@carveout:(.+)$/.exec(value);
   if (carve) {
     const def = registry.patterns[carve[1]];

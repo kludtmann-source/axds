@@ -7,7 +7,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { expand } from "../src/expander/expand.mjs";
+import { expand, validate } from "../src/expander/expand.mjs";
 
 if (!existsSync("node_modules/jsdom") || !existsSync("node_modules/axe-core")) {
   console.log("landing.test uebersprungen (jsdom/axe-core fehlen – npm install).");
@@ -53,6 +53,7 @@ await test("Landing: Build-Time-Includes sind aufgeloest, nicht durchgereicht", 
   assert.ok(!html.includes("@markup:"), "@markup: nicht aufgeloest");
   assert.ok(!html.includes("@carveout:"), "@carveout: nicht aufgeloest");
   assert.ok(!html.includes("@count:"), "@count: nicht aufgeloest");
+  assert.ok(!html.includes("@errors:"), "@errors: nicht aufgeloest");
   // Die Kennzahl stammt aus der Registry, nicht aus einer gepflegten Zahl im Text.
   const n = String(Object.keys(registry.patterns).length);
   assert.ok(doc.querySelector("main").textContent.includes(n + " Patterns"), "Pattern-Anzahl kommt aus der Registry in den Artikeltext");
@@ -115,11 +116,15 @@ await test("Landing: deutsch, Intent-first – h1 fuehrt mit dem Satz", async ()
 });
 
 await test("Landing: Statement ist XXL-<p>, kein Heading – Outline bleibt sauber", async () => {
-  const st = doc.querySelector("[ds-statement]");
-  assert.ok(st, "Statement vorhanden");
+  const st = doc.querySelector('[ds-statement][ds-tone="accent"]');
+  assert.ok(st, "Akzent-Statement vorhanden");
   assert.equal(st.tagName, "P");
   assert.equal(st.getAttribute("ds-statement"), "ultra");
   assert.match(st.textContent, /lingua franca/);
+  const these = doc.querySelector('[ds-statement][ds-tone="ink"]');
+  assert.ok(these, "These-Statement vorhanden");
+  assert.equal(these.tagName, "P");
+  assert.match(these.textContent, /nicht Markup, sondern Verträge/);
 });
 
 await test("Landing: Neon-Dark ist Default - Theme als Attribut, Semantics unveraendert", async () => {
@@ -147,6 +152,20 @@ await test("Landing: Hero traegt die animierte Bildmarke - CSS-Choreografie, 0 B
   const guard = html.indexOf("@media (prefers-reduced-motion: no-preference)");
   assert.ok(guard !== -1 && guard < html.indexOf("ax-mark-dot"), "Choreografie reduced-motion-bewacht");
   assert.equal(doc.querySelectorAll("script").length, 0, "weiterhin 0 Byte JS");
+});
+
+await test("Landing: Invarianten-Panel zeigt die echte Fehlerliste dieses Builds", async () => {
+  const invalidSpec = JSON.parse(readFileSync("specs/landing-invalid.json", "utf8"));
+  const errors = validate(invalidSpec, registry);
+  assert.ok(errors.length >= 2, "die Panel-Spec ist wirklich invalide (Label fehlt, Attribut erfunden)");
+  const erwartet = [
+    "ExpansionError — es entsteht kein Markup.",
+    ...errors.map(e => `- [${e.code}] ${e.path}: ${e.message}`),
+  ].join("\n");
+  const bloecke = [...doc.querySelectorAll("[ds-code-sample] > pre")].map(p => p.textContent);
+  assert.ok(bloecke.includes(erwartet), "kein Code-Block zeigt die exakte Fehlerliste des Expanders");
+  assert.ok(bloecke.includes(JSON.stringify(invalidSpec, null, 2)), "die invalide Spec selbst wird gezeigt");
+  assert.ok(doc.querySelector("[ds-split] [ds-code-sample]"), "das Panel steht im split-Pattern");
 });
 
 await test("Landing: Stat-Row aus der Registry, Statement-Akzent rationiert", async () => {

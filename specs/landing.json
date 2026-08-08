@@ -87,6 +87,16 @@
       },
       "children": [
         {
+          "pattern": "statement",
+          "attrs": {
+            "size": "mega",
+            "tone": "ink"
+          },
+          "slots": {
+            "text": "Wir schreiben nicht Markup, sondern Verträge."
+          }
+        },
+        {
           "pattern": "code-sample",
           "attrs": {
             "tone": "light"
@@ -110,6 +120,37 @@
           "pattern": "prose",
           "slots": {
             "text": "Verdrahtung, Rollen, Escaping — nie von Hand. label[for], aria-describedby und aria-invalid kann der Konsument nicht vergessen, weil er sie nie schreibt. Die Registry zählt @count:patterns Patterns — als Daten, nicht als Code."
+          }
+        },
+        {
+          "pattern": "split",
+          "children": [
+            {
+              "pattern": "code-sample",
+              "attrs": {
+                "tone": "light"
+              },
+              "slots": {
+                "caption": "Dieselbe Spec, zwei Verstöße — fehlendes Label, erfundenes Attribut",
+                "code": "@spec:specs/landing-invalid.json"
+              }
+            },
+            {
+              "pattern": "code-sample",
+              "attrs": {
+                "tone": "dark"
+              },
+              "slots": {
+                "caption": "Was der Expander verweigert — echte Fehlerliste dieses Builds, es entsteht kein Markup",
+                "code": "@errors:specs/landing-invalid.json"
+              }
+            }
+          ]
+        },
+        {
+          "pattern": "prose",
+          "slots": {
+            "text": "Das ist die Invariante, nicht das Beispiel: Schema-valide heißt expandiert fehlerfrei — und invalide heißt kein Markup. Kein halbes Rendering, kein Warning, keine Ausnahme „nur diesmal“. Ein Label zu vergessen ist hier kein Stilproblem, sondern ein Baufehler mit Fehlercode und Pfad."
           }
         },
         {

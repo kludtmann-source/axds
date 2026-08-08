@@ -1,0 +1,5 @@
+{
+  "pattern": "text-field",
+  "attrs": { "name": "iban", "color": "rot" },
+  "slots": { "description": "22 characters, no spaces." }
+}
