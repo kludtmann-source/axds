@@ -2,66 +2,58 @@
  * Intent-Anfrage -> UI, als Kommandozeile:
  *
  *   ANTHROPIC_API_KEY=sk-… node scripts/intent.mjs "Kontaktformular mit Name, E-Mail, Nachricht"
+ *   node scripts/intent.mjs --provider=offline "Kontaktformular"   # deterministisch, ohne Key
  *
- * Ablauf: Intent -> LLM emittiert Spec gegen dist/spec.schema.json ->
+ * Ablauf: Intent -> Provider emittiert Spec gegen dist/spec.schema.json ->
  * validate() (einzige Autoritaet) -> ggf. Repair-Runden mit strukturiertem
  * Fehler-Feedback -> Expander -> dist/pen.html (Designer-Drop-in) +
  * dist/intent-spec.json (die Spec als Artefakt).
  *
- * Modell via AXDS_MODEL (Default: claude-sonnet-4-5). Transport ist fetch,
- * keine SDK-Dependency.
+ * Die Enhancement-Leiter ist Konfiguration (src/intent/providers.mjs):
+ * on-device (nur Browser, s. dist/eval-nano.html) -> anthropic (AXDS_MODEL,
+ * Default claude-sonnet-4-5) -> offline (Demo-Parser).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { specFromIntent } from "../src/intent/intent.mjs";
+import { createProvider } from "../src/intent/providers.mjs";
 import { buildPen } from "../src/pen/pen.mjs";
 
-const intent = process.argv.slice(2).join(" ").trim();
+const args = process.argv.slice(2);
+const providerArg = args.find(a => a.startsWith("--provider="))?.slice("--provider=".length);
+const intent = args.filter(a => !a.startsWith("--")).join(" ").trim();
 if (!intent) {
-  console.error('Aufruf: node scripts/intent.mjs "<Intent, z. B. Kontaktformular mit Name und E-Mail>"');
+  console.error('Aufruf: node scripts/intent.mjs [--provider=anthropic|offline] "<Intent>"');
   process.exit(1);
 }
-const apiKey = process.env.ANTHROPIC_API_KEY;
-if (!apiKey) {
-  console.error("ANTHROPIC_API_KEY fehlt (https://console.anthropic.com).");
-  process.exit(1);
-}
-const model = process.env.AXDS_MODEL || "claude-sonnet-4-5";
 
+const kind = providerArg ?? "anthropic";
+const model = process.env.AXDS_MODEL || "claude-sonnet-4-5";
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const schema = JSON.parse(readFileSync("dist/spec.schema.json", "utf8"));
 
-async function llm({ system, user }) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01"
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: 4096,
-      system,
-      messages: [{ role: "user", content: user }]
-    })
-  });
-  if (!res.ok) throw new Error(`Anthropic API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
-  return data.content.filter(b => b.type === "text").map(b => b.text).join("\n");
+let provider;
+if (kind === "anthropic") {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) {
+    console.error("ANTHROPIC_API_KEY fehlt (https://console.anthropic.com). Offline: --provider=offline");
+    process.exit(1);
+  }
+  provider = createProvider("anthropic", { registry, schema, apiKey, model });
+} else {
+  provider = createProvider(kind, { registry, schema });
 }
 
-console.log(`Intent: ${intent}`);
-console.log(`Modell: ${model}\n`);
+console.log(`Intent:   ${intent}`);
+console.log(`Provider: ${provider.name}${provider.name === "anthropic" ? ` (${model})` : ""}\n`);
 
-const result = await specFromIntent(intent, registry, schema, llm, { maxRounds: 3, model });
+const result = await provider.produce(intent);
 
-for (const round of result.history) {
+for (const round of result.history ?? []) {
   console.log(`Runde ${round.round}: ${round.errors.length} Validierungsfehler`);
   for (const e of round.errors) console.log(`  - [${e.code}] ${e.path}`);
 }
 
 if (!result.ok) {
-  console.error(`\nNicht konvergiert nach ${result.rounds} Reparaturrunden. Letzte Fehler oben.`);
+  console.error(`\nNicht konvergiert${result.rounds ? ` nach ${result.rounds} Reparaturrunden` : ""}.${result.reason ? ` Grund: ${result.reason}` : " Letzte Fehler oben."}`);
   process.exit(1);
 }
 

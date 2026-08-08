@@ -10,7 +10,7 @@
     "build:demo": "node scripts/build-demo.mjs",
     "build:ssr": "node scripts/build-ssr.mjs",
     "lint:tokens": "node scripts/lint-semantic-only.mjs",
-    "test": "node test/expand.test.mjs && node test/schema.test.mjs && node test/repair.test.mjs && node test/options.test.mjs && node test/golden.test.mjs && node test/pen.test.mjs && node test/intent.test.mjs && node test/intent-ui.test.mjs && node test/tokens-ui.test.mjs && node test/figma.test.mjs && node test/brand.test.mjs && node test/cx.test.mjs",
+    "test": "node test/expand.test.mjs && node test/schema.test.mjs && node test/repair.test.mjs && node test/options.test.mjs && node test/golden.test.mjs && node test/pen.test.mjs && node test/intent.test.mjs && node test/providers.test.mjs && node test/intent-ui.test.mjs && node test/tokens-ui.test.mjs && node test/figma.test.mjs && node test/brand.test.mjs && node test/cx.test.mjs",
     "build:pen": "node scripts/build-pen.mjs",
     "build:studio": "node scripts/build-studio.mjs",
     "intent": "node --env-file-if-exists=.env scripts/intent.mjs",
