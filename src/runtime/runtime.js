@@ -1,19 +1,19 @@
 /**
- * AXDS Runtime – Schicht 3, nach dem Plain-HTML-Pivot.
+ * AXDS runtime – layer 3, after the plain-HTML pivot.
  *
- * Das kanonische Markup ist NATIVES, semantisches HTML mit ds-*-Attributen –
- * keine Wrapper-Elemente, keine Klassen. Die Runtime ist deshalb kein Satz
- * von Custom Elements mehr, sondern reine EVENT-DELEGATION als Progressive
- * Enhancement: alles funktioniert auch ohne dieses Skript (native Elemente),
- * mit Skript kommen App-Integration (ds-submit) und der eine Carve-out dazu.
+ * The canonical markup is NATIVE, semantic HTML with ds-* attributes –
+ * no wrapper elements, no classes. The runtime is therefore no longer a set
+ * of custom elements, but pure EVENT DELEGATION as progressive
+ * enhancement: everything works even without this script (native elements);
+ * with the script come app integration (ds-submit) and the one carve-out.
  *
- * Einzige Ausnahme, bewusst als solche markiert (siehe combobox.json ->
- * a11y.carveOut): <ds-combobox> als Custom Element, weil das Composite-Widget
- * kein natives Aequivalent hat. Custom Elements sind hier die Ausnahme fuer
- * fehlende native Widgets – nicht das Muster.
+ * The only exception, deliberately marked as such (see combobox.json ->
+ * a11y.carveOut): <ds-combobox> as a custom element, because the composite widget
+ * has no native equivalent. Custom elements are the exception here for
+ * missing native widgets – not the pattern.
  */
 
-/* ---- Formulare: Submit-Delegation, kein Element-Wrapper ---- */
+/* ---- Forms: submit delegation, no element wrapper ---- */
 document.addEventListener("submit", e => {
   const form = e.target;
   if (!form.matches || !form.matches("form[ds-form]")) return;
@@ -25,7 +25,7 @@ document.addEventListener("submit", e => {
   }));
 });
 
-/* ---- Der Carve-out: ds-combobox (W3C APG Combobox, editierbar) ---- */
+/* ---- The carve-out: ds-combobox (W3C APG combobox, editable) ---- */
 class DsCombobox extends HTMLElement {
   connectedCallback() {
     const input = this.querySelector('input[role="combobox"]');

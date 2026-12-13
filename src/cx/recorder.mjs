@@ -1,15 +1,15 @@
 /**
- * CX-Recorder: der Ereignis-Strom der CX-Labs-Demo.
+ * CX recorder: the event stream of the CX Labs demo.
  *
- * Append-only, in-memory, pro Seitenladung (Reload = Reset, kein Storage).
- * Privacy ist FORMATEIGENSCHAFT, nicht Disziplin: record() whitelistet die
- * Felder pro Ereignistyp und verwirft alles andere - insbesondere Werte.
- * Der Strom kennt nur Ereignistypen, Feld-NAMEN, Laengen und Zeitpunkte;
- * es gibt schlicht kein Feld, in dem Eingabe-Inhalte landen koennten.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Demo).
+ * Append-only, in-memory, per page load (reload = reset, no storage).
+ * Privacy is a FORMAT PROPERTY, not discipline: record() whitelists the
+ * fields per event type and discards everything else - values in particular.
+ * The stream only knows event types, field NAMES, lengths and timestamps;
+ * there simply is no field where input content could land.
+ * No imports: runs identically in Node (tests) and browser (demo).
  */
 
-/** Erlaubte Zusatzfelder pro Ereignistyp - alles andere wird verworfen. */
+/** Allowed extra fields per event type - everything else is discarded. */
 const EVENT_FIELDS = {
   "session-start": [],
   "area-switch": ["area"],

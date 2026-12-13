@@ -1,30 +1,30 @@
 /**
- * Die axds-Marke als deterministisches Build-Asset.
+ * The axds mark as a deterministic build asset.
  *
- * Eingefrorene Form (Entscheid aus dist/brand.html):
- *   axds in Geist Mono SemiBold. Das natuerliche x traegt die Marke:
- *   - Coral steigt SOLIDE (der Intent gewinnt),
- *   - Teal faellt als VIER QUADRATPUNKTE (das Ungewisse, diskret wie Daten),
- *     deren Rhythmus so gerechnet ist, dass die KREUZUNG IN EINE LUECKE faellt
- *     - das Gestrichelte weicht, wo es durchkreuzt wird,
- *   - die Ink-ACHSE liegt unter dem x, alles kantig geschnitten (butt).
+ * Frozen form (decision from dist/brand.html):
+ *   axds in Geist Mono SemiBold. The natural x carries the mark:
+ *   - Coral rises SOLID (intent wins),
+ *   - Teal falls as FOUR SQUARE DOTS (the uncertain, discrete like data),
+ *     whose rhythm is computed so that the CROSSING FALLS IN A GAP
+ *     - the dashed line yields where it is crossed out,
+ *   - the Ink AXIS sits below the x, all cut square (butt).
  *
- * LESART (offiziell): Gestrichelt ist in jeder Diagrammsprache Prognose,
- * solide ist Ist-Wert. Eine fallende, gepunktete Linie ist ein Trend aus
- * Vermutungen - axds durchkreuzt ihn.
- * "Das Ungewisse faellt. Das Garantierte steigt - und durchkreuzt es."
- * (Die Nuance, dass das Stochastische seinen einen erlaubten Schritt behaelt,
- * ist Architektur - sie steht in der Pipeline, nicht im Zeichen.)
+ * READING (official): a dashed line is forecast in every charting language,
+ * solid is the actual value. A falling, dotted line is a trend built on
+ * guesses - axds crosses it out.
+ * "The uncertain falls. The guaranteed rises - and crosses it out."
+ * (The nuance that the stochastic keeps its one permitted step is
+ * architecture - it lives in the pipeline, not in the glyph.)
  *
- * Geometrie ist gemessen, nicht gefuehlt: Zellenbreite 0.6 em, x-Hoehe 0.54 em.
- * Strichstaerke 14.5 - bewusst UEBER der Stammstaerke von Geist Mono SemiBold
- * (11.8, Pixel-Scan): das x traegt die Marke und darf schwerer sein als die
- * Glyphen (Entscheid B2). Punktkante = Strichstaerke, Luecke = (L - 4*Kante)/3;
- * die Luecke (5.66) bleibt auch bei Header-Groesse 26px ueber einem Pixel.
+ * Geometry is measured, not felt: cell width 0.6 em, x-height 0.54 em.
+ * Stroke width 14.5 - deliberately ABOVE the stem width of Geist Mono SemiBold
+ * (11.8, pixel scan): the x carries the mark and may be heavier than the
+ * glyphs (decision B2). Dot edge = stroke width, gap = (L - 4*edge)/3;
+ * the gap (5.66) stays above one pixel even at header size 26px.
  *
- * Farben: Marken-Konstanten, an die Registry GEBUNDEN - test/brand.test.mjs
- * prueft byte-gleich gegen primitive.color (coral.650, teal.600, neutral.900,
- * coral.300, teal.300). Keine Imports - laeuft in Node (Build/Tests) und inline.
+ * Colors: brand constants, BOUND to the registry - test/brand.test.mjs
+ * checks byte-equal against primitive.color (coral.650, teal.600, neutral.900,
+ * coral.300, teal.300). No imports - runs in Node (build/tests) and inline.
  */
 
 export const BRAND = {
@@ -33,24 +33,24 @@ export const BRAND = {
   ink: "#0E1A15",
   coralOnDark: "#F2A08F",
   tealOnDark: "#7FD6C2",
-  /* Neon-Stufen des Dark-Skins: dieselbe Marke, leuchtend statt tief.
-     An die Registry gebunden (primitive.color.teal.neon / coral.neon). */
+  /* Neon steps of the dark skin: the same mark, glowing instead of deep.
+     Bound to the registry (primitive.color.teal.neon / coral.neon). */
   tealNeon: "#35F1C3",
   coralNeon: "#FF7A5C",
   inkOnDark: "#EAF4EE"
 };
 
-/* Geometrie bei Schriftgrad 100 (skaliert ueber viewBox verlustfrei). */
+/* Geometry at font size 100 (scales losslessly via viewBox). */
 export const MARK_GEOMETRY = {
   strokeWidth: 14.5,
-  axisWidth: 11.2,          // 14.5 * 9.1/11.8 - Achse skaliert mit
-  cell: [64, 116],          // Ink-Box des x horizontal
-  xTop: 46, xBottom: 100,   // Ink-Box vertikal (Baseline 100)
+  axisWidth: 11.2,          // 14.5 * 9.1/11.8 - axis scales along
+  cell: [64, 116],          // Ink box of the x, horizontal
+  xTop: 46, xBottom: 100,   // Ink box vertical (baseline 100)
   dot: 14.5,
   gap: 5.66                 // (74.97 - 4 * 14.5) / 3
 };
 
-/** Invariante der Marke: Die Linienmitte (Kreuzung) liegt in einer Luecke. */
+/** Mark invariant: the line midpoint (crossing) lies in a gap. */
 export function crossingFallsInGap(g = MARK_GEOMETRY) {
   const L = Math.hypot(g.cell[1] - g.cell[0], g.xBottom - g.xTop);
   const period = g.dot + g.gap;
@@ -59,8 +59,8 @@ export function crossingFallsInGap(g = MARK_GEOMETRY) {
 }
 
 /**
- * Wortmarke "axds" als SVG-String. Braucht Geist Mono 600 im Dokument
- * (@font-face) - a, d, s sind echte Glyphen, nur das x ist gezeichnet.
+ * Wordmark "axds" as an SVG string. Needs Geist Mono 600 in the document
+ * (@font-face) - a, d, s are real glyphs, only the x is drawn.
  */
 export function wordmarkSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAND.ink, height = 32, title = "axds" } = {}) {
   const g = MARK_GEOMETRY;
@@ -76,20 +76,20 @@ export function wordmarkSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAN
 }
 
 /**
- * Favicon: das freigestellte x mit Achse. Reine Linien, keine Schrift -
- * funktioniert ohne Font-Abhaengigkeit in jedem Kontext.
+ * Favicon: the isolated x with axis. Pure lines, no type -
+ * works without any font dependency in any context.
  */
 export function faviconSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAND.ink } = {}) {
-  // Optischer Ausgleich: proportional skaliert (7.9) wird das x im 16px-Raster
-  // zu ~2px ausgeduennt. Kleine Groessen brauchen mehr Strich - wie optische
-  // Schriftgroessen. fsw 12 auf 44er-Box; der Rhythmus bleibt die Marke:
-  // 4 Quadratpunkte, die Kreuzung faellt in die mittlere Luecke.
+  // Optical compensation: scaled proportionally (7.9), the x thins to ~2px in
+  // the 16px grid. Small sizes need more stroke - like optical type
+  // sizes. fsw 12 on a 44 box; the rhythm stays the mark:
+  // 4 square dots, the crossing falls in the middle gap.
   const fsw = 12;
   const fl = Math.hypot(44, 44);
   const fgap = Math.round(((fl - 4 * fsw) / 3) * 100) / 100;
-  // Dunkle Tab-Leisten: SVG-Favicons duerfen auf prefers-color-scheme
-  // reagieren - die Achse wird Paper, Coral/Teal wechseln auf die
-  // OnDark-Markenfarben. Browser ohne Support ignorieren den Style.
+  // Dark tab bars: SVG favicons may react to prefers-color-scheme -
+  // the axis becomes Paper, Coral/Teal switch to the
+  // OnDark brand colors. Browsers without support ignore the style.
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="axds">
   <style>@media (prefers-color-scheme: dark) { .t { stroke: ${BRAND.tealNeon} } .c { stroke: ${BRAND.coralNeon} } .a { stroke: ${BRAND.inkOnDark} } }</style>
   <line class="t" x1="10" y1="4" x2="54" y2="48" stroke="${teal}" stroke-width="${fsw}" stroke-linecap="butt" stroke-dasharray="${fsw} ${fgap}"/>
@@ -98,7 +98,7 @@ export function faviconSvg({ coral = BRAND.coral, teal = BRAND.teal, ink = BRAND
 </svg>`;
 }
 
-/** Favicon als data-URI fuer <link rel="icon"> - self-contained, kein Request. */
+/** Favicon as a data URI for <link rel="icon"> - self-contained, no request. */
 export function faviconDataUri(opts) {
   return "data:image/svg+xml," + encodeURIComponent(faviconSvg(opts));
 }

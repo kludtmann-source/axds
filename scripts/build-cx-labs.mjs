@@ -1,18 +1,18 @@
 /**
- * CX-Labs-Demoseite -> dist/cx-labs.html.
+ * CX Labs demo page -> dist/cx-labs.html.
  *
- * Entsteht wie Landing und Komponentenblatt: Spec (specs/cx-labs.json) +
- * Expander + Dokument-Shell - kein handgeschriebenes Markup. Die Seite ist
- * der Vertrag der CX-Labs-Demo: Sie beschreibt in Prosa, was die Demo tut,
- * welche Auspraegung des unterstuetzenden UIs in welchem Fall erscheint
- * (enger Anker -> inline im Formularflow, diffuses Signal -> Aside) und wie
- * man beide Faelle ausloest. Das Aside in Fall B ist dabei das echte
- * aside-Pattern aus der Registry - die Seite zeigt die Manifestierung,
- * indem sie sie benutzt.
+ * Built like the landing and the component sheet: spec (specs/cx-labs.json) +
+ * expander + document shell - no hand-written markup. The page is
+ * the contract of the CX Labs demo: it describes in prose what the demo does,
+ * which manifestation of the supporting UI appears in which case
+ * (tight anchor -> inline in the form flow, diffuse signal -> aside) and how
+ * to trigger both cases. The aside in case B is the real
+ * aside pattern from the registry - the page shows the manifestation
+ * by using it.
  *
- * Bewusst OHNE Runtime-JS: Wie die Landing benutzt diese Seite kein
- * interaktives Pattern. Recorder und Detektoren der eigentlichen Demo
- * kommen erst mit der Demo selbst (src/cx/), nicht mit ihrem Vertrag.
+ * Deliberately WITHOUT runtime JS: like the landing, this page uses no
+ * interactive pattern. The recorder and detectors of the actual demo
+ * only come with the demo itself (src/cx/), not with its contract.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate } from "../src/expander/expand.mjs";
@@ -39,7 +39,7 @@ if (errors.length) {
 }
 const markup = expand(spec, registry);
 
-/* ---------- Dokument-Shell (identisch zum Komponentenblatt) ---------- */
+/* ---------- Document shell (identical to the component sheet) ---------- */
 
 const shellCss = `
 *, *::before, *::after { box-sizing: border-box; }

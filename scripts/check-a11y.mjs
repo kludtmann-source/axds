@@ -1,16 +1,16 @@
 /**
- * A11y-Gate (Phase-2-Haertung): axe-core ueber dem EXPANDIERTEN Markup.
- * Damit wird "A11y-first" von einer Architektur-Behauptung zu einem geprueften
- * Invariant: Violations failen den Build, wie jede andere Governance-Verletzung.
+ * A11y gate (phase-2 hardening): axe-core over the EXPANDED markup.
+ * This turns "a11y-first" from an architectural claim into a checked
+ * invariant: violations fail the build, like any other governance violation.
  *
- * Geprueft werden:
- *   1. Deterministisch aus den Registry-VERTRAEGEN generierte Sample-Specs –
- *      pro Pattern alle Slots belegt (inkl. error-Zweig => aria-invalid-Pfad).
- *      Ein neues Pattern ist damit AUTOMATISCH im A11y-Gate, ohne Testpflege.
- *   2. Die Golden-Fixtures (schaden-melden, kitchen-sink) als realistische Baeume.
+ * What is checked:
+ *   1. Sample specs generated deterministically from the registry CONTRACTS –
+ *      per pattern all slots filled (incl. error branch => aria-invalid path).
+ *      A new pattern is thus AUTOMATICALLY in the a11y gate, without test upkeep.
+ *   2. The golden fixtures (schaden-melden, kitchen-sink) as realistic trees.
  *
- * Grenze (bewusst): jsdom rendert nicht – Farbkontrast & Co. brauchen echtes
- * Layout und sind hier deaktiviert. Das waere der Playwright-Ausbau.
+ * Boundary (deliberate): jsdom does not render – color contrast & co. need real
+ * layout and are disabled here. That would be the Playwright extension.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -22,15 +22,15 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core"), "utf8");
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 
-/* ---- Sample-Spec deterministisch aus dem Vertrag ---- */
+/* ---- Sample spec deterministically from the contract ---- */
 
 function sampleAttrValue(name, aDef) {
-  // Der Vertrag darf ein Beispiel mitliefern – Pflicht, sobald eine pattern-Constraint
-  // am Attribut haengt (erzwungen im Meta-Schema). Damit muss dieser Generator nie raten.
+  // The contract may supply an example – mandatory as soon as a pattern constraint
+  // hangs off the attribute (enforced in the meta-schema). This generator thus never has to guess.
   if (aDef.sample !== undefined) return aDef.sample;
   if (aDef.enum) return aDef.default ?? aDef.enum[0];
   if (aDef.type === "boolean") return true;
-  return `sample-${name}`; // erfuellt ^[A-Za-z][A-Za-z0-9_-]*$
+  return `sample-${name}`; // satisfies ^[A-Za-z][A-Za-z0-9_-]*$
 }
 
 function sampleSpec(patternName, depth = 0) {
@@ -45,7 +45,7 @@ function sampleSpec(patternName, depth = 0) {
 
   const slots = {};
   for (const [name, sDef] of Object.entries(def.spec.slots ?? {})) {
-    // ALLE Slots belegen: auch description/error-Zweige (aria-invalid-Pfad) pruefen.
+    // Fill ALL slots: check description/error branches too (aria-invalid path).
     slots[name] = sDef.type === "options"
       ? Array.from({ length: Math.max(sDef.min ?? 1, 2) }, (_, i) => ({ value: `wert-${i}`, label: `Beispiel-Option ${i + 1}` }))
       : `Beispiel ${name}`;
@@ -65,25 +65,25 @@ function sampleSpec(patternName, depth = 0) {
 const css = readFileSync("dist/tokens.css", "utf8") + readFileSync("src/styles/components.css", "utf8");
 
 async function runAxe(name, markup) {
-  // Seiten-Shell ist Test-Harness (lang, title, h1, main als Landmark) –
-  // geprueft wird das Expander-Fragment darin.
+  // Page shell is a test harness (lang, title, h1, main as landmark) –
+  // what is checked is the expander fragment inside it.
   const page = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>AXDS A11y-Check</title><style>${css}</style></head><body><main><h1>A11y-Check: ${name}</h1>${markup}</main></body></html>`;
   const dom = new JSDOM(page, { runScripts: "outside-only", pretendToBeVisual: true });
   dom.window.eval(axeSource);
   const results = await dom.window.axe.run(dom.window.document.documentElement, {
-    rules: { "color-contrast": { enabled: false } } // jsdom hat kein Layout/Rendering
+    rules: { "color-contrast": { enabled: false } } // jsdom has no layout/rendering
   });
   return results.violations;
 }
 
-/* ---- Durchlauf ---- */
+/* ---- Run ---- */
 
 /**
- * Patterns mit `spec.parent` sind nur in ihrem Kontext gueltiges HTML – ein
- * <li ds-feature> ohne <ul> waere eine axe-Violation, die nichts ueber das
- * Pattern aussagt, sondern ueber den Testaufbau. Der Kontext kommt deshalb
- * aus dem Vertrag: Das Sample wird in sein deklariertes Eltern-Pattern
- * eingesetzt, statt den Verstoss im Gate zu unterdruecken.
+ * Patterns with `spec.parent` are valid HTML only in their context – a
+ * <li ds-feature> without a <ul> would be an axe violation that says nothing about the
+ * pattern, but about the test setup. The context therefore comes
+ * from the contract: the sample is placed into its declared parent pattern,
+ * instead of suppressing the violation in the gate.
  */
 function sampleInContext(patternName) {
   const parents = registry.patterns[patternName].spec?.parent;

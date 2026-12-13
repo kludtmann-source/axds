@@ -1,11 +1,11 @@
 /**
- * Meta-Schema fuer Pattern-Definitionen – Schicht 4 gegen sich selbst abgesichert.
- * Strukturfehler und tote Referenzen in Templates (unbekannte Attrs/Slots/Maps,
- * dangling aria-describedby-IDs, unbekannte Constraint-Regeln) failen zur Build-Zeit
- * mit Pfad + Meldung, statt still ins Rendering durchzuschlagen.
+ * Meta-schema for pattern definitions – layer 4 secured against itself.
+ * Structural errors and dangling references in templates (unknown attrs/slots/maps,
+ * dangling aria-describedby IDs, unknown constraint rules) fail at build time
+ * with path + message, instead of silently leaking into rendering.
  *
- * Bezieht die bekannten Regeln/Direktiven direkt aus dem Expander, damit Schema
- * und Interpreter nicht auseinanderlaufen koennen.
+ * Draws the known rules/directives directly from the expander, so schema
+ * and interpreter cannot drift apart.
  */
 import { CONSTRAINT_RULES, ATTR_DIRECTIVE_NAMES } from "../src/expander/expand.mjs";
 
@@ -50,7 +50,7 @@ function validateNode(node, path, scopes, err) {
     return;
   }
 
-  // forEach-Knoten: reiner Repeater ueber einen Options-Slot, kein eigenes Element.
+  // forEach node: pure repeater over an options slot, no element of its own.
   if (node.forEach !== undefined) {
     for (const k of ["el", "text", "slot"]) {
       if (node[k] !== undefined) err(`${path}.${k}`, `\`${k}\` ist auf einem forEach-Knoten nicht erlaubt – forEach ist ein reiner Repeater.`);
@@ -134,10 +134,10 @@ export function validatePattern(def, source = "$") {
     }
   }
 
-  // Pattern-Constraints brauchen ein gueltiges Beispiel IM VERTRAG. Sonst muessten
-  // Generatoren (A11y-Gate, Studio-Palette) den Wert erraten – und ein geratener
-  // Wert, der die eigene Regel verletzt, wuerde das Gate zum Absturz bringen
-  // statt eine Verletzung zu melden. Das Beispiel ist Registry-Daten, kein Testfixture.
+  // Pattern constraints need a valid example IN THE CONTRACT. Otherwise
+  // generators (a11y gate, studio palette) would have to guess the value – and a guessed
+  // value that violates its own rule would crash the gate
+  // instead of reporting a violation. The example is registry data, not a test fixture.
   for (const c of def.a11y?.constraints ?? []) {
     if (c.rule !== "pattern") continue;
     const [scope, key] = String(c.target ?? "").split(".");
@@ -161,10 +161,10 @@ export function validatePattern(def, source = "$") {
     }
   }
 
-  // `parent`: Governance nach OBEN. `children.allowed` sagt, was ein Pattern
-  // aufnehmen darf; erst `parent` sagt, wo ein Pattern ueberhaupt stehen darf.
-  // Ohne das waere ein <li ds-feature> als Spec-Wurzel emittierbar – ein
-  // Listenelement ohne Liste, das der A11y-Gate zu Recht ablehnt.
+  // `parent`: governance UPWARD. `children.allowed` says what a pattern
+  // may take in; only `parent` says where a pattern may stand at all.
+  // Without it a <li ds-feature> would be emittable as a spec root – a
+  // list item without a list, which the a11y gate rightly rejects.
   if (spec.parent !== undefined) {
     if (!Array.isArray(spec.parent) || spec.parent.length === 0) {
       err("spec.parent", "`parent` muss ein nicht-leeres Array von Pattern-Namen sein.");

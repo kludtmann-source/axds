@@ -1,9 +1,9 @@
 /**
- * AXDS Expander – Schicht 2.
- * Deterministisch: gleiche Spec + gleiche Registry => identisches Markup.
- * Kein Modell, keine Heuristik. Validierung failt hart VOR jedem Rendering.
+ * AXDS Expander – layer 2.
+ * Deterministic: same spec + same registry => identical markup.
+ * No model, no heuristics. Validation fails hard BEFORE any rendering.
  *
- * Läuft identisch in Node (Build-Time / Codemod) und Browser (Runtime / Canvas).
+ * Runs identically in Node (build-time / codemod) and the browser (runtime / canvas).
  */
 
 export class ExpansionError extends Error {
@@ -23,27 +23,27 @@ export function escapeHtml(s) {
 }
 
 /**
- * Constraint-Regeln als erweiterbares Dispatch. Ein Handler bekommt den
- * aufgeloesten Wert + die Constraint-Definition und liefert `true` bei Verstoss.
- * Neue A11y-/Governance-Regeln werden hier registriert, nicht im Validierungs-Fluss verstreut.
+ * Constraint rules as an extensible dispatch. A handler receives the
+ * resolved value + the constraint definition and returns `true` on a violation.
+ * New a11y/governance rules are registered here, not scattered through the validation flow.
  */
 export const CONSTRAINT_RULES = {
   nonEmptyText: v => v !== undefined && String(v).trim() === "",
   minLength: (v, c) => v !== undefined && String(v).length < c.value,
   maxLength: (v, c) => v !== undefined && String(v).length > c.value,
-  // Bewusst KEIN Skip fuer leere Werte: sonst rutscht z. B. name: "" an
-  // ^[A-Za-z]… vorbei. Haelt Expander und Schema-Export exakt deckungsgleich.
+  // Deliberately NO skip for empty values: otherwise e.g. name: "" slips past
+  // ^[A-Za-z]…. Keeps the expander and the schema export exactly in sync.
   pattern: (v, c) => v !== undefined && !new RegExp(c.value).test(String(v))
 };
 
-/* ---------------- Validierung ---------------- */
+/* ---------------- Validation ---------------- */
 
 /**
- * Slot-Typ "options": Liste aus { value, label }. Repetitive Daten sind DATEN,
- * keine Kind-Patterns – select/radio-group/combobox konsumieren denselben Typ.
- * Exakte Duplikate sind verboten (deckungsgleich mit `uniqueItems` im
- * Schema-Export – der Expander prueft nichts, was das Schema nicht ausdruecken
- * kann, sonst braeche die Soundness-Garantie).
+ * Slot type "options": list of { value, label }. Repetitive data is DATA,
+ * not child patterns – select/radio-group/combobox consume the same type.
+ * Exact duplicates are forbidden (in sync with `uniqueItems` in the
+ * schema export – the expander checks nothing the schema cannot express,
+ * otherwise the soundness guarantee would break).
  */
 function validateOptions(v, sDef, path, errors) {
   if (!Array.isArray(v)) {
@@ -76,9 +76,9 @@ function validateOptions(v, sDef, path, errors) {
   return errors.length === before;
 }
 
-/** Herkunfts-Block: Shape-Pruefung spiegelbildlich zum Schema-Export
- *  (PROVENANCE_SCHEMA in src/schema/schema.mjs) - beide Validatoren
- *  muessen dieselben Specs akzeptieren, sonst bricht das Soundness-Gate. */
+/** Provenance block: shape check mirrored by the schema export
+ *  (PROVENANCE_SCHEMA in src/schema/schema.mjs) - both validators
+ *  must accept the same specs, otherwise the soundness gate breaks. */
 export const PROVENANCE_PRODUCERS = ["llm", "human", "tool"];
 const PROVENANCE_KEYS = ["producer", "model", "promptVersion", "schemaVersion", "repairRounds", "createdAt"];
 const PROVENANCE_CREATED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -127,11 +127,11 @@ function validateNode(spec, registry, path, errors) {
   const slots = spec.slots ?? {};
   const children = spec.children ?? [];
 
-  // Unbekannte Keys: harte Governance, kein stilles Ignorieren.
-  // "provenance" ist der einzige Nicht-Struktur-Key: Herkunft der Spec,
-  // validiert (damit Schema und Expander nicht auseinanderlaufen), aber
-  // fuer die Expansion vollstaendig irrelevant - byte-identisches Markup
-  // mit und ohne (getestet).
+  // Unknown keys: hard governance, no silent ignoring.
+  // "provenance" is the only non-structural key: the spec's origin,
+  // validated (so schema and expander don't drift apart), but
+  // completely irrelevant to expansion - byte-identical markup
+  // with and without (tested).
   for (const k of Object.keys(spec)) {
     if (!["pattern", "attrs", "slots", "children", "provenance"].includes(k)) {
       errors.push({ code: "spec.unknownKey", path, message: `Unbekannter Spec-Key "${k}".` });
@@ -149,7 +149,7 @@ function validateNode(spec, registry, path, errors) {
     }
   }
 
-  // Attribute: required, enum, Typ, Defaults.
+  // Attributes: required, enum, type, defaults.
   const resolvedAttrs = {};
   for (const [name, aDef] of Object.entries(def.spec.attrs ?? {})) {
     let v = attrs[name];
@@ -175,7 +175,7 @@ function validateNode(spec, registry, path, errors) {
     resolvedAttrs[name] = v;
   }
 
-  // Slots: required + Typ.
+  // Slots: required + type.
   const resolvedSlots = {};
   for (const [name, sDef] of Object.entries(def.spec.slots ?? {})) {
     const v = slots[name];
@@ -194,7 +194,7 @@ function validateNode(spec, registry, path, errors) {
     resolvedSlots[name] = v;
   }
 
-  // A11y-Constraints aus der Registry – ueber das Regel-Dispatch ausgewertet.
+  // A11y constraints from the registry – evaluated via the rule dispatch.
   for (const c of def.a11y?.constraints ?? []) {
     const rule = CONSTRAINT_RULES[c.rule];
     if (!rule) {
@@ -208,7 +208,7 @@ function validateNode(spec, registry, path, errors) {
     }
   }
 
-  // Kinder: erlaubt? min? rekursiv.
+  // Children: allowed? min? recursive.
   const childDef = def.spec.children ?? { allowed: false };
   const resolvedChildren = [];
   if (children.length > 0 && childDef.allowed === false) {
@@ -220,10 +220,10 @@ function validateNode(spec, registry, path, errors) {
     children.forEach((child, i) => {
       const childPath = `${path}.children[${i}]`;
       if (Array.isArray(childDef.allowed) && !childDef.allowed.includes("*") && !childDef.allowed.includes(child?.pattern)) {
-        // `child` traegt das abgelehnte Pattern strukturiert mit: Der Repair-Loop
-        // kann damit sagen, wo es STATTDESSEN stehen darf. Eine lokal korrekte,
-        // global nutzlose Meldung war der Ping-Pong-Klassiker (form: in section
-        // verboten -> in page verboten -> zurueck zu section -> ...).
+        // `child` carries the rejected pattern structurally: the repair loop
+        // can then say where it may stand INSTEAD. A locally correct but
+        // globally useless message was the ping-pong classic (form: forbidden
+        // in section -> forbidden in page -> back to section -> ...).
         errors.push({ code: "children.notAllowed", path: childPath, child: child?.pattern, message: `"${child?.pattern}" ist in "${def.pattern}" nicht erlaubt. Erlaubt: ${childDef.allowed.join(", ")}.` });
       }
       const validated = validateNode(child, registry, childPath, errors);
@@ -251,9 +251,9 @@ function truthy(cond, ctx) {
 }
 
 /**
- * Attribut-Direktiven als geordnetes Dispatch. Jede Direktive ist ein Schluessel
- * im Attr-Wert-Objekt; die Reihenfolge legt die Prioritaet fest. Neue Verdrahtungs-
- * arten (join, map, conditional, …) werden hier registriert statt als if-Kaskade.
+ * Attribute directives as an ordered dispatch. Each directive is a key
+ * in the attr-value object; the order sets the priority. New wiring
+ * kinds (join, map, conditional, …) are registered here instead of as an if-cascade.
  */
 const ATTR_DIRECTIVES = {
   joinIds(name, val, ctx, ids) {
@@ -278,9 +278,9 @@ function renderAttrValue(name, val, ctx, ids) {
   if (typeof val === "string") {
     if (val.startsWith("@id:")) return ` ${name}="${ids(val.slice(4))}"`;
     const rendered = escapeHtml(interpolate(val, ctx));
-    // Leere Werte als bare Attribute: `required` statt `required=""` – das
-    // kanonische Markup ist Designerschnittstelle und liest sich wie ein
-    // APG-Beispiel. HTML-semantisch identisch.
+    // Empty values as bare attributes: `required` instead of `required=""` – the
+    // canonical markup is the designer interface and reads like an
+    // APG example. Semantically identical in HTML.
     return rendered === "" ? ` ${name}` : ` ${name}="${rendered}"`;
   }
   if (val && typeof val === "object") {
@@ -297,9 +297,9 @@ function renderTemplate(node, ctx, ids, indent) {
   }
   if (node.if && !truthy(node.if, ctx)) return "";
 
-  // forEach: rendert die Kind-Templates einmal pro Option. `item.value`/`item.label`
-  // sind im Item-Scope aufloesbar; `@id:x` bekommt automatisch einen Item-Suffix,
-  // damit label[for]/input[id]-Paare PRO OPTION eindeutig verdrahtet sind.
+  // forEach: renders the child templates once per option. `item.value`/`item.label`
+  // are resolvable in the item scope; `@id:x` automatically gets an item suffix,
+  // so label[for]/input[id] pairs are uniquely wired PER OPTION.
   if (node.forEach) {
     const [, key] = node.forEach.split(".");
     const items = ctx.slots[key] ?? [];
@@ -332,17 +332,17 @@ function renderTemplate(node, ctx, ids, indent) {
     .map(c => renderTemplate(c, ctx, ids, indent + 1))
     .filter(Boolean)
     .join("\n");
-  // Leere Elemente einzeilig: <textarea>\n\n</textarea> haette Whitespace als VALUE.
+  // Empty elements on one line: <textarea>\n\n</textarea> would have whitespace as its VALUE.
   if (inner === "") return `${pad}<${tag}${attrs}></${tag}>`;
   return `${pad}<${tag}${attrs}>\n${inner}\n${pad}</${tag}>`;
 }
 
 /**
- * Einrueckung ist Pretty-Printing – ausser in preformatierten Elementen, wo
- * Whitespace der WERT ist. Ein <pre> (oder <textarea>) darf beim Einruecken
- * seines Elternknotens nicht veraendert werden, sonst waeren Code-Beispiele
- * und Textarea-Inhalte je nach Verschachtelungstiefe unterschiedlich.
- * Deterministisch: das Ergebnis haengt nur vom Markup ab, nicht vom Kontext.
+ * Indentation is pretty-printing – except in preformatted elements, where
+ * whitespace is the VALUE. A <pre> (or <textarea>) must not be altered when
+ * its parent node is indented, otherwise code examples and textarea contents
+ * would differ depending on nesting depth.
+ * Deterministic: the result depends only on the markup, not on the context.
  */
 const PRE_OPEN_RE = /<(pre|textarea)\b/g;
 const PRE_CLOSE_RE = /<\/(pre|textarea)>/g;
@@ -365,7 +365,7 @@ function reindent(html, indent) {
 function renderNode(validated, counter) {
   const { def, attrs, slots, children } = validated;
 
-  // Deterministische IDs: Zaehler pro Expansions-Lauf (Parent-first), Scope pro Pattern-Instanz.
+  // Deterministic IDs: counter per expansion run (parent-first), scope per pattern instance.
   const instance = counter.next();
   const childrenHtml = children.map(c => renderNode(c, counter));
   const idCache = {};

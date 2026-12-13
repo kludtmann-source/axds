@@ -1,6 +1,6 @@
-/** Golden-Files BEWUSST regenerieren: nur ausfuehren, wenn eine Markup-Aenderung
- *  gewollt ist – der Diff der .html-Dateien im Review IST die Aenderungskontrolle.
- *  Der Determinismus-Beweis dazu lebt in test/golden.test.mjs (byte-exakter Vergleich). */
+/** Regenerate golden files DELIBERATELY: only run when a markup change
+ *  is wanted – the diff of the .html files in review IS the change control.
+ *  The determinism proof for it lives in test/golden.test.mjs (byte-exact comparison). */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand } from "../src/expander/expand.mjs";
 import { GOLDEN_FIXTURES } from "../test/fixtures/fixtures.mjs";

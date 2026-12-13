@@ -1,25 +1,25 @@
 /**
- * Landingpage = Expander-Output.
+ * Landing page = expander output.
  *
- * Die Seite ist keine Beschreibung des Design Systems, sondern ein Erzeugnis
- * davon: specs/landing.json laeuft durch denselben validate()/expand()-Pfad wie
- * jedes Formular, wird von denselben semantischen Tokens gestylt und vom selben
- * A11y-Gate geprueft. Dieses Skript liefert ausschliesslich die Dokument-Shell
- * (doctype, head, <main>) – exakt wie build-ssr.mjs und build-pen.mjs.
+ * The page is not a description of the design system, but a product
+ * of it: specs/landing.json runs through the same validate()/expand() path as
+ * any form, is styled by the same semantic tokens and checked by the same
+ * a11y gate. This script provides only the document shell
+ * (doctype, head, <main>) – exactly like build-ssr.mjs and build-pen.mjs.
  *
- * Build-Time-Includes: Damit die gezeigten Beispiele nicht abgetippt sind und
- * deshalb auch nicht driften koennen, ersetzt dieses Skript vor der Expansion
- * vier Direktiven in Slot-Texten – alle vier lesen aus dem Repository bzw. der
- * Registry, keine davon erzeugt Markup:
+ * Build-time includes: so that the shown examples are not typed out and
+ * therefore cannot drift, this script replaces four directives in slot texts
+ * before expansion – all four read from the repository or the
+ * registry, none of them produces markup:
  *
- *   @spec:<datei>        die Spec-Datei als formatiertes JSON
- *   @markup:<datei>      das Markup, das der Expander fuer diese Datei liefert
- *   @carveout:<pattern>  der a11y-Block des Patterns aus der Registry
- *   @count:patterns      Anzahl Patterns   |   @count:carveouts  Anzahl Carve-outs
+ *   @spec:<file>         the spec file as formatted JSON
+ *   @markup:<file>       the markup the expander produces for this file
+ *   @carveout:<pattern>  the a11y block of the pattern from the registry
+ *   @count:patterns      number of patterns   |   @count:carveouts  number of carve-outs
  *
- * Bewusst OHNE Runtime-JS: die Landingpage benutzt kein interaktives Pattern,
- * also wird auch kein Skript ausgeliefert. Die Seite ist der einfachste Beleg
- * fuer die Behauptung, dass das kanonische Markup ohne JavaScript traegt.
+ * Deliberately WITHOUT runtime JS: the landing page uses no interactive pattern,
+ * so no script is shipped either. The page is the simplest proof
+ * of the claim that the canonical markup carries without JavaScript.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
@@ -36,7 +36,7 @@ const DESCRIPTION =
   "A11y-first, AI-ready: Aus einem Satz wird eine geprüfte Spezifikation, daraus " +
   "deterministisch barrierefreies HTML. Registry + Expander, fünf Gates, null Runtime-JS.";
 
-/* ---------- Build-Time-Includes ---------- */
+/* ---------- Build-time includes ---------- */
 
 const countPatterns = () => String(Object.keys(registry.patterns).length);
 const countCarveOuts = () =>
@@ -62,9 +62,9 @@ function resolveInclude(value) {
   const markup = /^@markup:(.+)$/.exec(value);
   if (markup) return expand(JSON.parse(readFileSync(markup[1], "utf8")), registry);
 
-  /* Invarianten-Panel: die ECHTE Fehlerliste dieses Builds fuer eine bewusst
-     invalide Spec. Kein Bild behauptet etwas, was der Build nicht beweist -
-     und wird die Spec versehentlich gueltig, failt der Build. */
+  /* Invariants panel: the REAL error list of this build for a deliberately
+     invalid spec. No image claims anything the build does not prove -
+     and if the spec accidentally becomes valid, the build fails. */
   const errs = /^@errors:(.+)$/.exec(value);
   if (errs) {
     const errors = validate(JSON.parse(readFileSync(errs[1], "utf8")), registry);
@@ -88,8 +88,8 @@ function resolveInclude(value) {
   if (value === "@count:carveouts") return countCarveOuts();
   if (value === "@count:tokens") return countTokens();
 
-  /* Inline-Zaehler in Fliesstext: die Kennzahl kommt aus der Registry,
-     nicht aus einer gepflegten Zahl im Artikel. */
+  /* Inline counter in running text: the figure comes from the registry,
+     not from a hand-maintained number in the article. */
   if (value.includes("@count:")) {
     return value.replace(/@count:patterns/g, countPatterns())
       .replace(/@count:carveouts/g, countCarveOuts())
@@ -100,7 +100,7 @@ function resolveInclude(value) {
   return value;
 }
 
-/** Rekursiv ueber die Spec: nur Slot-Texte werden ersetzt, nie Attribute. */
+/** Recursive over the spec: only slot texts are replaced, never attributes. */
 function resolveSpec(node) {
   const out = { ...node };
   if (node.slots) {
@@ -126,7 +126,7 @@ if (errors.length) {
 
 const markup = expand(spec, registry);
 
-/* ---------- Dokument-Shell ---------- */
+/* ---------- Document shell ---------- */
 
 const shellCss = `
 *, *::before, *::after { box-sizing: border-box; }

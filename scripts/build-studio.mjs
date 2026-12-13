@@ -1,20 +1,20 @@
 /**
- * AXDS Studio – Designerschnittstelle als Frontend: dist/studio.html.
+ * AXDS Studio – designer interface as a frontend: dist/studio.html.
  *
- * Zwei Flaechen, nichts weiter: CODE links (Monaco: Spec-JSON editierbar,
- * kanonisches Markup read-only) und LIVEVIEW rechts (echter Expander, echte
- * Runtime). Die Designerschnittstelle IST das kanonische Markup – plain
- * semantisches HTML mit ds-*-Attributen, wie ein APG-Beispiel lesbar.
+ * Two surfaces, nothing more: CODE on the left (Monaco: spec JSON editable,
+ * canonical markup read-only) and LIVEVIEW on the right (real expander, real
+ * runtime). The designer interface IS the canonical markup – plain
+ * semantic HTML with ds-* attributes, readable like an APG example.
  *
- *   - (+)-Drop-ins im Liveview: omnipraesente Einfuegepunkte, deren Angebot
- *     die Registry-Governance IST (Palette aus `children.allowed`).
- *   - IntelliSense-Palette: Vertraege, native Basis, A11y-Garantien,
- *     ARIA-CARVE-OUT-Warnung – alles Registry-Daten.
- *   - Klick auf ein Element im Liveview springt zur Spec-Zeile im Editor.
- *   - Expander-Fehler werden Monaco-Marker an der richtigen JSON-Zeile.
+ *   - (+) drop-ins in the liveview: omnipresent insertion points, whose offer
+ *     IS the registry governance (palette from `children.allowed`).
+ *   - IntelliSense palette: contracts, native base, a11y guarantees,
+ *     ARIA CARVE-OUT warning – all registry data.
+ *   - Clicking an element in the liveview jumps to the spec line in the editor.
+ *   - Expander errors become Monaco markers on the right JSON line.
  *
- * Ein File. Monaco kommt von cdnjs; ohne Netz faellt der Editor auf ein
- * Textarea zurueck (derselbe Pfad, ueber den auch die jsdom-Tests laufen).
+ * One file. Monaco comes from cdnjs; without network the editor falls back to a
+ * textarea (the same path the jsdom tests also run through).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { BRAND, wordmarkSvg, faviconDataUri } from "../src/brand/mark.mjs";
@@ -31,28 +31,28 @@ const penSource = noScriptEnd(
     .replace(/^import .*$/m, "")
     .replaceAll("export ", "")
 );
-/* Intent-Verifikation (docs/intent-verifikation.md): testbare Kerne aus
-   src/intent/ werden wie der Expander inline eingebettet – identischer Code
-   in Node-Tests und Browser. Fuer den Modell-Pfad kommen die bestehende
-   Intent-Pipeline, der Repair-Loop und das exportierte Spec-Schema dazu. */
+/* Intent verification (docs/intent-verifikation.md): testable cores from
+   src/intent/ are embedded inline like the expander – identical code
+   in Node tests and the browser. For the model path the existing
+   intent pipeline, the repair loop and the exported spec schema are added. */
 const demoParserSource = noScriptEnd(readFileSync("src/intent/demo-parser.mjs", "utf8").replaceAll("export ", ""));
 const provenanceSource = noScriptEnd(readFileSync("src/intent/provenance.mjs", "utf8").replaceAll("export ", ""));
 const readbackSource = noScriptEnd(readFileSync("src/intent/readback.mjs", "utf8").replaceAll("export ", ""));
 const repairSource = noScriptEnd(readFileSync("src/repair/repair.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const tokenOverridesSource = noScriptEnd(readFileSync("src/tokens/overrides.mjs", "utf8").replaceAll("export ", ""));
-/* Marke: Wortmarke wird zur Build-Zeit gerendert (statisches SVG im Header);
-   das Modul wird zusaetzlich inline eingebettet, damit der Pen-Export im
-   Browser dasselbe Favicon erzeugt. Geist Mono 600 kommt aus assets/fonts/
-   (OFL, siehe GEIST-LICENSE) - nur fuer die Glyphen a, d, s der Marke. */
+/* Mark: the wordmark is rendered at build time (static SVG in the header);
+   the module is additionally embedded inline so that the pen export in the
+   browser produces the same favicon. Geist Mono 600 comes from assets/fonts/
+   (OFL, see GEIST-LICENSE) - only for the glyphs a, d, s of the mark. */
 const markSource = noScriptEnd(readFileSync("src/brand/mark.mjs", "utf8").replaceAll("export ", ""));
 const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
 const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
 const intentSource = noScriptEnd(readFileSync("src/intent/intent.mjs", "utf8").replace(/^import .*$/m, "").replaceAll("export ", ""));
 const specSchemaJson = readFileSync("dist/spec.schema.json", "utf8").replaceAll("</", "<\\/");
-/* Beispiel-Katalog: Titel, Beschreibung und Reihenfolge sind Daten
-   (specs/examples/index.json), keine im Skript gepflegte Liste. Der erste
-   Eintrag ist die Startspec – bewusst ein generischer Alltagsfall statt einer
-   Fachdomäne, damit das Studio nicht nach Versicherung aussieht. */
+/* Example catalog: title, description and order are data
+   (specs/examples/index.json), not a list maintained in the script. The first
+   entry is the start spec – deliberately a generic everyday case instead of a
+   domain-specific one, so the studio does not look like insurance. */
 const exampleCatalog = JSON.parse(readFileSync("specs/examples/index.json", "utf8")).examples;
 const examples = exampleCatalog.map(e => ({
   id: e.id,

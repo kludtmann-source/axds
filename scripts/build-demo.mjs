@@ -1,5 +1,5 @@
-/** Baut dist/demo.html – standalone Playground: Spec rein, Validierung, Markup, Live-Rendering.
- *  Inlined: tokens.css, components.css, registry.json, Expander, Runtime. Keine Netzabhaengigkeit. */
+/** Builds dist/demo.html – standalone playground: spec in, validation, markup, live rendering.
+ *  Inlined: tokens.css, components.css, registry.json, expander, runtime. No network dependency. */
 import { readFileSync, writeFileSync } from "node:fs";
 
 const tokensCss = readFileSync("dist/tokens.css", "utf8");

@@ -1,6 +1,6 @@
-/** Designer-Drop-in: Spec -> dist/pen.html (ein File, CodePen-tauglich).
- *    node scripts/build-pen.mjs [spec.json] [out.html] [Titel]
- *  Default: specs/examples/kontakt.json (generischer Alltagsfall) -> dist/pen.html */
+/** Designer drop-in: Spec -> dist/pen.html (one file, CodePen-ready).
+ *    node scripts/build-pen.mjs [spec.json] [out.html] [title]
+ *  Default: specs/examples/kontakt.json (generic everyday case) -> dist/pen.html */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { buildPen } from "../src/pen/pen.mjs";
 import { faviconDataUri } from "../src/brand/mark.mjs";

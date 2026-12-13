@@ -1,18 +1,18 @@
 /**
- * Token-Overrides: der testbare Kern des Studio-Token-Editors.
+ * Token overrides: the testable core of the studio token editor.
  *
- * Die Wahrheit ueber Tokens bleibt registry/tokens.json (DTCG). Der Editor
- * erzeugt nur OVERRIDES von CSS-Custom-Properties - fluechtig im Browser
- * (localStorage), niemals eine zweite Wahrheit. Der Rueckweg in die Registry
- * ist der DTCG-Diff-Export: genau die geaenderten Pfade, Copy-Paste-faehig.
+ * The truth about tokens stays in registry/tokens.json (DTCG). The editor
+ * only produces OVERRIDES of CSS custom properties - ephemeral in the browser
+ * (localStorage), never a second source of truth. The return path into the
+ * registry is the DTCG diff export: exactly the changed paths, copy-paste-ready.
  *
- * Die var-Namensregeln sind bewusst dieselben wie in scripts/build-css.mjs
- * (--ax-p-<pfad> fuer Primitives, --ax-<pfad> fuer Semantics); ein Test haelt
- * beide deckungsgleich, damit Editor und Build nicht auseinanderlaufen.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Studio).
+ * The var naming rules are deliberately the same as in scripts/build-css.mjs
+ * (--ax-p-<path> for primitives, --ax-<path> for semantics); a test keeps
+ * both in sync so editor and build do not drift apart.
+ * No imports: runs identically in Node (tests) and the browser (studio).
  */
 
-/** Beide Schichten flach: [{ layer, path, dtcg, varName, type, value }] */
+/** Both layers flattened: [{ layer, path, dtcg, varName, type, value }] */
 export function collectTokenList(tokens) {
   const out = [];
   const walk = (node, layer, path) => {
@@ -27,8 +27,8 @@ export function collectTokenList(tokens) {
           varName: (layer === "primitive" ? "--ax-p-" : "--ax-") + p.join("-"),
           type: val.$type ?? "unknown",
           value: val.$value,
-          /* DTCG-$description: die Design-Entscheidung hinter dem Token.
-             Fuer Semantics per Build-Gate erzwungen, nie optional-leer. */
+          /* DTCG $description: the design decision behind the token.
+             Enforced for semantics by a build gate, never optionally empty. */
           description: typeof val.$description === "string" ? val.$description : null
         });
       } else if (val && typeof val === "object") {
@@ -41,7 +41,7 @@ export function collectTokenList(tokens) {
   return out;
 }
 
-/** Konkreten Anzeigewert aufloesen: Semantics referenzieren Primitives per {primitive.*}. */
+/** Resolve the concrete display value: semantics reference primitives via {primitive.*}. */
 export function resolveTokenValue(list, entry) {
   const m = /^\{primitive\.(.+)\}$/.exec(String(entry.value));
   if (!m) return entry.value;
@@ -49,22 +49,22 @@ export function resolveTokenValue(list, entry) {
   return target ? target.value : entry.value;
 }
 
-/** Overrides ({varName: wert}) als :root-Block - kommt NACH tokens.css und gewinnt. */
+/** Overrides ({varName: value}) as a :root block - comes AFTER tokens.css and wins. */
 export function overridesToCss(overrides) {
   const entries = Object.entries(overrides);
   if (!entries.length) return "";
   return ":root {\n" + entries.map(([k, v]) => `  ${k}: ${v};`).join("\n") + "\n}";
 }
 
-/* ---------------- Validierung: harter Fail vor Anwendung ----------------
-   Dieselbe Fehlerkultur wie der Expander: Ein ungueltiger Wert wird nicht
-   "irgendwie" uebernommen, er wird abgelehnt - mit Begruendung. */
+/* ---------------- Validation: hard fail before applying ----------------
+   The same error culture as the expander: an invalid value is not
+   "somehow" accepted, it is rejected - with a reason. */
 
 const RE_HEX6 = /^#[0-9a-fA-F]{6}$/;
 const RE_DIMENSION = /^-?(\d+\.?\d*|\.\d+)(rem|em|px|ch|ex|vw|vh|%)$/;
 const RE_NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
 
-/** null = gueltig, sonst Fehlertext. */
+/** null = valid, otherwise an error message. */
 export function validateTokenValue(type, value) {
   const v = String(value).trim();
   if (v === "") return "Wert darf nicht leer sein.";
@@ -78,13 +78,13 @@ export function validateTokenValue(type, value) {
   return null;
 }
 
-/* ---------------- Kontrast: A11y als Daten, eine Schicht tiefer ----------------
-   Kontrastverhaeltnisse brauchen KEIN Rendering - sie sind Mathematik ueber
-   Token-Werten (WCAG 2.x relative Luminanz). Die Pruef-Paare stehen in
-   registry/tokens.json unter "contrast"; dieselbe Funktion laeuft im
-   Build-Gate (ohne Overrides) und live im Studio-Token-Editor (mit). */
+/* ---------------- Contrast: a11y as data, one layer deeper ----------------
+   Contrast ratios need NO rendering - they are math over token values
+   (WCAG 2.x relative luminance). The check pairs live in
+   registry/tokens.json under "contrast"; the same function runs in the
+   build gate (without overrides) and live in the studio token editor (with). */
 
-/** Wert aufloesen, Overrides gewinnen - auch auf der referenzierten Primitive. */
+/** Resolve the value, overrides win - also on the referenced primitive. */
 export function resolveWithOverrides(list, entry, overrides) {
   if (overrides && overrides[entry.varName] !== undefined) return overrides[entry.varName];
   const m = /^\{primitive\.(.+)\}$/.exec(String(entry.value));
@@ -118,9 +118,9 @@ export function contrastRatio(hexA, hexB) {
 }
 
 /**
- * pairs: [{ fg, bg, min, context }] mit DTCG-Pfaden.
- * Rueckgabe: Verletzungen [{ fg, bg, min, ratio, context }] - leer = alles ok.
- * Nicht-Farben und unbekannte Pfade werden uebersprungen, nie geraten.
+ * pairs: [{ fg, bg, min, context }] with DTCG paths.
+ * Returns: violations [{ fg, bg, min, ratio, context }] - empty = all ok.
+ * Non-colors and unknown paths are skipped, never guessed.
  */
 export function checkContrast(list, pairs, overrides) {
   const out = [];
@@ -139,9 +139,9 @@ export function checkContrast(list, pairs, overrides) {
 }
 
 /**
- * DTCG-Diff: genau die geaenderten Tokens als Pfad -> { $value }.
- * Unbekannte varNames werden ignoriert (kein Raten), identische Werte
- * fliegen raus - der Diff ist minimal, wie ein Review es braucht.
+ * DTCG diff: exactly the changed tokens as path -> { $value }.
+ * Unknown varNames are ignored (no guessing), identical values
+ * are dropped - the diff is minimal, as a review needs it.
  */
 export function dtcgDiff(overrides, list) {
   const out = {};

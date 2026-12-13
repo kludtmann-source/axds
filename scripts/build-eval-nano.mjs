@@ -1,17 +1,17 @@
 /**
- * On-Device-Eval-Harness -> dist/eval-nano.html (AP 9.4).
+ * On-device eval harness -> dist/eval-nano.html (AP 9.4).
  *
- * Dritte Messreihe des Intent-Evals: Gemini Nano ueber die Chrome Prompt
- * API, Constrained Decoding mit dem exportierten Registry-Schema als
- * responseConstraint. Dieselben 18 Intents, dieselben Metriken, dasselbe
- * Report-Format wie scripts/eval-intent.mjs - nur der Produzent ist die
- * Stufe 1 der Enhancement-Leiter (src/intent/providers.mjs).
+ * Third measurement series of the intent eval: Gemini Nano via the Chrome Prompt
+ * API, constrained decoding with the exported registry schema as
+ * responseConstraint. The same 18 intents, the same metrics, the same
+ * report format as scripts/eval-intent.mjs - only the producer is
+ * stage 1 of the enhancement ladder (src/intent/providers.mjs).
  *
- * Die Seite ist ein MESS-Werkzeug, keine Portfolio-Seite: eigenes Chrome,
- * Klassen erlaubt, nicht in der build-Kette (npm run build:eval-nano).
- * Anleitung und Einordnung: docs/eval-ondevice.md. Der Eval failt bewusst
- * nicht bei schlechten Werten - er misst; auch ein Misserfolg kalibriert
- * die Leiter (Repair-Runden on-device vs. Server ist die interessante Zahl).
+ * The page is a MEASUREMENT tool, not a portfolio page: its own chrome,
+ * classes allowed, not in the build chain (npm run build:eval-nano).
+ * Guide and context: docs/eval-ondevice.md. The eval deliberately does
+ * not fail on bad values - it measures; even a failure calibrates
+ * the ladder (repair rounds on-device vs. server is the interesting number).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 

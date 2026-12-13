@@ -1,12 +1,12 @@
 /**
- * Kontrast-Gate: A11y als Daten, eine Schicht unter dem Markup.
+ * Contrast gate: a11y as data, one layer below the markup.
  *
- * Die alte README-Grenze "Kontrast braucht Rendering" galt nur fuer axes
- * DOM-Pruefung. Kontrast ist Mathematik ueber Token-Werten (WCAG 2.x
- * relative Luminanz) - hier deterministisch berechnet, ohne Browser.
- * Die Pruefpaare stehen in registry/tokens.json unter "contrast";
- * dieselbe checkContrast()-Funktion laeuft live im Studio-Token-Editor.
- * Eine Verletzung failt den Build wie jede andere Governance-Verletzung.
+ * The old README boundary "contrast needs rendering" applied only to axe's
+ * DOM check. Contrast is math over token values (WCAG 2.x
+ * relative luminance) - computed deterministically here, without a browser.
+ * The check pairs live in registry/tokens.json under "contrast";
+ * the same checkContrast() function runs live in the studio token editor.
+ * A violation fails the build like any other governance violation.
  */
 import { readFileSync } from "node:fs";
 import { collectTokenList, checkContrast, resolveWithOverrides } from "../src/tokens/overrides.mjs";
@@ -20,8 +20,8 @@ if (!pairs.length) {
 
 const list = collectTokenList(registry.tokens);
 
-// Jedes deklarierte Paar muss auf echte Farb-Tokens zeigen - stille Skips
-// wuerden das Gate leiser machen, als es aussieht.
+// Every declared pair must point at real color tokens - silent skips
+// would make the gate quieter than it looks.
 let broken = 0;
 for (const p of pairs) {
   for (const ref of [p.fg, p.bg]) {

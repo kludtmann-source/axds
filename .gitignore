@@ -1,25 +1,23 @@
-# Abhaengigkeiten (nur devDependencies fuer die Gates – npm install stellt sie her)
+# Dependencies (dev-only: the verification gates — `npm install` restores them)
 node_modules/
 
-# Secrets: NIE eingecheckt. Vorlage ist .env.example.
+# Secrets: never checked in. The template is .env.example.
 .env
 .env.*
 !.env.example
 
-# Build-Artefakte: vollstaendig aus Registry + Specs reproduzierbar (npm run build).
-# Einzige eingecheckte Markup-Referenz ist test/golden/ – dort ist der Diff die
-# Aenderungskontrolle, hier waere er nur Rauschen im Review.
+# Build artifacts: fully reproducible from registry + specs (`npm run build`).
+# The only checked-in markup reference is test/golden/, where the diff is the
+# change control; here it would only be review noise.
 dist/
 
-# Falls die Artefakte veroeffentlicht werden sollen (GitHub Pages o. ae.):
-# nicht diese Regel loeschen, sondern im Deploy-Workflow bauen und dist/ als
-# Pages-Artefakt hochladen – der Build ist deterministisch, das Repo bleibt
-# frei von generiertem Zeug.
+# Compiled TypeScript output (ts/ is type-checked and tested, never published).
+ts/dist/
 
-# Aufraeum-Ablage der Cowork-Bruecke (kann geloescht werden)
+# Scratch area of the cowork bridge (safe to delete)
 _to_delete/
 
-# Betriebssystem / Editor
+# Operating system / editor
 .DS_Store
 .vscode/
 .idea/

@@ -1,25 +1,25 @@
 /**
- * Repair-Loop-Demo: eine absichtlich kaputte Spec (wie sie ein LLM ohne
- * Schema-Zwang produzieren koennte) konvergiert ueber strukturiertes
- * Fehler-Feedback zu gueltigem, a11y-verdrahtetem Markup.
+ * Repair loop demo: a deliberately broken spec (as an LLM without schema
+ * enforcement might produce) converges via structured error feedback into
+ * valid, a11y-wired markup.
  *
- * Der `propose`-Schritt ist hier ein DETERMINISTISCHER Fixer, der nur auf
- * die Fehler-Codes reagiert – exakt die Information, die auch ein echtes
- * LLM bekaeme (siehe formatErrorsForLLM). Fuer den Anschluss eines echten
- * Modells: `propose` durch einen API-Call ersetzen, der `feedback` als
- * Prompt nutzt und JSON zurueckgibt – idealerweise constrained gegen
- * dist/spec.schema.json, dann ist Runde 1 garantiert die letzte.
+ * The `propose` step here is a DETERMINISTIC fixer that only reacts to the
+ * error codes – exactly the information a real LLM would get too (see
+ * formatErrorsForLLM). To wire up a real model: replace `propose` with an
+ * API call that uses `feedback` as the prompt and returns JSON – ideally
+ * constrained against dist/spec.schema.json, so that round 1 is guaranteed
+ * to be the last.
  */
 import { readFileSync } from "node:fs";
 import { repairLoop } from "../src/repair/repair.mjs";
 
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 
-/* Kaputte Spec: 4 Fehlerklassen auf einmal.
-   - text-field ohne Label (slot.required)
-   - Feldname mit Leerzeichen (Registry-Constraint via pattern-Regel)
-   - unbekanntes Attribut "color" (attr.unknown)
-   - eingeschmuggelter Button in form (children.notAllowed) */
+/* Broken spec: 4 error classes at once.
+   - text-field without a label (slot.required)
+   - field name with a space (registry constraint via pattern rule)
+   - unknown attribute "color" (attr.unknown)
+   - a button smuggled into the form (children.notAllowed) */
 const brokenSpec = {
   pattern: "form",
   attrs: { name: "schaden" },
@@ -30,7 +30,7 @@ const brokenSpec = {
   ]
 };
 
-/* JSON-Path aus den Fehlern ("$.children[0].attrs.color") -> Elternobjekt + Key. */
+/* JSON path from the errors ("$.children[0].attrs.color") -> parent object + key. */
 function locate(root, path) {
   const segs = [...path.matchAll(/\.([\w-]+)|\[(\d+)\]/g)].map(m => m[1] ?? Number(m[2]));
   let parent = null, key = null, node = root;
@@ -38,7 +38,7 @@ function locate(root, path) {
   return { parent, key };
 }
 
-/** Deterministischer Fixer: reagiert ausschliesslich auf Fehler-Codes. */
+/** Deterministic fixer: reacts exclusively to error codes. */
 function mechanicalPropose({ spec, errors }) {
   const next = structuredClone(spec);
   const toDeleteChildren = [];
@@ -52,8 +52,8 @@ function mechanicalPropose({ spec, errors }) {
         delete parent[key];
         break;
       case "slot.required":
-        // e.path endet auf .slots.<name> – Platzhalter aus dem Vertrag waere
-        // der naechste Schritt; hier: sprechender Text.
+        // e.path ends in .slots.<name> – a placeholder from the contract would
+        // be the next step; here: human-readable text.
         parent[key] = key === "label" ? "Feld-Label" : `TODO: ${key}`;
         break;
       case "text-field.name.identifier":
@@ -64,7 +64,7 @@ function mechanicalPropose({ spec, errors }) {
         break;
     }
   }
-  // Indizes stabil halten: von hinten loeschen.
+  // Keep indices stable: delete from the back.
   for (const { parent, key } of toDeleteChildren.sort((a, b) => b.key - a.key)) {
     parent.splice(key, 1);
   }

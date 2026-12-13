@@ -1,7 +1,7 @@
-/** Beweist die SSR/No-JS-Behauptung konkret: der Expander laeuft hier serverseitig
- *  (Build-Zeit, Node) und schreibt dist/ssr.html – eine statische Seite OHNE Runtime-JS.
- *  Das kanonische Markup besteht aus nativen Elementen (form/label/input/button) und ist
- *  damit ohne JavaScript bedien- und absendbar; die Runtime waere reines Enhancement. */
+/** Proves the SSR/no-JS claim concretely: the expander runs here server-side
+ *  (build time, Node) and writes dist/ssr.html – a static page WITHOUT runtime JS.
+ *  The canonical markup consists of native elements (form/label/input/button) and is
+ *  therefore operable and submittable without JavaScript; the runtime would be pure enhancement. */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand } from "../src/expander/expand.mjs";
 import { faviconDataUri } from "../src/brand/mark.mjs";

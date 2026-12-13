@@ -1,6 +1,6 @@
-/** Schema-Export: Registry -> dist/spec.schema.json.
- *  Das JSON Schema ist das LLM-Gegenstueck zur Registry: Structured Output /
- *  Constrained Decoding gegen dieses Schema macht ungueltige Specs unemittierbar. */
+/** Schema export: registry -> dist/spec.schema.json.
+ *  The JSON Schema is the LLM counterpart to the registry: structured output /
+ *  constrained decoding against this schema makes invalid specs unemittable. */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { buildSchema } from "../src/schema/schema.mjs";
 

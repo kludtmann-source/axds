@@ -1,12 +1,12 @@
 /**
- * Readback: Spec -> Zeilen in Alltagssprache.
+ * Readback: spec -> lines in everyday language.
  *
- * NN/g-Pattern "Sichtbarkeit des Systemstatus", angewandt auf die Intent-
- * Interpretation: Der Intentgeber verifiziert Saetze ("Eingabefeld
- * 'E-Mail-Adresse' - Pflicht"), nie JSON. Gerendert wird deterministisch aus
- * der Spec plus Registry-Vertraegen; eine Zeile pro Element, damit jede
- * Annahme ein praezises Ziel hat.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Studio).
+ * NN/g pattern "visibility of system status", applied to intent
+ * interpretation: the intent author verifies sentences ("Input field
+ * 'E-Mail-Adresse' - required"), never JSON. It is rendered deterministically
+ * from the spec plus registry contracts; one line per element, so that every
+ * assumption has a precise target.
+ * No imports: runs identically in Node (tests) and browser (Studio).
  */
 
 const INPUT_TYPE_LABEL = { email: "E-Mail", tel: "Telefon", password: "Passwort", text: "" };
@@ -20,7 +20,7 @@ function optionPreview(options) {
   return labels.length > 4 ? labels.slice(0, 4).join(", ") + ", …" : labels.join(", ");
 }
 
-/** Eine Zeile pro Spec-Knoten: { path, segs, text, flags: string[] } */
+/** One line per spec node: { path, segs, text, flags: string[] } */
 export function readbackRows(spec, registry) {
   const rows = [];
 
@@ -65,7 +65,7 @@ export function readbackRows(spec, registry) {
         text = `Gruppe mit ${(node.children ?? []).length} Elementen`;
         break;
       default: {
-        // Generischer Fallback aus dem Registry-Vertrag: erster Beschreibungssatz.
+        // Generic fallback from the registry contract: first sentence of the description.
         const desc = def?.description ? def.description.split(".")[0] : node.pattern;
         text = slots.title ? `${node.pattern} „${slots.title}"` : desc;
       }

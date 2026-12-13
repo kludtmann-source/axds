@@ -1,13 +1,13 @@
 /**
- * Schema-Soundness-Gate (Phase-2-Haertung): beweist die im README garantierte
- * Richtung "schema-valide ⇒ expandiert fehlerfrei" gegen ajv (draft 2020-12, strict).
+ * Schema soundness gate (phase-2 hardening): proves the direction guaranteed in the
+ * README "schema-valid ⇒ expands without errors" against ajv (draft 2020-12, strict).
  *
- *   1. dist/spec.schema.json kompiliert unter ajv strict.
- *   2. Gueltige Referenz-Specs: Schema UND Expander akzeptieren.
- *   3. Kaputte Specs (eine pro Fehlerklasse): BEIDE lehnen ab.
- *   4. Mutations-Soundness: systematische Verzerrungen der gueltigen Specs –
- *      keine Mutation darf vom Schema akzeptiert, aber vom Expander abgelehnt
- *      werden. (Die Umkehrung ist erlaubt: das Schema darf strenger sein.)
+ *   1. dist/spec.schema.json compiles under ajv strict.
+ *   2. Valid reference specs: schema AND expander accept them.
+ *   3. Broken specs (one per error class): BOTH reject them.
+ *   4. Mutation soundness: systematic distortions of the valid specs –
+ *      no mutation may be accepted by the schema but rejected by the expander.
+ *      (The reverse is allowed: the schema may be stricter.)
  */
 import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -43,7 +43,7 @@ const good = [
     slots: { label: "Ort", description: "Tippen oder waehlen.", options: [{ value: "x", label: "X" }] } },
   { pattern: "textarea", attrs: { name: "text", required: true },
     slots: { label: "Text", description: "D", error: "E" } },
-  // Provenance: Herkunft in der Spec, nicht expansionsrelevant.
+  // Provenance: origin in the spec, not relevant to expansion.
   { pattern: "button", slots: { label: "Ok" },
     provenance: { producer: "llm", model: "claude-sonnet-4-5", promptVersion: "fnv1a-00000000",
       schemaVersion: "0.4.0+b0c703e4a5ad", repairRounds: 1, createdAt: "2026-08-08T10:00:00.000Z" } },

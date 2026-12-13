@@ -1,17 +1,17 @@
 /**
- * Intent-Anfrage -> UI, als Kommandozeile:
+ * Intent request -> UI, as a command line:
  *
- *   ANTHROPIC_API_KEY=sk-… node scripts/intent.mjs "Kontaktformular mit Name, E-Mail, Nachricht"
- *   node scripts/intent.mjs --provider=offline "Kontaktformular"   # deterministisch, ohne Key
+ *   ANTHROPIC_API_KEY=sk-… node scripts/intent.mjs "Contact form with name, email, message"
+ *   node scripts/intent.mjs --provider=offline "Contact form"   # deterministic, no key
  *
- * Ablauf: Intent -> Provider emittiert Spec gegen dist/spec.schema.json ->
- * validate() (einzige Autoritaet) -> ggf. Repair-Runden mit strukturiertem
- * Fehler-Feedback -> Expander -> dist/pen.html (Designer-Drop-in) +
- * dist/intent-spec.json (die Spec als Artefakt).
+ * Flow: intent -> provider emits a spec against dist/spec.schema.json ->
+ * validate() (sole authority) -> repair rounds with structured error feedback
+ * if needed -> expander -> dist/pen.html (designer drop-in) +
+ * dist/intent-spec.json (the spec as an artifact).
  *
- * Die Enhancement-Leiter ist Konfiguration (src/intent/providers.mjs):
- * on-device (nur Browser, s. dist/eval-nano.html) -> anthropic (AXDS_MODEL,
- * Default claude-sonnet-4-5) -> offline (Demo-Parser).
+ * The enhancement ladder is configuration (src/intent/providers.mjs):
+ * on-device (browser only, see dist/eval-nano.html) -> anthropic (AXDS_MODEL,
+ * default claude-sonnet-4-5) -> offline (demo parser).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createProvider } from "../src/intent/providers.mjs";

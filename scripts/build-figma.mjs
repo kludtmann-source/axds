@@ -1,22 +1,22 @@
 /**
- * Figma-Export: dist/figma-plugin/ (manifest.json + code.js).
+ * Figma export: dist/figma-plugin/ (manifest.json + code.js).
  *
- * Das README-Zielbild war immer "Figma ist generiertes Output aus derselben
- * Registry". Der gangbare deterministische Weg dorthin ist ein GENERIERTES
- * PLUGIN: code.js traegt die Registry-Daten eingebettet und erzeugt beim
- * Ausfuehren in Figma (Plugins -> Development -> Import plugin from manifest)
+ * The README target was always "Figma is generated output from the same
+ * registry". The viable deterministic path there is a GENERATED
+ * PLUGIN: code.js carries the registry data embedded and, when
+ * run in Figma (Plugins -> Development -> Import plugin from manifest), produces
  *
- *   1. eine Variable Collection "AXDS Tokens" mit allen Tokens - Semantics
- *      als ECHTE Figma-Aliasse auf ihre Primitives (die Alias-Kette bleibt
- *      inspizierbar, wie im Browser),
- *   2. Kernkomponenten (Button-Varianten, Text-Field, Alert-Toene, Checkbox),
- *      deren Farben an die Variablen GEBUNDEN sind - Token aendern in Figma
- *      faerbt die Komponenten um, wie im Studio.
+ *   1. a Variable Collection "AXDS Tokens" with all tokens - semantics
+ *      as REAL Figma aliases to their primitives (the alias chain stays
+ *      inspectable, like in the browser),
+ *   2. core components (button variants, text field, alert tones, checkbox),
+ *      whose colors are BOUND to the variables - changing a token in Figma
+ *      recolors the components, like in the studio.
  *
- * Erste Ausbaustufe, ehrlich benannt: Tokens vollstaendig, Komponenten als
- * Kern-Set (datengetrieben aus enums/Vertraegen, nicht aus den Expansions-
- * Templates abgeleitet - das waere die naechste Stufe). Kein Netz, kein
- * Figma-Account im Build: Das Plugin laeuft beim Designer, nicht hier.
+ * First build stage, honestly named: tokens complete, components as a
+ * core set (data-driven from enums/contracts, not derived from the expansion
+ * templates - that would be the next stage). No network, no
+ * Figma account in the build: the plugin runs at the designer, not here.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { collectTokenList } from "../src/tokens/overrides.mjs";
@@ -24,8 +24,8 @@ import { collectTokenList } from "../src/tokens/overrides.mjs";
 const registry = JSON.parse(readFileSync("dist/registry.json", "utf8"));
 const list = collectTokenList(registry.tokens);
 
-/* Vorberechnung: Figma-taugliche Werte. rem -> px (Basis 16), Farben als Hex
-   (Konvertierung nach RGB macht code.js), Aliasse als Referenzpfad. */
+/* Precomputation: Figma-ready values. rem -> px (base 16), colors as hex
+   (conversion to RGB is done by code.js), aliases as a reference path. */
 const variables = list.map(t => {
   const raw = String(t.value);
   const ref = raw.startsWith("{primitive.") ? raw.slice(1, -1) : null;
@@ -44,7 +44,7 @@ const variables = list.map(t => {
 
 const aliasCount = variables.filter(v => v.ref).length;
 
-/* Kern-Set datengetrieben aus der Registry: Varianten/Toene aus den enums. */
+/* Core set data-driven from the registry: variants/tones from the enums. */
 const buttonVariants = registry.patterns.button.spec.attrs.variant.enum;
 const alertTones = registry.patterns.alert.spec.attrs.tone.enum;
 

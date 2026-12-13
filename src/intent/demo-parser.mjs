@@ -1,28 +1,28 @@
 /**
- * Demo-Parser: deterministischer Intent -> Spec, OHNE Modell.
+ * Demo parser: deterministic intent -> spec, WITHOUT a model.
  *
- * Zweck ist Ehrlichkeit in zwei Richtungen. Erstens: Die veroeffentlichte
- * Studio-Seite soll den kompletten Verifikations-Flow (Readback, Annahmen,
- * Export-Gate) fuer jeden Besucher erlebbar machen, auch ohne API-Key.
- * Zweitens: Er beweist, dass die Verifikation am PRODUKT haengt (der Spec),
- * nicht am Produzenten - derselbe Annotator, dasselbe Gate, egal ob hier
- * Keywords oder ein Modell die Spec erzeugt haben.
+ * The purpose is honesty in two directions. First: the published Studio
+ * page should let every visitor experience the complete verification flow
+ * (readback, assumptions, export gate), even without an API key. Second: it
+ * proves that verification hangs on the PRODUCT (the spec), not the producer
+ * - the same annotator, the same gate, whether keywords or a model produced
+ * the spec here.
  *
- * Bewusst wortbasiert und klein: Wenn der Parser nicht versteht, sagt er es
- * (null) - das UI zeigt dann Beispiel-Intents statt einer Halluzination.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Studio).
+ * Deliberately word-based and small: when the parser does not understand, it
+ * says so (null) - the UI then shows example intents instead of a
+ * hallucination. No imports: runs identically in Node (tests) and browser (Studio).
  */
 
-/** Normalisierung fuer Wortvergleiche: klein, Bindestriche/Punkte raus. */
+/** Normalization for word comparisons: lowercase, strip hyphens/dots. */
 export function normIntent(s) {
   return String(s).toLowerCase().replace(/[-_.]/g, "");
 }
 
 /**
- * Treffer nur am WORTANFANG: "ort" darf in "Passwort" nicht anschlagen,
- * soll aber "Ort" und "Ortsangabe" treffen. Substring-Matching war der
- * klassische Falsch-Positiv-Generator ("Passwort" -> Feld "Ort").
- * Rueckgabe: Index des Treffers oder -1.
+ * Match only at a WORD BOUNDARY: "ort" must not trigger inside "Passwort",
+ * but should match "Ort" and "Ortsangabe". Substring matching was the
+ * classic false-positive generator ("Passwort" -> field "Ort").
+ * Returns: index of the match or -1.
  */
 export function wordStartIndex(haystackNorm, keyNorm) {
   const re = new RegExp("(?:^|[^a-z0-9äöüß])" + keyNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -86,7 +86,7 @@ const FIELD_LEXICON = [
   { id: "datenschutz", keys: ["datenschutz", "einwilligung", "zustimmung", "agb"], node: { pattern: "checkbox", attrs: { name: "datenschutz" }, slots: { label: "Ich bin mit der Verarbeitung meiner Angaben einverstanden." } } }
 ];
 
-/** Formular-Typen: Erkennungsworte, Rahmendaten, Standard-Felder (+ required). */
+/** Form types: recognition words, frame data, default fields (+ required). */
 const FORM_TYPES = [
   { id: "anmeldung", keys: ["anmeld", "login", "einlogg", "signin"], title: "Anmelden", submit: "Anmelden", fields: [["email", true], ["passwort", true]] },
   { id: "registrierung", keys: ["registrier", "kontoerstellen", "signup"], title: "Konto erstellen", submit: "Registrieren", fields: [["name", true], ["email", true], ["passwort", true], ["datenschutz", true]] },
@@ -106,9 +106,9 @@ export const DEMO_EXAMPLES = [
 function cloneNode(n) { return JSON.parse(JSON.stringify(n)); }
 
 /**
- * Intent -> Spec oder null (nicht verstanden).
- * Deterministisch: Typ-Felder in Vertragsreihenfolge, zusaetzlich genannte
- * Felder in der Reihenfolge ihres Auftretens im Intent.
+ * Intent -> spec or null (not understood).
+ * Deterministic: type fields in contract order, plus additionally named
+ * fields in the order they appear in the intent.
  */
 export function parseIntentDemo(intent) {
   const norm = normIntent(intent);
@@ -116,7 +116,7 @@ export function parseIntentDemo(intent) {
 
   const type = FORM_TYPES.find(t => t.keys.some(k => norm.includes(normIntent(k))));
 
-  // Genannte Felder mit Position (fuer stabile, intentgetreue Reihenfolge).
+  // Named fields with position (for a stable, intent-faithful order).
   const mentioned = [];
   for (const f of FIELD_LEXICON) {
     const positions = f.keys.map(k => wordStartIndex(norm, normIntent(k))).filter(i => i >= 0);
@@ -144,7 +144,7 @@ export function parseIntentDemo(intent) {
   if (type) for (const [id, req] of type.fields) add(id, req);
   for (const m of mentioned) add(m.id, false);
 
-  // Checkboxen ans Ende: Einwilligung steht unter den Angaben, nicht dazwischen.
+  // Checkboxes to the end: consent sits below the fields, not between them.
   children.sort((a, b) => (a.pattern === "checkbox" ? 1 : 0) - (b.pattern === "checkbox" ? 1 : 0));
 
   return {

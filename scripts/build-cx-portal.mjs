@@ -1,27 +1,27 @@
 /**
- * CX-Labs-Sandbox: fiktives Kundenportal -> dist/cx-portal.html.
+ * CX Labs sandbox: fictional customer portal -> dist/cx-portal.html.
  *
- * Die Demo, die der Vertrag (dist/cx-labs.html) verspricht - aber als
- * ECHTES SZENARIO statt Labor: ein Kundenportal der fiktiven "Nordwind
- * Versicherung" mit vier Bereichen (Uebersicht, Vertraege, Erstattung,
- * Hilfe). Im Portal selbst faellt kein Wort ueber CX, Detektoren oder
- * Specs - die Reibung entsteht aus den Aufgaben, und wer nicht
- * feststeckt, sieht nichts. Der CX-Monitor ist das Beobachtungsfenster:
- * standardmaessig eingeklappt (schmale Leiste unten), aufklappbar fuer
- * den Blick hinter die Scheibe - Sandbox mit Einwegspiegel.
+ * The demo the contract (dist/cx-labs.html) promises - but as
+ * a REAL SCENARIO instead of a lab: a customer portal of the fictional "Nordwind
+ * Versicherung" with four areas (overview, contracts, reimbursement,
+ * help). In the portal itself not a word is said about CX, detectors or
+ * specs - the friction arises from the tasks, and whoever does not
+ * get stuck sees nothing. The CX monitor is the observation window:
+ * collapsed by default (narrow bar at the bottom), expandable for
+ * a look behind the glass - a sandbox with a one-way mirror.
  *
- * Architektur wie ueberall: Das Artefakt in <main> ist reiner
- * Expander-Output (Spec: specs/cx-portal.json). Die Interventionen sind
- * ebenfalls Expander-Output - zur Build-Zeit aus specs/cx-demo/*.json in
- * inerte <template>-Elemente expandiert; die Runtime klont sie nur.
- * Das Portal ist EIN Dokument mit Hash-Bereichen: echte Back/Forward-
- * Navigation, aber der Ereignis-Strom bleibt in-memory und "Reload setzt
- * alles zurueck" gilt ohne Storage.
+ * Architecture as everywhere: the artifact in <main> is pure
+ * expander output (spec: specs/cx-portal.json). The interventions are
+ * also expander output - expanded at build time from specs/cx-demo/*.json into
+ * inert <template> elements; the runtime only clones them.
+ * The portal is ONE document with hash areas: real back/forward
+ * navigation, but the event stream stays in-memory and "reload resets
+ * everything" holds without storage.
  *
- * BEGRUENDETE AUSNAHME (Praezedenz: Studio-Panels): Monitor, Masthead und
- * Fusszeile sind Instrumentierungs-/Portal-Chrome ausserhalb von <main>,
- * duerfen Klassen tragen und werden von Hand geschrieben. Styling
- * ausschliesslich ueber semantische Tokens; Zustand als data-Attribute.
+ * JUSTIFIED EXCEPTION (precedent: studio panels): monitor, masthead and
+ * footer are instrumentation/portal chrome outside <main>,
+ * may carry classes and are written by hand. Styling
+ * only via semantic tokens; state as data attributes.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate, escapeHtml } from "../src/expander/expand.mjs";
@@ -44,7 +44,7 @@ const DESCRIPTION =
 const AREAS = ["uebersicht", "vertraege", "erstattung", "hilfe"];
 const AREA_LABELS = { uebersicht: "übersicht", vertraege: "verträge", erstattung: "erstattung", hilfe: "hilfe" };
 
-/* ---------- Artefakt: Spec validieren + expandieren ---------- */
+/* ---------- Artifact: validate + expand the spec ---------- */
 
 function expandSpecFile(path) {
   const spec = JSON.parse(readFileSync(path, "utf8"));
@@ -59,7 +59,7 @@ function expandSpecFile(path) {
 
 const markup = expandSpecFile("specs/cx-portal.json");
 
-/* ---------- Interventionen: build-time expandiert, inert als <template> ---------- */
+/* ---------- Interventions: expanded at build time, inert as <template> ---------- */
 
 const INTERVENTIONS = {
   "fall-a": "specs/cx-demo/fall-a-hint.json",
@@ -69,8 +69,8 @@ const INTERVENTIONS = {
 
 const templates = Object.entries(INTERVENTIONS).map(([key, path]) => {
   const fragment = expandSpecFile(path);
-  // ID-Kollisionswache: die Fragmente werden zur Laufzeit in eine Seite
-  // geklont, deren IDs bereits vergeben sind.
+  // ID collision guard: the fragments are cloned at runtime into a page
+  // whose IDs are already assigned.
   if (fragment.includes(' id="')) {
     console.error(`Interventions-Fragment ${path} emittiert id-Attribute – Kollisionsgefahr, Abbruch.`);
     process.exit(1);
@@ -78,7 +78,7 @@ const templates = Object.entries(INTERVENTIONS).map(([key, path]) => {
   return `<template id="cx-tpl-${key}">\n${fragment}\n</template>`;
 }).join("\n");
 
-/* ---------- CX-Monitor: eine Zeile pro Detektor ---------- */
+/* ---------- CX monitor: one row per detector ---------- */
 
 const NNG = {
   "error-loop":
@@ -146,7 +146,7 @@ ${monitorRows}
   </div>
 </aside>`;
 
-/* ---------- Runtime: import-freie Module inline (Studio-Idiom) ---------- */
+/* ---------- Runtime: import-free modules inline (studio idiom) ---------- */
 
 const noScriptEnd = s => s.replaceAll("</script", "<\\/script");
 const inlineModule = path => noScriptEnd(
@@ -165,7 +165,7 @@ const runtimeJs = [
 const configJson = JSON.stringify({ config: DEFAULT_CONFIG, areas: AREAS })
   .replaceAll("</", "<\\/");
 
-/* ---------- Dokument-Shell: Portal-Chrome ---------- */
+/* ---------- Document shell: portal chrome ---------- */
 
 const shellCss = `
 *, *::before, *::after { box-sizing: border-box; }

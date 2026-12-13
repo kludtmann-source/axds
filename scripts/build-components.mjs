@@ -1,16 +1,16 @@
 /**
- * Komponentenblatt -> dist/components.html.
+ * Component sheet -> dist/components.html.
  *
- * Entsteht wie die Landing: Spec (specs/components.json) + Expander +
- * Dokument-Shell - kein handgeschriebenes Markup. Jede Sektion zeigt das
- * ECHTE expandierte Pattern; Drift ist damit ausgeschlossen, weil es keine
- * zweite Quelle gibt.
+ * Built like the landing: spec (specs/components.json) + expander +
+ * document shell - no hand-written markup. Each section shows the
+ * REAL expanded pattern; drift is thereby ruled out, because there is no
+ * second source.
  *
- * Dark ist Default (data-theme="dark" auf <html>). Der Beleg "ein System,
- * zwei Mappings": die letzte Sektion bekommt im Build data-theme="light" -
- * dieselben Semantics-Namen, das Light-Insel-Mapping aus build:css dreht
- * die Kaskade darunter zurueck. Ein deterministischer String-Schritt der
- * Shell, wie die @-Includes: dokumentiert und getestet, nie von Hand.
+ * Dark is the default (data-theme="dark" on <html>). The proof of "one system,
+ * two mappings": the last section gets data-theme="light" in the build -
+ * the same semantic names, the light-island mapping from build:css turns
+ * the cascade below it back. A deterministic string step of the
+ * shell, like the @-includes: documented and tested, never by hand.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { expand, validate } from "../src/expander/expand.mjs";
@@ -22,7 +22,7 @@ const componentsCss = readFileSync("src/styles/components.css", "utf8");
 const geistSans = readFileSync("assets/fonts/Geist-Variable.woff2").toString("base64");
 const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toString("base64");
 
-/* ---------- Build-Time-Includes (Teilmenge der Landing-Direktiven) ---------- */
+/* ---------- Build-time includes (subset of the landing directives) ---------- */
 function resolveInclude(value) {
   if (typeof value !== "string") return value;
   const carve = /^@carveout:(.+)$/.exec(value);
@@ -51,9 +51,9 @@ if (errors.length) {
 }
 let markup = expand(spec, registry);
 
-/* Light-Insel: die LETZTE Sektion ist der Beleg "ein System, zwei Mappings".
-   Der Marker ist strukturell (letztes <section ds-section) - deterministisch,
-   durch test/components.test.mjs gepinnt. */
+/* Light island: the LAST section is the proof of "one system, two mappings".
+   The marker is structural (last <section ds-section) - deterministic,
+   pinned by test/components.test.mjs. */
 const lastSection = markup.lastIndexOf("<section ds-section=");
 if (lastSection === -1) throw new Error("Komponentenblatt ohne Sektionen?");
 markup = markup.slice(0, lastSection)

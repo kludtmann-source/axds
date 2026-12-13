@@ -1,13 +1,13 @@
 /**
- * CX-Monitor: Rendering des Meta-Layers (Bottom-Drawer der Demo-Seite).
+ * CX monitor: rendering of the meta layer (bottom drawer of the demo page).
  *
- * NN/g-Pattern "Sichtbarkeit des Systemstatus", angewandt auf die Demo
- * selbst: Jede Detektor-Zeile zeigt live, was der Detektor gerade sieht -
- * Zustand als data-state-Attribut (Attributselektoren stylen, nie
- * Klassen-Toggles, Studio-Idiom), Evidenz als Fortschritt in Alltagssprache.
- * Nach der einen Intervention zeigt die gefeuerte Zeile "ausgeloest",
- * alle anderen "stumm" - die Session ist verbraucht.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Demo).
+ * NN/g pattern "visibility of system status", applied to the demo itself:
+ * each detector row shows live what the detector currently sees - state as a
+ * data-state attribute (attribute selectors style it, never class toggles,
+ * Studio idiom), evidence as progress in everyday language.
+ * After the one intervention, the fired row shows "triggered", all others
+ * "muted" - the session is consumed.
+ * No imports: runs identically in Node (tests) and browser (demo).
  */
 
 export const CX_STATE_LABELS = {
@@ -17,7 +17,7 @@ export const CX_STATE_LABELS = {
   stumm: "stumm",
 };
 
-/** Evidenz-Text pro Detektor - immer Fortschritt, nie Rohdaten. */
+/** Evidence text per detector - always progress, never raw data. */
 export const CX_EVIDENCE = {
   "error-loop": ev => ev
     ? `${ev.count}/${ev.needed} gleiche Fehler auf Feld „${ev.field}“`
@@ -33,9 +33,9 @@ export const CX_EVIDENCE = {
 const ROW_KEYS = { "error-loop": "errorLoop", "pogo": "pogo", "dwell": "dwell" };
 
 /**
- * Zeilen des Monitors aktualisieren. rows kommt aus evaluate();
- * firedDetector ist nach der Intervention gesetzt und friert die
- * Darstellung ein (gefeuert vs. stumm).
+ * Update the monitor rows. rows comes from evaluate();
+ * firedDetector is set after the intervention and freezes the
+ * presentation (fired vs. muted).
  */
 export function renderMonitor(doc, rows, { firedDetector = null } = {}) {
   for (const [detector, key] of Object.entries(ROW_KEYS)) {
@@ -52,8 +52,8 @@ export function renderMonitor(doc, rows, { firedDetector = null } = {}) {
 }
 
 /**
- * Die gefeuerte Zeile plakativ machen: Begruendung eintragen und die
- * Detail-Sektion (Warum, Spec & Prinzip) einmalig aufklappen.
+ * Make the fired row prominent: fill in the reason and expand the
+ * detail section (Why, Spec & principle) once.
  */
 export function markFired(doc, finding) {
   const el = doc.querySelector(`.cx-row[data-detector="${finding.detector}"]`);
@@ -63,14 +63,14 @@ export function markFired(doc, finding) {
       ? "Hilfe inline im Formularflow (enger Anker)."
       : "Orientierung im Aside (diffuses Signal)."}`;
   el.querySelector("details.cx-detail")?.setAttribute("open", "");
-  // Auch die eingeklappte Leiste macht auf sich aufmerksam.
+  // The collapsed bar draws attention to itself too.
   doc.querySelector(".cx-monitor")?.setAttribute("data-fired", "");
 }
 
 /**
- * Persistente Statuszeile des Drawers betexten. Sie existiert ab Load
- * (role="status") - dynamisch EINGEFUEGTE Live-Regions werden nicht von
- * jeder AT angekuendigt, eine dauerhafte, nur betextete schon.
+ * Set the text of the drawer's persistent status line. It exists from load
+ * (role="status") - dynamically INSERTED live regions are not announced by
+ * every AT, but a permanent one that is only re-texted is.
  */
 export function announce(doc, text) {
   const el = doc.querySelector(".cx-status");

@@ -1,5 +1,5 @@
-/** Erzwingt die Konsum-Regel: Komponenten-CSS referenziert nur --ax-… (Semantics),
- *  niemals --ax-p-… (Primitives) und keine rohen Hex-Farben. */
+/** Enforces the consumption rule: component CSS references only --ax-… (semantics),
+ *  never --ax-p-… (primitives) and no raw hex colors. */
 import { readFileSync } from "node:fs";
 
 const css = readFileSync("src/styles/components.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

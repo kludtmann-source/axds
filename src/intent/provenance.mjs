@@ -1,14 +1,14 @@
 /**
- * Provenienz: Aussage oder Annahme?
+ * Provenance: stated fact or assumption?
  *
- * Kernidee des Verifikations-Konzepts (docs/intent-verifikation.md): Die
- * Herkunft einer Angabe wird aus Intent-Text und Spec BERECHNET, nicht vom
- * Produzenten behauptet. Derselbe Annotator laeuft ueber Demo-Parser- und
- * Modell-Ausgaben - ein Modell kann seine Annahmen nicht verschweigen.
+ * Core idea of the verification concept (docs/intent-verifikation.md): the
+ * origin of a value is COMPUTED from the intent text and spec, not claimed
+ * by the producer. The same annotator runs over demo-parser and model
+ * outputs - a model cannot hide its assumptions.
  *
- * Fehlerrichtung ist bewusst konservativ: Im Zweifel wird etwas als Annahme
- * markiert (eine Zeile zu viel zum Abhaken), nie faelschlich als belegt.
- * Keine Imports: laeuft identisch in Node (Tests) und Browser (Studio).
+ * The error direction is deliberately conservative: when in doubt, something
+ * is marked as an assumption (one line too many to review), never falsely as
+ * evidenced. No imports: runs identically in Node (tests) and browser (Studio).
  */
 
 const PFLICHT_RE = /pflicht|erforderlich|required|\bmuss\b/;
@@ -17,19 +17,19 @@ function norm(s) {
   return String(s).toLowerCase().replace(/[-_.]/g, "");
 }
 
-/** Treffer nur am Wortanfang – "ort" schlaegt nicht in "Passwort" an
- *  (derselbe Falsch-Positiv-Schutz wie im Demo-Parser). */
+/** Match only at a word boundary – "ort" does not trigger inside "Passwort"
+ *  (the same false-positive guard as in the demo parser). */
 function wordStart(haystackNorm, tokenNorm) {
   const re = new RegExp("(?:^|[^a-z0-9äöüß])" + tokenNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return re.test(haystackNorm);
 }
 
 /**
- * Kommt ein signifikantes Wort des Texts im Intent vor?
- * Zwei Richtungen, beide wortanfangs-gebunden:
- *  (a) ein Label-Wort steht am Wortanfang im Intent ("Nachricht" in "... mit nachricht")
- *  (b) ein Intent-Wort (>= 4 Zeichen) ist Praefix eines Label-Worts
- *      ("email" -> "emailadresse", nachdem Bindestriche normalisiert sind)
+ * Does a significant word from the text appear in the intent?
+ * Two directions, both bound to word boundaries:
+ *  (a) a label word appears at a word boundary in the intent ("Nachricht" in "... mit nachricht")
+ *  (b) an intent word (>= 4 chars) is a prefix of a label word
+ *      ("email" -> "emailadresse", after hyphens have been normalized)
  */
 export function mentionedIn(intentNorm, text) {
   const labelWords = norm(String(text).toLowerCase()).split(/[^a-z0-9äöüß]+/).filter(t => t.length >= 3);
@@ -42,7 +42,7 @@ function segsToPath(segs) {
   return "$" + segs.map(s => (typeof s === "number" ? `[${s}]` : `.${s}`)).join("");
 }
 
-/** Wert an einem Segment-Pfad lesen (fuer touch-=-verify im Studio). */
+/** Read the value at a segment path (for touch-=-verify in the Studio). */
 export function getAtSegs(spec, segs) {
   let cur = spec;
   for (const s of segs) {
@@ -53,12 +53,12 @@ export function getAtSegs(spec, segs) {
 }
 
 /**
- * Annahmen-Liste: [{ path, segs, text, reason }]
- * - Feld ohne Label-Beleg im Intent  -> Annahme (ganzer Knoten)
- * - required:true ohne Pflicht-Vokabular -> Annahme (Attribut)
- * - Formular-Titel / Submit-Label ohne Beleg -> Annahme (Slot)
- * - Options-Liste ohne einen belegten Eintrag -> eine Annahme pro Liste
- * - Alert-Inhalt ohne Beleg -> Annahme
+ * Assumptions list: [{ path, segs, text, reason }]
+ * - Field with no label evidence in the intent  -> assumption (whole node)
+ * - required:true without obligation vocabulary -> assumption (attribute)
+ * - Form title / submit label without evidence -> assumption (slot)
+ * - Options list without a single evidenced entry -> one assumption per list
+ * - Alert content without evidence -> assumption
  */
 export function annotateAssumptions(intent, spec) {
   const intentNorm = norm(intent);

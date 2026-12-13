@@ -1,18 +1,18 @@
 /**
- * DTCG-Seite -> dist/tokens.html.
+ * DTCG page -> dist/tokens.html.
  *
- * ALLES auf dieser Seite ist aus registry/tokens.json GENERIERT, nichts
- * abgetippt: die Ramps (@ramps), die Dark-Semantics-Tabelle (@semantics),
- * die Kontrast-Karten (@contrast) und der DTCG-Block. Die Kontrast-Ratios
- * rechnet DIESELBE Funktion wie check:contrast - die Seite kann nie etwas
- * anderes behaupten als das Gate. Neue Tokens markiert der Generator ueber
+ * EVERYTHING on this page is GENERATED from registry/tokens.json, nothing
+ * typed out: the ramps (@ramps), the dark semantics table (@semantics),
+ * the contrast cards (@contrast) and the DTCG block. The contrast ratios
+ * are computed by the SAME function as check:contrast - the page can never
+ * claim anything other than the gate. New tokens are marked by the generator via
  * $extensions.axds.since.
  *
- * Ehrliche Einordnung: Dies ist eine Werkzeug-Seite wie das Studio - ihr
- * Chrome konsumiert ausschliesslich semantische Tokens (Dogfooding), aber
- * Swatches und Tabellen sind Shell-Markup, keine Registry-Patterns. Die
- * Registry kennt bewusst keine Datenvisualisierungs-Patterns; sollte sie
- * es eines Tages, wandert diese Seite in eine Spec.
+ * Honest framing: this is a tool page like the studio - its
+ * chrome consumes only semantic tokens (dogfooding), but
+ * swatches and tables are shell markup, not registry patterns. The
+ * registry deliberately knows no data-visualization patterns; should it
+ * one day, this page moves into a spec.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { contrastRatio } from "../src/tokens/overrides.mjs";
@@ -27,7 +27,7 @@ const geistMono600 = readFileSync("assets/fonts/GeistMono-SemiBold.woff2").toStr
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/* ---------- Aufloesung: identische Logik wie check:contrast ---------- */
+/* ---------- Resolution: identical logic to check:contrast ---------- */
 function resolvePath(path) {
   let cur = tokens;
   for (const seg of path.split(".")) cur = cur?.[seg];

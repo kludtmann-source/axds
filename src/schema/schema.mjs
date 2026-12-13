@@ -1,32 +1,32 @@
 /**
- * AXDS Schema-Export – macht "AI-ready" konkret.
- * Generiert aus der Registry ein JSON Schema (draft 2020-12), das direkt als
- * Structured-Output-/Constrained-Decoding-Schema fuer LLMs taugt: Ein Modell,
- * das gegen dieses Schema emittiert, KANN keine ungueltige Spec produzieren –
- * die Validierung wandert vom Nachher (Expander-Fail) ins Vorher (Decoding).
+ * AXDS schema export – makes "AI-ready" concrete.
+ * Generates a JSON Schema (draft 2020-12) from the registry that works directly as
+ * a structured-output / constrained-decoding schema for LLMs: a model
+ * emitting against this schema CANNOT produce an invalid spec –
+ * validation moves from after the fact (expander fail) to before it (decoding).
  *
- * Garantie-Richtung: Das Schema ist mindestens so streng wie der Expander.
- * Jede schema-valide Spec passiert validate() fehlerfrei (Konformitaetstest
- * in test/schema.test.mjs). Die Umkehrung gilt bewusst nicht ueberall –
- * z. B. verbietet das Schema `children: []` bei Patterns ohne Kinder ganz,
- * wo der Expander ein leeres Array noch toleriert.
+ * Guarantee direction: the schema is at least as strict as the expander.
+ * Every schema-valid spec passes validate() without errors (conformance test
+ * in test/schema.test.mjs). The reverse deliberately does not hold everywhere –
+ * e.g. the schema forbids `children: []` entirely on patterns without children,
+ * whereas the expander still tolerates an empty array.
  *
- * A11y-Constraints werden in Schema-Keywords KOMPILIERT (Dispatch unten,
- * spiegelbildlich zu CONSTRAINT_RULES im Expander). Eine Regel ohne
- * Kompilierung failt hart: sonst waere das Schema stiller schwaecher als
- * der Expander – genau die Sorte Drift, die dieses Projekt ausschliesst.
+ * A11y constraints are COMPILED into schema keywords (dispatch below,
+ * mirroring CONSTRAINT_RULES in the expander). A rule without a
+ * compiler fails hard: otherwise the schema would be silently weaker than
+ * the expander – exactly the kind of drift this project rules out.
  */
 
-/** rule -> JSON-Schema-Fragment. Muss CONSTRAINT_RULES im Expander abdecken. */
+/** rule -> JSON schema fragment. Must cover CONSTRAINT_RULES in the expander. */
 export const CONSTRAINT_COMPILERS = {
-  // trim() === "" ist verboten => mindestens ein Nicht-Whitespace-Zeichen.
+  // trim() === "" is forbidden => at least one non-whitespace character.
   nonEmptyText: () => ({ minLength: 1, pattern: "\\S" }),
   minLength: c => ({ minLength: c.value }),
   maxLength: c => ({ maxLength: c.value }),
   pattern: c => ({ pattern: c.value })
 };
 
-/** Keywords konfliktfrei mergen; Kollisionen wandern nach allOf. */
+/** Merge keywords without conflicts; collisions move to allOf. */
 function mergeKeywords(target, fragment) {
   for (const [k, v] of Object.entries(fragment)) {
     if (k in target && JSON.stringify(target[k]) !== JSON.stringify(v)) {
@@ -37,9 +37,9 @@ function mergeKeywords(target, fragment) {
   }
 }
 
-/** Slot-Typ "options" -> Array-Schema. Deckungsgleich mit validateOptions im
- *  Expander: nicht-leere Strings fuer value/label, keine fremden Keys, keine
- *  exakten Duplikate (uniqueItems), min -> minItems. */
+/** Slot type "options" -> array schema. In sync with validateOptions in the
+ *  expander: non-empty strings for value/label, no foreign keys, no
+ *  exact duplicates (uniqueItems), min -> minItems. */
 function optionsSlotSchema(sDef) {
   const s = {
     type: "array",
@@ -86,8 +86,8 @@ function compileConstraints(def, patternName) {
   return byTarget;
 }
 
-/** Herkunfts-Block - spiegelbildlich zu validateProvenance im Expander.
- *  Nicht expansionsrelevant: byte-identisches Markup mit und ohne. */
+/** Provenance block - mirroring validateProvenance in the expander.
+ *  Not relevant to expansion: byte-identical markup with and without. */
 const PROVENANCE_SCHEMA = {
   type: "object",
   description: "Erzeugungsherkunft der Spec (Audit): wer hat sie emittiert, gegen welche Schema-Version, mit wie vielen Reparaturrunden.",
@@ -164,8 +164,8 @@ function patternDefSchema(def, allPatternNames) {
       required.push("children");
     }
   }
-  // allowed === false: `children` taucht gar nicht auf – additionalProperties
-  // verbietet den Key komplett. Strenger als der Expander (der [] toleriert), bewusst.
+  // allowed === false: `children` does not appear at all – additionalProperties
+  // forbids the key entirely. Stricter than the expander (which tolerates []), deliberately.
 
   properties.provenance = PROVENANCE_SCHEMA;
 
@@ -181,7 +181,7 @@ function patternDefSchema(def, allPatternNames) {
 
 /**
  * Registry -> JSON Schema (draft 2020-12).
- * Deterministisch: gleiche Registry => byte-identisches Schema (Patterns sortiert).
+ * Deterministic: same registry => byte-identical schema (patterns sorted).
  */
 export function buildSchema(registry) {
   const names = Object.keys(registry.patterns).sort();

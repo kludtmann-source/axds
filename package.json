@@ -28,15 +28,19 @@
     "build:tokens-page": "node scripts/build-tokens-page.mjs",
     "build:cx-labs": "node scripts/build-cx-labs.mjs",
     "build:cx-portal": "node scripts/build-cx-portal.mjs",
-    "build:eval-nano": "node scripts/build-eval-nano.mjs"
+    "build:eval-nano": "node scripts/build-eval-nano.mjs",
+    "typecheck": "tsc --noEmit -p ts/tsconfig.json",
+    "test:ts": "npm run build:registry && tsc -p ts/tsconfig.json && node --test ts/dist/test/*.test.js"
   },
   "license": "MIT",
   "engines": {
     "node": ">=20.12"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "ajv": "^8.20.0",
     "axe-core": "^4.12.1",
-    "jsdom": "^30.0.1"
+    "jsdom": "^30.0.1",
+    "typescript": "^5.9.3"
   }
 }

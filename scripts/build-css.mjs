@@ -1,7 +1,7 @@
 /** Tokens -> dist/tokens.css.
- *  Primitives:  --ax-p-<pfad>   (nie von Komponenten konsumiert)
- *  Semantics:   --ax-<pfad>     referenzieren Primitives via var() – Aliasse bleiben sichtbar.
- *  Volle Pfade inkl. idle/default-Segmenten werden erhalten. */
+ *  Primitives:  --ax-p-<path>   (never consumed by components)
+ *  Semantics:   --ax-<path>     reference primitives via var() – aliases stay visible.
+ *  Full paths incl. idle/default segments are preserved. */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const tokens = JSON.parse(readFileSync("registry/tokens.json", "utf8"));
@@ -33,10 +33,10 @@ function resolveRef(value) {
   return { css: `var(${primName(target.path)})`, raw: target.value };
 }
 
-/* Der dark.-Zweig (semantic.<gruppe>.dark.*) ist ein zweites Mapping auf
-   dieselben Primitives: er wird als [data-theme="dark"]-Block mit DENSELBEN
-   Variablennamen emittiert (das "dark"-Segment faellt aus dem Namen) -
-   components.css bleibt byte-identisch, es konsumiert nur Semantics. */
+/* The dark. branch (semantic.<group>.dark.*) is a second mapping onto
+   the same primitives: it is emitted as a [data-theme="dark"] block with the SAME
+   variable names (the "dark" segment drops out of the name) -
+   components.css stays byte-identical, it only consumes semantics. */
 const light = sem.filter(t => t.path[1] !== "dark");
 const dark = sem.filter(t => t.path[1] === "dark")
   .map(t => ({ ...t, path: [t.path[0], ...t.path.slice(2)] }));
@@ -51,9 +51,9 @@ if (dark.length) {
   css += `\n/* Neon-Dark-Skin: zweites Semantics-Mapping, gleiche Namen, gleiche Primitives */\n[data-theme="dark"] {\n`;
   for (const t of dark) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
   css += `}\n`;
-  /* Light-Inseln IN dunklen Seiten (Komponentenblatt-Beleg, Studio-Liveview):
-     dieselben Light-Werte noch einmal als Attribut-Block, damit ein Wrapper
-     mit data-theme="light" die Kaskade unterhalb von [data-theme=dark] dreht. */
+  /* Light islands INSIDE dark pages (component-sheet proof, studio live view):
+     the same light values once more as an attribute block, so a wrapper
+     with data-theme="light" turns the cascade below [data-theme=dark] back. */
   css += `\n/* Light-Insel: dreht die Kaskade innerhalb dunkler Seiten zurueck */\n[data-theme="light"] {\n`;
   for (const t of light) css += `  ${semName(t.path)}: ${resolveRef(t.value).css};\n`;
   css += `}\n`;

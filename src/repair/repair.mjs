@@ -1,21 +1,21 @@
 /**
- * AXDS Repair-Loop – der zweite Baustein von "AI-ready".
- * Die strukturierten Expander-Fehler ({code, path, message} mit JSON-Path)
- * sind als Maschinen-Feedback gebaut: Sie gehen an den Spec-Produzenten
- * (typischerweise ein LLM) zurueck, der eine korrigierte Spec vorschlaegt.
+ * AXDS repair loop – the second building block of "AI-ready".
+ * The structured expander errors ({code, path, message} with a JSON path)
+ * are built as machine feedback: they go back to the spec producer
+ * (typically an LLM), which proposes a corrected spec.
  *
- * Der Loop ist LLM-agnostisch: `propose` ist eine beliebige (async) Funktion
- *   ({ spec, errors, feedback }) => korrigierte Spec
- * – ein API-Call, ein Mensch, oder ein deterministischer Fixer (Demo/Tests).
- * Der Expander bleibt die einzige Autoritaet: Der Loop endet nur, wenn
- * validate() leer ist. Nichts wird "toleriert".
+ * The loop is LLM-agnostic: `propose` is an arbitrary (async) function
+ *   ({ spec, errors, feedback }) => corrected spec
+ * – an API call, a human, or a deterministic fixer (demo/tests).
+ * The expander stays the only authority: the loop ends only when
+ * validate() is empty. Nothing is "tolerated".
  */
 import { validate, expand } from "../expander/expand.mjs";
 
 /**
- * Fehlerliste als LLM-Feedback formatieren: kompakt, mit JSON-Paths, plus die
- * Spec-Vertraege der tatsaechlich verwendeten Patterns – das Modell soll gegen
- * den Vertrag korrigieren, nicht raten.
+ * Format the error list as LLM feedback: compact, with JSON paths, plus the
+ * spec contracts of the patterns actually used – the model should correct
+ * against the contract, not guess.
  */
 export function formatErrorsForLLM(spec, errors, registry) {
   const used = new Set();
@@ -30,11 +30,11 @@ export function formatErrorsForLLM(spec, errors, registry) {
     return `### Vertrag "${p}"\n` + JSON.stringify({ spec: def.spec, a11y: def.a11y ?? null }, null, 2);
   });
 
-  // Globale Auswege statt lokaler Verbote: Bei children.notAllowed sagt die
-  // Meldung nur, was HIER nicht geht. Ohne den Umkehr-Index probiert ein
-  // Modell dieselben zwei verbotenen Positionen im Wechsel (beobachtet:
-  // form in section -> form in page -> zurueck). Deshalb steht hier
-  // zusaetzlich, wo das abgelehnte Pattern ueberhaupt stehen darf.
+  // Global escape routes instead of local prohibitions: on children.notAllowed the
+  // message only says what does not work HERE. Without the inverse index a
+  // model tries the same two forbidden positions alternately (observed:
+  // form in section -> form in page -> back). That is why this also states
+  // where the rejected pattern may stand at all.
   const rejected = [...new Set(errors.filter(e => e.code === "children.notAllowed" && e.child).map(e => e.child))];
   const escapeHints = rejected.map(p => {
     const parents = Object.values(registry.patterns)
@@ -60,12 +60,12 @@ export function formatErrorsForLLM(spec, errors, registry) {
 }
 
 /**
- * Validieren -> Feedback -> Vorschlag -> erneut validieren, bis fehlerfrei
- * oder maxRounds Reparaturversuche verbraucht sind.
+ * Validate -> feedback -> proposal -> validate again, until error-free
+ * or maxRounds repair attempts are used up.
  *
- * Rueckgabe: { ok, spec, html?, rounds, history }
- *   rounds  = Anzahl benutzter Reparaturvorschlaege (0 = Spec war sofort gueltig)
- *   history = pro fehlgeschlagener Runde { round, errors, spec } (Spec VOR dem Fix)
+ * Return: { ok, spec, html?, rounds, history }
+ *   rounds  = number of repair proposals used (0 = spec was valid immediately)
+ *   history = per failed round { round, errors, spec } (spec BEFORE the fix)
  */
 export async function repairLoop(initialSpec, registry, propose, { maxRounds = 3, onRound } = {}) {
   let spec = initialSpec;

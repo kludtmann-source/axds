@@ -1,18 +1,18 @@
 /**
- * Intent-Eval: aus der Anekdote eine Metrik machen.
+ * Intent eval: turn the anecdote into a metric.
  *
- *   npm run eval:intent                        echtes Modell (braucht ANTHROPIC_API_KEY/.env)
- *   npm run eval:intent -- --provider=offline  Demo-Parser offline (Alias: --demo)
+ *   npm run eval:intent                        real model (needs ANTHROPIC_API_KEY/.env)
+ *   npm run eval:intent -- --provider=offline  demo parser offline (alias: --demo)
  *
- * Die dritte Messreihe (Gemini Nano, Prompt API) laeuft im Browser-Harness:
- * npm run build:eval-nano -> dist/eval-nano.html (s. docs/eval-ondevice.md) —
- * dieselben Intents, dasselbe Schema, dieselben Metriken.
+ * The third measurement series (Gemini Nano, Prompt API) runs in the browser
+ * harness: npm run build:eval-nano -> dist/eval-nano.html (see docs/eval-ondevice.md) —
+ * the same intents, the same schema, the same metrics.
  *
- * Metriken pro Intent: konvergiert?, Reparaturrunden, Annahmen (Provenienz),
- * benutzte Patterns. Aggregiert: Konvergenzrate, Runden-Verteilung,
- * Annahmen-Schnitt. Report: dist/intent-eval.json + Konsolen-Tabelle.
- * Der Eval failt bewusst NICHT bei schlechten Werten - er MISST. Grenzwerte
- * festzulegen ist eine Produktentscheidung, keine Skriptentscheidung.
+ * Metrics per intent: converged?, repair rounds, assumptions (provenance),
+ * patterns used. Aggregated: convergence rate, round distribution,
+ * assumptions average. Report: dist/intent-eval.json + console table.
+ * The eval deliberately does NOT fail on poor values - it MEASURES. Setting
+ * thresholds is a product decision, not a script decision.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createProvider } from "../src/intent/providers.mjs";
@@ -38,7 +38,7 @@ if (kind === "anthropic") {
 } else {
   provider = createProvider(kind, { registry, schema });
 }
-// Historisches Label beibehalten: die Baseline heisst im Report "demo-parser".
+// Keep the historical label: the baseline is called "demo-parser" in the report.
 const modeLabel = provider.name === "anthropic" ? model : provider.name === "offline" ? "demo-parser" : provider.name;
 
 function usedPatterns(spec) {
@@ -56,7 +56,7 @@ for (const item of intents) {
   const started = { id: item.id, mode: modeLabel };
   try {
     const r = await provider.produce(item.text);
-    // Warnung, kein Fail: LLM-erzeugte Specs sollen ihre Herkunft tragen (Audit).
+    // Warning, not a fail: LLM-produced specs should carry their provenance (audit).
     if (provider.name === "anthropic" && r.ok && !r.spec.provenance) {
       console.warn(`  warn ${item.id}: konvergierte Spec ohne provenance`);
     }

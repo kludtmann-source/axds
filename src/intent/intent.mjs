@@ -1,18 +1,18 @@
 /**
- * AXDS Intent-Pipeline: Prosa-Intent -> gueltige Spec -> UI.
- * Das ist der Vollzug des Grundgesetzes: Das LLM emittiert eine SPEC gegen
- * dist/spec.schema.json – niemals Markup. Danach greift die bestehende
- * Maschinerie: validate() als einzige Autoritaet, Repair-Loop bei Fehlern,
- * Expander fuer das kanonische Markup.
+ * AXDS intent pipeline: prose intent -> valid spec -> UI.
+ * This is the enforcement of the constitution: the LLM emits a SPEC against
+ * dist/spec.schema.json – never markup. Then the existing machinery takes
+ * over: validate() as the sole authority, repair loop on errors, expander
+ * for the canonical markup.
  *
- * LLM-agnostisch: `llm` ist ein injizierbarer Transport
- *   async ({ system, user }) => string (Rohantwort des Modells)
- * – Anthropic-API, anderes Modell, Mock im Test: alles derselbe Pfad.
+ * LLM-agnostic: `llm` is an injectable transport
+ *   async ({ system, user }) => string (the model's raw response)
+ * – Anthropic API, another model, a mock in tests: all the same path.
  */
 import { repairLoop } from "../repair/repair.mjs";
 
-/** Kompakte Vertragssicht fuer den Prompt: Spec-Vertraege + A11y-Constraints,
- *  ohne Expansions-Templates (die gehen das LLM nichts an). */
+/** Compact contract view for the prompt: spec contracts + a11y constraints,
+ *  without expansion templates (those are none of the LLM's business). */
 export function contractDigest(registry) {
   const out = {};
   for (const [name, def] of Object.entries(registry.patterns)) {
@@ -42,7 +42,7 @@ export function buildSystemPrompt(registry, schema) {
   ].join("\n");
 }
 
-/** Modelle antworten gern mit ```json-Zaeunen – tolerant extrahieren. */
+/** Models like to respond with ```json fences – extract tolerantly. */
 export function extractJson(raw) {
   const text = String(raw).trim();
   const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text);
@@ -53,8 +53,8 @@ export function extractJson(raw) {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
-/** FNV-1a ueber dem System-Prompt: kompakte, browser-taugliche promptVersion
- *  (kein node:crypto - das Modul laeuft inlined im Studio). */
+/** FNV-1a over the system prompt: a compact, browser-friendly promptVersion
+ *  (no node:crypto - this module runs inlined in the Studio). */
 export function promptVersion(system) {
   let h = 0x811c9dc5;
   for (let i = 0; i < system.length; i++) {
@@ -66,14 +66,14 @@ export function promptVersion(system) {
 
 /**
  * Intent -> { ok, spec, html, rounds, history }.
- * Runde 0: Intent als User-Prompt. Reparatur-Runden: strukturierte Fehlerliste
- * + Vertraege als Feedback (formatErrorsForLLM via repairLoop).
+ * Round 0: intent as the user prompt. Repair rounds: structured error list
+ * + contracts as feedback (formatErrorsForLLM via repairLoop).
  *
- * Die Pipeline schreibt die Herkunft automatisch in die Spec (provenance,
- * AP Audit): producer, Modell, Prompt-Version (Hash), Schema-Version,
- * Reparaturrunden, Zeitstempel. Nicht expansionsrelevant - der Expander
- * liefert byte-identisches Markup mit und ohne. `now` ist injizierbar,
- * damit Tests deterministisch bleiben.
+ * The pipeline writes provenance into the spec automatically (provenance,
+ * AP Audit): producer, model, prompt version (hash), schema version,
+ * repair rounds, timestamp. Not expansion-relevant - the expander produces
+ * byte-identical markup with or without it. `now` is injectable so that
+ * tests stay deterministic.
  */
 export async function specFromIntent(intent, registry, schema, llm, { maxRounds = 3, model, now = () => new Date() } = {}) {
   const system = buildSystemPrompt(registry, schema);

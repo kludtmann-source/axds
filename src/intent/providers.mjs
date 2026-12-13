@@ -1,30 +1,30 @@
 /**
- * Intent-Provider: die Enhancement-Leiter als Konfiguration, nicht als
- * Ad-hoc-Fallback (AP 9).
+ * Intent provider: the enhancement ladder as configuration, not an
+ * ad-hoc fallback (AP 9).
  *
- *   Stufe 1  on-device   Chrome Prompt API (Gemini Nano), responseConstraint
- *                        = das exportierte Registry-Schema. Nur im Browser.
- *   Stufe 2  anthropic   Server-Modell ueber die bestehende Pipeline.
- *   Stufe 3  offline     deterministischer Demo-Parser (ehrliches null
- *                        statt Halluzination) - die Eval-Baseline.
+ *   Tier 1  on-device   Chrome Prompt API (Gemini Nano), responseConstraint
+ *                        = the exported registry schema. Browser only.
+ *   Tier 2  anthropic   Server model via the existing pipeline.
+ *   Tier 3  offline     Deterministic demo parser (an honest null instead
+ *                        of a hallucination) - the eval baseline.
  *
- * Die unterste Stufe der Leiter ist keine Provider-Frage: plain HTML
- * funktioniert ohne jedes Modell.
+ * The lowest rung of the ladder is not a provider question: plain HTML
+ * works without any model at all.
  *
- * Einheitliches Interface:
+ * Uniform interface:
  *   provider.name                 → "on-device" | "anthropic" | "offline"
  *   provider.produce(intentText)  → { ok, spec?, html?, rounds?, history?, reason? }
  *
- * Transporte sind injizierbar (fetchImpl, languageModel) - Tests laufen
- * ohne Netz und ohne Chrome. Import-Zeilen werden beim Browser-Inlining
- * gestrippt (Studio-Idiom); in Node laufen sie normal.
+ * Transports are injectable (fetchImpl, languageModel) - tests run without
+ * a network and without Chrome. Import lines are stripped during browser
+ * inlining (Studio idiom); in Node they run normally.
  */
 
 import { specFromIntent } from "./intent.mjs";
 import { parseIntentDemo } from "../intent/demo-parser.mjs";
 import { validate, expand } from "../expander/expand.mjs";
 
-/** Stufe 3: deterministischer Parser, keine Provenance-Pflicht (producer waere "tool"). */
+/** Tier 3: deterministic parser, no provenance requirement (producer would be "tool"). */
 export function offlineProvider({ registry }) {
   return {
     name: "offline",
@@ -38,8 +38,8 @@ export function offlineProvider({ registry }) {
   };
 }
 
-/** Stufe 2: Anthropic-Transport - vorher doppelt in scripts/intent.mjs und
- *  scripts/eval-intent.mjs, jetzt einmal hier. */
+/** Tier 2: Anthropic transport - previously duplicated in scripts/intent.mjs and
+ *  scripts/eval-intent.mjs, now defined once here. */
 export function anthropicProvider({ registry, schema, apiKey, model, fetchImpl = globalThis.fetch, maxRounds = 3 }) {
   if (!apiKey) throw new Error("anthropicProvider braucht apiKey (ANTHROPIC_API_KEY).");
   async function llm({ system, user }) {
@@ -59,11 +59,11 @@ export function anthropicProvider({ registry, schema, apiKey, model, fetchImpl =
 }
 
 /**
- * Stufe 1: Chrome Prompt API (Gemini Nano). `languageModel` ist das
- * injizierbare Global (im Browser: window.LanguageModel; in Node: undefined
- * → Provider meldet sich ehrlich als nicht verfuegbar).
- * availability() wird mit denselben Optionen gerufen wie create()/prompt() —
- * sonst misst man die Verfuegbarkeit eines anderen Modells.
+ * Tier 1: Chrome Prompt API (Gemini Nano). `languageModel` is the
+ * injectable global (in the browser: window.LanguageModel; in Node: undefined
+ * → provider honestly reports itself as unavailable).
+ * availability() is called with the same options as create()/prompt() —
+ * otherwise you measure the availability of a different model.
  */
 export function onDeviceProvider({ registry, schema, languageModel = globalThis.LanguageModel, maxRounds = 3 }) {
   return {
@@ -81,10 +81,10 @@ export function onDeviceProvider({ registry, schema, languageModel = globalThis.
         return { ok: false, rounds: 0, reason: `Prompt API: Modell ${state} (siehe chrome://on-device-internals)` };
       }
       let session = null;
-      // Constrained Decoding: das exportierte Schema als responseConstraint.
-      // Der Repair-Loop bleibt trotzdem aktiv - er faengt Luecken des
-      // Constrained Decoding ab; die Runden-Differenz zur Server-Messreihe
-      // ist genau die interessante Zahl (AP 9.4).
+      // Constrained decoding: the exported schema as responseConstraint.
+      // The repair loop stays active regardless - it catches gaps left by
+      // constrained decoding; the round difference versus the server
+      // measurement series is exactly the interesting number (AP 9.4).
       async function llm({ system, user }) {
         if (!session) session = await languageModel.create({ initialPrompts: [{ role: "system", content: system }] });
         return session.prompt(user, { responseConstraint: schema });

@@ -1,7 +1,7 @@
-/** Konsolidiert Patterns + Tokens zu dist/registry.json – der Single Source of Truth
- *  fuer Maschinen (Expander, MCP-Server, Skills). Versioniert + gehasht.
- *  Jede Pattern-Definition wird gegen das Meta-Schema validiert: Strukturfehler und
- *  tote Template-Referenzen failen hier, nicht erst im Rendering. */
+/** Consolidates patterns + tokens into dist/registry.json – the single source of truth
+ *  for machines (expander, MCP server, skills). Versioned + hashed.
+ *  Each pattern definition is validated against the meta-schema: structural errors and
+ *  dangling template references fail here, not only at render time. */
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { validatePattern } from "./validate-pattern.mjs";
@@ -16,9 +16,9 @@ for (const f of readdirSync("registry/patterns").sort()) {
   if (patterns[def.pattern]) throw new Error(`Doppeltes Pattern: ${def.pattern}`);
   patterns[def.pattern] = def;
 }
-// Beide Governance-Richtungen muessen sich decken: Wenn ein Pattern erklaert,
-// nur unter X stehen zu duerfen, muss X dieses Pattern auch als Kind zulassen.
-// Sonst waere die Deklaration ein frommer Wunsch statt einer Regel.
+// Both governance directions must agree: if a pattern declares it
+// may only stand under X, then X must also allow this pattern as a child.
+// Otherwise the declaration would be a pious wish instead of a rule.
 for (const def of Object.values(patterns)) {
   for (const parent of def.spec?.parent ?? []) {
     const pDef = patterns[parent];
@@ -42,10 +42,10 @@ if (schemaErrors.length) {
 }
 const tokens = JSON.parse(readFileSync("registry/tokens.json", "utf8"));
 
-// Semantics sind die Konsum-Schicht UND die Design-Entscheidungs-Schicht:
-// Jedes semantische Token MUSS seine Entscheidung als $description tragen
-// (DTCG-Standardfeld). Ein Token ohne Begruendung ist hier ein Build-Fehler,
-// keine Doku-Luecke – dieselbe Fehlerkultur wie bei Labels und Constraints.
+// Semantics are the consumption layer AND the design-decision layer:
+// every semantic token MUST carry its decision as $description
+// (DTCG standard field). A token without a rationale is a build error here,
+// not a documentation gap – the same error culture as for labels and constraints.
 (function requireDescriptions(node, path) {
   for (const [key, val] of Object.entries(node)) {
     if (key.startsWith("$")) continue;
@@ -67,8 +67,8 @@ if (schemaErrors.length) {
 
 const body = { patterns, tokens };
 const hash = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
-// Version aus package.json statt doppelt gepflegter Konstante – zwei Wahrheiten
-// ueber dieselbe Zahl sind eine Wahrheit zu viel.
+// Version from package.json instead of a separately maintained constant – two truths
+// about the same number is one truth too many.
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 
 const registry = {
